@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Path</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F7F7; --surface: #FFFFFF; --ink: #3C3C3C; --muted: #646464; --line: #E5E5E5;
+  --green: #58CC02; --green-edge: #46A302; --green-ink: #2B7000; --green-pale: #D7FFB8;
+  --red: #FF4B4B; --red-pale: #FFDFE0; --star: #FFC800; --star-pale: #FFF4CC;
+  --blue: #1CB0F6; --blue-ink: #0B6A99; --blue-pale: #DDF4FF; --on-green: #3C3C3C;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #131F24; --surface: #1F2B31; --ink: #F1F7FB; --muted: #AFBEC6; --line: #37464F;
+  --green-ink: #A5ED6E; --green-pale: #1F3A10; --red-pale: #46242A; --star-pale: #3A3215;
+  --blue-ink: #8AD4F7; --blue-pale: #12303F; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 700 18px/1.4 Nunito, "Trebuchet MS", sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 16px 16px 48px; }
+h1, h2 { font-weight: 900; margin: 0 0 8px; line-height: 1.2; }
+h1 { font-size: 30px; } h2 { font-size: 24px; }
+h1:focus, h2:focus { outline: none; }
+p { margin: 0 0 12px; }
+img { display: block; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.card { background: var(--surface); border: 2px solid var(--line); border-radius: 20px; padding: 20px; }
+.center { text-align: center; }
+.big-emoji { font-size: 64px; line-height: 1; margin-bottom: 8px; }
+.sub { color: var(--muted); }
+.top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; min-height: 48px; }
+.top .tag { font-weight: 900; color: var(--muted); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+.btn { min-height: 52px; padding: 10px 22px; border-radius: 16px; border: 2px solid var(--line); border-bottom-width: 5px;
+  background: var(--surface); color: var(--ink); font: 800 20px Nunito, sans-serif; cursor: pointer; transition: transform .08s, filter .15s; }
+.btn:hover:not(:disabled) { filter: brightness(.97); }
+.btn:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 2px; margin-bottom: 3px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.go { background: var(--green); border-color: var(--green-edge); color: var(--on-green); width: 100%; }
+.btn.quiet { border: 0; background: none; color: var(--blue-ink); font-size: 17px; text-decoration: underline; min-height: 48px; padding: 8px; }
+
+.lbl { display: block; font-size: 22px; font-weight: 900; margin: 16px 0 8px; }
+input.txt { width: 100%; min-height: 56px; font: 800 24px Nunito, sans-serif; padding: 8px 16px; border: 2px solid var(--line);
+  border-radius: 16px; background: var(--bg); color: var(--ink); margin-bottom: 16px; text-align: center; }
+input.txt:focus { border-color: var(--blue); outline: none; }
+
+.qrow { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
+.q { flex: 1; font-size: 24px; font-weight: 900; margin: 0; }
+.icon { min-width: 52px; min-height: 52px; border-radius: 14px; border: 2px solid var(--line); border-bottom-width: 4px;
+  background: var(--surface); color: var(--ink); font: 800 18px Nunito, sans-serif; cursor: pointer; padding: 4px 10px; }
+.icon:active { transform: translateY(2px); border-bottom-width: 2px; }
+.icon[aria-expanded="true"] { background: var(--blue-pale); border-color: var(--blue); }
+.ar { font: 700 22px/1.6 Tahoma, "Segoe UI", sans-serif; background: var(--blue-pale); color: var(--ink); border-radius: 14px; padding: 10px 14px; }
+.read { font-size: 26px; font-weight: 900; background: var(--star-pale); border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; }
+.pic { width: 160px; height: 160px; object-fit: cover; border-radius: 18px; margin: 0 auto 14px; border: 2px solid var(--line); }
+.hear { display: block; width: 100%; min-height: 64px; margin-bottom: 14px; border-radius: 16px; border: 2px solid var(--blue);
+  border-bottom-width: 5px; background: var(--blue-pale); color: var(--blue-ink); font: 900 22px Nunito, sans-serif; cursor: pointer; }
+.hear:active { transform: translateY(3px); border-bottom-width: 2px; }
+
+.opts { display: grid; gap: 12px; }
+.opts.pics { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.opt { min-height: 60px; padding: 10px 14px; border-radius: 16px; border: 2px solid var(--line); border-bottom-width: 5px;
+  background: var(--surface); color: var(--ink); font: 800 24px Nunito, sans-serif; cursor: pointer; text-align: center; }
+.opt img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; margin-bottom: 6px; }
+.opt:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 2px; }
+.opt:disabled { cursor: default; }
+.opt.picked { background: var(--blue-pale); border-color: var(--blue); }
+.opt.right, .chips.right, .slots.right { background: var(--green-pale); border-color: var(--green); color: var(--green-ink); }
+.opt.wrong, .chips.wrong, .slots.wrong { background: var(--red-pale); border-color: var(--red); }
+
+.frame { font-size: 28px; font-weight: 900; text-align: center; margin: 8px 0 18px; }
+.gap { display: inline-block; min-width: 90px; border-bottom: 4px solid var(--ink); padding: 0 8px; color: var(--blue-ink); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 72px; padding: 10px;
+  border: 2px dashed var(--line); border-radius: 16px; margin-bottom: 14px; }
+.pool { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 8px; }
+.chip { min-height: 52px; min-width: 52px; padding: 6px 16px; border-radius: 14px; border: 2px solid var(--line); border-bottom-width: 4px;
+  background: var(--surface); color: var(--ink); font: 800 24px Nunito, sans-serif; cursor: pointer; }
+.chip:active { transform: translateY(2px); border-bottom-width: 2px; }
+.slots { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; border: 2px solid transparent; border-radius: 16px; padding: 6px; }
+.slot { width: 60px; height: 64px; border-radius: 14px; border: 2px dashed var(--muted); background: var(--bg); color: var(--ink);
+  font: 900 28px Nunito, sans-serif; cursor: pointer; }
+.slot.full { border-style: solid; border-color: var(--line); background: var(--surface); }
+
+.matchword { font-size: 34px; font-weight: 900; text-align: center; margin-bottom: 12px; }
+
+.fb { min-height: 32px; margin: 16px 0 8px; font-size: 22px; font-weight: 900; text-align: center; }
+.fb.good { color: var(--green-ink); }
+.fb .hint { display: block; font-size: 19px; font-weight: 700; color: var(--ink); margin-top: 4px; }
+.b3wrap { margin-top: 14px; }
+
+.see-text { font-size: 28px; font-weight: 900; text-align: center; }
+.ex { font-size: 26px; text-align: center; color: var(--blue-ink); font-weight: 900; }
+.clips { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+
+.rungs { display: flex; gap: 6px; flex: 1; min-width: 96px; }
+.rungs i { flex: 1; height: 14px; border-radius: 99px; background: var(--line); }
+.rungs i.on { background: var(--star); }
+.rungs i.now { background: var(--blue); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+.note { background: var(--star-pale); border-radius: 12px; padding: 8px 12px; text-align: center; }
+.tv-wrap { overflow-x: auto; }
+.tv { border-collapse: collapse; width: 100%; background: var(--surface); font-size: 15px; }
+.tv th, .tv td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; white-space: nowrap; }
+.tv tr.grp td { background: var(--blue-pale); font-weight: 800; }
+.tabs { display: flex; gap: 8px; margin: 12px 0; }
+.tab { flex: 1; min-height: 52px; border-radius: 14px; border: 2px solid var(--line); border-bottom-width: 4px; background: var(--surface);
+  color: var(--ink); font: 900 20px Nunito, sans-serif; cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--blue-pale); border-color: var(--blue); color: var(--blue-ink); }
+.names { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.names .btn { font-size: 19px; padding: 8px 12px; }
+.kid-set { background: var(--surface); border: 2px solid var(--line); border-radius: 18px; padding: 14px 16px; margin-bottom: 12px; }
+.kid-set h3 { margin: 0 0 6px; font-size: 20px; font-weight: 900; }
+.kid-set ol { margin: 6px 0 0; padding-left: 24px; font-weight: 700; font-size: 16px; }
+.kid-set li { margin-bottom: 6px; }
+.kid-set .ans { color: var(--green-ink); }
+
+/* ---------- game map: the sea, islands, trail, kid and treasure (one fixed picture in both themes) ---------- */
+.mapbox { border-radius: 22px; overflow: hidden; border: 3px solid #2E8FC4; box-shadow: 0 5px 0 #2E8FC4; margin-bottom: 16px; background: #5BC2EE; }
+.mapbox svg { display: block; width: 100%; height: auto; }
+.mapbox.compact svg { max-height: 190px; margin: 0 auto; }
+.map-lbl { font: 900 13px Nunito, sans-serif; fill: #2B3A42; }
+.map-pill { fill: #FFFFFF; opacity: .92; }
+.trail { fill: none; stroke: #FFFFFF; stroke-width: 6; stroke-linecap: round; stroke-dasharray: .1 13; opacity: .95; }
+.trail.walked { stroke: #FFC800; stroke-width: 8; }
+.isl .flag { fill: #C9D3D8; transition: fill .4s; }
+.isl.now .flag { fill: #1CB0F6; }
+.isl.done .flag { fill: #FFC800; }
+.isl .ring { fill: none; stroke: #FFFFFF; stroke-width: 3; opacity: 0; }
+.isl.now .ring { animation: ring 1.6s ease-out infinite; }
+.isl.done .glow { opacity: 1; }
+.isl .glow { opacity: 0; transition: opacity .5s; }
+.isl.pop { animation: pop .6s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes ring { from { opacity: .9; r: 34; } to { opacity: 0; r: 54; } }
+@keyframes pop { 40% { transform: scale(1.18); } }
+.chest .lid { transition: transform .5s cubic-bezier(.3,1.6,.5,1); transform-box: fill-box; transform-origin: 0% 100%; }
+.chest.open .lid { transform: rotate(-35deg); }
+.chest .shine { opacity: 0; transition: opacity .5s; }
+.chest.open .shine { opacity: 1; }
+.kidbody.walking { animation: bob .32s ease-in-out infinite alternate; }
+.kidbody.walking .leg { animation: step .32s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+.kidbody.walking .leg.r { animation-direction: alternate-reverse; }
+@keyframes bob { to { transform: translateY(-3px); } }
+@keyframes step { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+.wave { fill: none; stroke: #FFFFFF; stroke-width: 2; stroke-linecap: round; opacity: .55; }
+
+/* kid picker */
+.kids { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 12px 0 4px; }
+.kidbtn { border-radius: 20px; border: 3px solid var(--line); border-bottom-width: 6px; background: var(--blue-pale); cursor: pointer; padding: 10px 6px 4px; }
+.kidbtn svg { width: 100%; max-width: 120px; height: auto; display: block; margin: 0 auto; }
+.kidbtn:hover { border-color: var(--blue); }
+.kidbtn:active { transform: translateY(3px); border-bottom-width: 3px; }
+
+/* check stars: one per question answered (never shows right or wrong) */
+.stars { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 0 0 14px; font-size: 24px; line-height: 1; }
+.stars span { filter: grayscale(1); opacity: .35; }
+.stars span.on { filter: none; opacity: 1; }
+.stars span.new { animation: pop .5s ease-out; display: inline-block; }
+
+/* next island card and badges */
+.nextcard { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.nextcard .what { flex: 1; min-width: 160px; }
+.nextcard .what b { display: block; font-size: 22px; font-weight: 900; }
+.chip-mode { display: inline-block; border-radius: 99px; padding: 2px 12px; font-size: 16px; font-weight: 900; background: var(--blue-pale); color: var(--blue-ink); }
+.chip-mode.fix { background: var(--star-pale); color: var(--ink); }
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; margin: 10px 0 16px; }
+.bdg { text-align: center; font-size: 15px; font-weight: 900; }
+.medal { width: 84px; height: 84px; margin: 0 auto 6px; border-radius: 50%; display: grid; place-items: center; font-size: 38px;
+  background: radial-gradient(circle at 35% 30%, #FFF1A8, #FFC800 55%, #E0A100); border: 4px solid #FFFFFF; box-shadow: 0 0 0 3px #E0A100, 0 6px 0 #C98F00; }
+.bdg.empty .medal { background: var(--line); box-shadow: 0 0 0 3px var(--line); filter: grayscale(1); opacity: .75; }
+.bdg .st { color: #E0A100; letter-spacing: 2px; font-size: 16px; }
+.bdg.empty .st { visibility: hidden; }
+.medal.big { width: 150px; height: 150px; font-size: 72px; border-width: 6px; animation: drop .8s cubic-bezier(.3,1.5,.5,1); }
+.bigstars { font-size: 40px; color: #E0A100; letter-spacing: 6px; margin: 8px 0; }
+@keyframes drop { from { transform: translateY(-80px) scale(.4) rotate(-20deg); opacity: 0; } }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+
+/* read aloud: words turn green as they are read; the yellow word is next */
+.oral-words { display: flex; flex-wrap: wrap; gap: 6px 4px; justify-content: center; margin: 12px 0; }
+.ow { font: 900 clamp(22px, 5vw, 30px) Nunito, sans-serif; color: var(--ink); background: none; border: 0; border-bottom: 4px solid transparent; border-radius: 8px; padding: 4px 8px; }
+button.ow { cursor: pointer; min-height: 48px; }
+.ow.ok { background: var(--green-pale); border-bottom-color: var(--green); color: var(--green-ink); }
+.ow.cur { background: var(--star-pale); outline: 3px solid var(--star); }
+.ow.miss { border-bottom-color: var(--muted); }
+.oral-mic { font-weight: 800; font-size: 18px; text-align: center; margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main id="app" aria-live="off"></main>
+<script src="config.js"></script>
+<script src="store.js"></script>
+<script src="logic.js"></script>
+<script src="speech.js"></script>
+<script src="blocks3d.js"></script>
+<script>
+(function () {
+  'use strict';
+  const app = document.getElementById('app');
+  MP.CLIPS = 'a e i o u A E I O U b k d f g h j l m n p kw r s t v w ks y z sh ch th ng oo oy ow ar or er'.split(' ');
+  // Same rule as tools/extract-assets.mjs clipFile: capital vowel = long vowel (Windows ignores case).
+  const clipUrl = k => 'clips/' + (/^[A-Z]$/.test(k) ? k.toLowerCase() + '_long' : k) + '.wav';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const KEY = (decodeURIComponent(location.hash.slice(1)).match(/^g[12]-u\d+w\d+$/) || [])[0] || 'g1-u2w4';
+  let pack = null, S = null, live = [];
+
+  /* ---------- storage: results out via MPStore (Sheet backend). Never the gradebook. ---------- */
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  // Shared class code: each save is a new row with a random id.
+  function saveDoc(table, id, data) {
+    const s = S; // a slow failure must flag this child, not the next one
+    MPStore.save(table, id, data).catch(e => {
+      console.warn('My Path: not saved', (e && e.code) || e);
+      s.unsaved = true; if (s !== S) return; store.set(S);
+      const n = app.querySelector('#unsaved'); if (n) n.hidden = false;
+    });
+  }
+  const unsavedNote = () => `<p class="note" id="unsaved"${S.unsaved ? '' : ' hidden'}>Practice only, not saved</p>`;
+
+  /* ---------- sound: browser voice for words, the teacher's clips for bare sounds ---------- */
+  let token = 0;
+  const speakP = t => new Promise(res => {
+    try {
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = /[؀-ۿ]/.test(t) ? 'ar-SA' : 'en-US'; u.rate = .85;
+      u.onend = u.onerror = () => res(); speechSynthesis.speak(u);
+      setTimeout(res, 1500 + t.length * 150);
+    } catch (e) { res(); }
+  });
+  const clipP = k => new Promise(res => {
+    try { const a = new Audio(clipUrl(k)); a.onended = a.onerror = () => res(); a.play().catch(() => res()); setTimeout(res, 2500); } catch (e) { res(); }
+  });
+  async function play(seq) {
+    const my = ++token;
+    try { speechSynthesis.cancel(); } catch (e) {}
+    for (const s of seq) { if (my !== token) return; await (s.clip ? clipP(s.clip) : speakP(s.say)); }
+  }
+  const ksay = t => play([{ say: t }]);
+  const kplay = k => MP.CLIPS.includes(k) ? play([{ clip: k }]) : ksay(k);
+  const target = it => it.say ? [{ say: it.say }] : (it.sound || []).map(clip => ({ clip }));
+
+  /* ---------- state (per tab; survives a refresh) ---------- */
+  const store = {
+    get() { try { return JSON.parse(sessionStorage.getItem('mp-state') || 'null'); } catch (e) { return null; } },
+    set(v) { try { sessionStorage.setItem('mp-state', JSON.stringify(v)); } catch (e) {} },
+    clear() { try { sessionStorage.removeItem('mp-state'); } catch (e) {} }
+  };
+  let fp = ''; // pack fingerprint: saved state from an older pack is dropped
+  const fresh = () => ({ key: KEY, fp, phase: 'name', name: '', live: {}, kid: 0, walkFrom: null, ci: 0, marks: [], place: null, path: [], si: 0, step: 0, ladder: null, saved: false, readDone: false });
+  const checks = () => MP.checkRubrics(pack.rubrics, S && S.live).flatMap(r => r.check.map(it => ({ r, it })));
+  const rub = id => pack.rubrics.find(r => r.id === id);
+  // The rubric as this child sees it in one set: their own exercises from the pack + bank (same as the teacher view).
+  const setRub = set => { const r = rub(set.rubric); return { ...r, [set.mode]: MP.itemsFor(r, set.mode, MP.nameKey(S.name), pack.seed) }; };
+  const picUrl = w => pack.pics[String(w).toLowerCase()];
+  const shuffle = (list, avoid) => {
+    const a = list.slice();
+    for (let n = 0; n < 6; n++) {
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      if (!avoid || a.length < 2 || !avoid(a)) break;
+    }
+    return a;
+  };
+
+  function render() {
+    store.set(S);
+    live.forEach(h => { try { h.destroy(); } catch (e) {} }); live = [];
+    app.innerHTML = '';
+    if (rd && S.phase !== 'read') { readStop(); rd = null; }
+    try {
+      ({ name: viewName, code: viewCode, pin: viewPin, kid: viewKid, check: viewCheck, path: viewPath, set: viewSet, badge: viewBadge, done: viewDone, read: viewRead, teacher: viewTeacher })[S.phase]();
+    } catch (e) {
+      // Broken saved state must not blank the page on every refresh: start over once.
+      console.warn('My Path: view failed, starting again', e);
+      if (S.phase === 'name') throw e;
+      S = fresh(); return render();
+    }
+    // Way out of the check or path (e.g. a teacher testing). Two taps, so a child can't leave by accident.
+    if (!['name', 'code', 'pin', 'teacher'].includes(S.phase)) {
+      const b = html('<p class="center"><button class="btn quiet" id="exit">🏠 Home</button></p>');
+      app.append(b);
+      on(b, '#exit', e => { if (e.currentTarget.dataset.sure) return restart(); e.currentTarget.dataset.sure = 1; e.currentTarget.textContent = 'Tap again to leave'; });
+    }
+    const h = app.querySelector('h1, h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    window.scrollTo(0, 0);
+  }
+  const html = (s) => { const d = document.createElement('div'); d.innerHTML = s; return d; };
+  const on = (root, sel, fn) => root.querySelectorAll(sel).forEach(el => el.addEventListener('click', fn));
+
+  function mountBlocks(host, words, sound) {
+    try { live.push(mountBlocks3D(host, words, sound ? { speak: ksay, sound: kplay } : { speak: ksay })); }
+    catch (e) { host.textContent = 'The letter blocks could not start here.'; }
+  }
+
+  /* ---------- game map, kids, sounds, confetti ---------- */
+  const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const ICON = { phonics: '🔤', hfw: '👀', grammar: '✏️', comp: '📖' };
+  const shortName = r => String(r.name).split(':')[0];
+  // Four kids to choose from; drawn 40 wide, feet at (20, 60).
+  const KIDS = [
+    { look: 'boy', skin: '#C68642', hair: '#2B1B10', shirt: '#1CB0F6', pants: '#1F3B57', label: 'Boy in a blue shirt' },
+    { look: 'bow', skin: '#F1C27D', hair: '#5A3418', shirt: '#CE82FF', pants: '#4B2E83', label: 'Girl with a red bow' },
+    { look: 'boy', skin: '#8D5524', hair: '#111111', shirt: '#58CC02', pants: '#2B5200', label: 'Boy in a green shirt' },
+    { look: 'scarf', skin: '#E0AC69', hair: '#FF86A8', shirt: '#FF9600', pants: '#7A3D00', label: 'Girl with a pink headscarf' }
+  ];
+  function kidSvg(i) {
+    const k = KIDS[i] || KIDS[0];
+    const hair = k.look === 'scarf'
+      ? `<path d="M6 20 a14 14 0 0 1 28 0 v8 q-14 8 -28 0z" fill="${k.hair}"/><circle cx="20" cy="18" r="9" fill="${k.skin}"/>`
+      : `<circle cx="20" cy="17" r="11" fill="${k.skin}"/>` + (k.look === 'bow'
+        ? `<path d="M9 16 a11 11 0 0 1 22 0 q-11 -6 -22 0z" fill="${k.hair}"/><circle cx="8" cy="20" r="4" fill="${k.hair}"/><circle cx="32" cy="20" r="4" fill="${k.hair}"/><path d="M26 6 l6 -4 v8z M26 6 l-6 -4 v8z" fill="#FF4B4B"/>`
+        : `<path d="M9 16 a11 11 0 0 1 22 0 q-5 -4 -11 -2 q-6 -2 -11 2z" fill="${k.hair}"/>`);
+    return `<g class="kidbody">
+      <rect class="leg l" x="13" y="42" width="6" height="17" rx="3" fill="${k.pants}"/><rect class="leg r" x="21" y="42" width="6" height="17" rx="3" fill="${k.pants}"/>
+      <rect x="5" y="28" width="6" height="14" rx="3" fill="${k.skin}"/><rect x="29" y="28" width="6" height="14" rx="3" fill="${k.skin}"/>
+      <rect x="9" y="26" width="22" height="20" rx="8" fill="${k.shirt}"/>${hair}
+      <circle cx="16" cy="18" r="1.6" fill="#2B3A42"/><circle cx="24" cy="18" r="1.6" fill="#2B3A42"/>
+      <circle cx="13.5" cy="21.5" r="2" fill="#FF8FA3" opacity=".6"/><circle cx="26.5" cy="21.5" r="2" fill="#FF8FA3" opacity=".6"/>
+      <path d="M16.5 22 q3.5 3 7 0" fill="none" stroke="#2B3A42" stroke-width="1.5" stroke-linecap="round"/></g>`;
+  }
+
+  // drawMap(host, stops, opts): stops = [{ icon, label, state: done|now|later }]; the kid stands at opts.pos
+  // (0 = start, k = island k, n+1 = treasure) and walks there from opts.from. opts.loop = landing demo walk.
+  function drawMap(host, stops, opts) {
+    const n = stops.length, W = 400, H = 240;
+    const pts = Array.from({ length: n + 2 }, (_, i) => ({ x: 36 + i * (W - 72) / (n + 1), y: i % 2 ? 92 : 172 }));
+    const seg = i => { const a = pts[i], b = pts[i + 1], mx = (a.x + b.x) / 2; return `M${a.x} ${a.y} C${mx} ${a.y} ${mx} ${b.y} ${b.x} ${b.y}`; };
+    const waves = [[20, 40], [150, 30], [300, 44], [80, 222], [250, 226], [370, 210], [190, 132]].map(([x, y]) => `<path class="wave" d="M${x} ${y} q5 -5 10 0 q5 5 10 0"/>`).join('');
+    const isle = (p, w) => `<ellipse cx="${p.x}" cy="${p.y + 4}" rx="${w + 4}" ry="17" fill="#3FA9DD" opacity=".5"/><ellipse cx="${p.x}" cy="${p.y}" rx="${w}" ry="15" fill="#F5D98B"/><ellipse cx="${p.x}" cy="${p.y - 3}" rx="${w - 9}" ry="9" fill="#7ED957"/>`;
+    const islands = stops.map((s, k) => {
+      const p = pts[k + 1], lw = Math.max(36, String(s.label || '').length * 7.4 + 16);
+      return `<g class="isl ${s.state}" data-k="${k}"><circle class="ring" cx="${p.x}" cy="${p.y}" r="34"/>
+        <circle class="glow" cx="${p.x}" cy="${p.y}" r="40" fill="#FFE066" opacity="0"/>${isle(p, 36)}
+        <rect x="${p.x + 20}" y="${p.y - 52}" width="3" height="50" fill="#7A5230"/>
+        <path class="flag" d="M${p.x + 23} ${p.y - 52} h32 l-6 13 l6 13 h-32z"/><text x="${p.x + 37}" y="${p.y - 34}" font-size="15" text-anchor="middle">${s.icon}</text>
+        ${s.label ? `<rect class="map-pill" x="${p.x - lw / 2}" y="${p.y + 17}" width="${lw}" height="20" rx="10"/><text class="map-lbl" x="${p.x}" y="${p.y + 32}" text-anchor="middle">${esc(s.label)}</text>` : ''}</g>`;
+    }).join('');
+    const s0 = pts[0], c = pts[n + 1];
+    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label || 'Map')}">
+      <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FD6F7"/><stop offset="1" stop-color="#3FB0E6"/></linearGradient></defs>
+      <rect x="-800" width="${W + 1600}" height="${H}" fill="url(#sea)"/>${waves}
+      ${pts.slice(0, -1).map((_, i) => `<path class="trail" data-s="${i}" d="${seg(i)}"/>`).join('')}
+      ${isle(s0, 28)}<rect class="map-pill" x="${s0.x - 24}" y="${s0.y + 17}" width="48" height="20" rx="10"/><text class="map-lbl" x="${s0.x}" y="${s0.y + 32}" text-anchor="middle">Start</text>
+      ${islands}
+      ${isle(c, 30)}<g class="chest"><g class="shine"><circle cx="${c.x}" cy="${c.y - 18}" r="22" fill="#FFE066" opacity=".7"/><text x="${c.x - 22}" y="${c.y - 36}" font-size="13">✨</text><text x="${c.x + 10}" y="${c.y - 40}" font-size="13">✨</text></g>
+        <rect x="${c.x - 15}" y="${c.y - 20}" width="30" height="18" rx="3" fill="#A0522D" stroke="#6B3A1E" stroke-width="2"/>
+        <rect class="lid" x="${c.x - 15}" y="${c.y - 30}" width="30" height="11" rx="5" fill="#C06A35" stroke="#6B3A1E" stroke-width="2"/>
+        <rect x="${c.x - 3}" y="${c.y - 22}" width="6" height="7" rx="1" fill="#FFC800"/></g>
+      <g class="kidpos">${kidSvg(opts.kid)}</g></svg>`;
+    const svg = host.querySelector('svg'), kidG = svg.querySelector('.kidpos'), body = svg.querySelector('.kidbody');
+    const segs = [...svg.querySelectorAll('.trail')], chest = svg.querySelector('.chest');
+    let raf = 0, timer = 0, dead = false;
+    const place = p => {
+      const i = Math.max(0, Math.min(Math.floor(p), n)), f = Math.min(1, p - i), el = segs[i];
+      const pt = el.getPointAtLength(f * el.getTotalLength());
+      const side = Math.max(0, p - n) * 30; // at the treasure the kid stands beside the chest, not on it
+      kidG.setAttribute('transform', `translate(${pt.x - 20 - side} ${pt.y - 50})`);
+      segs.forEach((s, j) => s.classList.toggle('walked', j < Math.floor(p + 1e-6)));
+      chest.classList.toggle('open', p >= n + 1 - 1e-6);
+    };
+    const lit = upTo => svg.querySelectorAll('.isl').forEach(g => { const k = +g.dataset.k; if (opts.loop) g.setAttribute('class', `isl ${k < upTo ? 'done' : k === upTo ? 'now' : 'later'}`); });
+    const walk = (a, b) => new Promise(res => {
+      if (dead) return res();
+      if (calm() || a === b) { place(b); return res(); }
+      const ms = Math.max(500, 750 * Math.abs(b - a)), t0 = performance.now();
+      body.classList.add('walking');
+      const tick = now => {
+        if (dead) return res();
+        const t = Math.min(1, (now - t0) / ms), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        place(a + (b - a) * e);
+        if (t < 1) raf = requestAnimationFrame(tick);
+        else { body.classList.remove('walking'); const g = svg.querySelector(`.isl[data-k="${Math.round(b) - 1}"]`); if (g && Math.round(b) === b) { g.classList.add('pop'); } res(); }
+      };
+      raf = requestAnimationFrame(tick);
+    });
+    const wait = ms => new Promise(res => { timer = setTimeout(res, ms); });
+    if (opts.loop && !calm()) {
+      (async () => {
+        while (!dead) {
+          lit(0); place(0); await wait(900);
+          for (let i = 0; i <= n && !dead; i++) { await walk(i, i + 1); lit(i + 1); if (i < n) sfxQuiet(); await wait(450); }
+          await wait(1800);
+        }
+      })();
+    } else {
+      const to = opts.pos || 0, from = opts.from == null ? to : opts.from;
+      place(from);
+      if (from !== to) walk(from, to).then(() => !dead && opts.onArrive && opts.onArrive()); // no cheer if the child already left this screen
+    }
+    return { destroy() { dead = true; cancelAnimationFrame(raf); clearTimeout(timer); } };
+  }
+
+  // Short made-up tones (no files). The check uses only the neutral 'tap', so it never tells right from wrong.
+  let ac = null, heard = false;
+  const TONES = { tap: [[620, .07]], ding: [[880, .1], [1320, .2]], fanfare: [[523, .13], [659, .13], [784, .13], [1047, .45]], step: [[700, .05]] };
+  function sfx(kind) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      let t = ac.currentTime;
+      for (const [f, d] of TONES[kind]) {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); t += d * .85;
+      }
+    } catch (e) {}
+  }
+  // The landing walk plays a soft step only after the child has touched the page (browsers block earlier sound).
+  addEventListener('pointerdown', () => { heard = true; }, { once: true });
+  const sfxQuiet = () => { if (heard) sfx('step'); };
+
+  function confetti() {
+    if (calm()) return;
+    const cv = document.createElement('canvas'); cv.className = 'confetti'; document.body.append(cv);
+    const W = cv.width = innerWidth, H = cv.height = innerHeight, x = cv.getContext('2d');
+    const cols = ['#FFC800', '#58CC02', '#1CB0F6', '#FF4B4B', '#CE82FF', '#FF9600'];
+    const bits = Array.from({ length: 140 }, () => ({ x: W / 2 + (Math.random() - .5) * 80, y: H * .35, vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4,
+      r: Math.random() * 6, s: 5 + Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)] }));
+    let raf = 0; const t0 = performance.now();
+    const tick = now => {
+      x.clearRect(0, 0, W, H);
+      for (const b of bits) { b.vy += .45; b.x += b.vx; b.y += b.vy; b.r += .15; x.save(); x.translate(b.x, b.y); x.rotate(b.r); x.fillStyle = b.c; x.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); x.restore(); }
+      if (now - t0 < 2200) raf = requestAnimationFrame(tick); else cv.remove();
+    };
+    raf = requestAnimationFrame(tick);
+    live.push({ destroy() { cancelAnimationFrame(raf); cv.remove(); } });
+  }
+
+  const medal = (s, big) => { const r = rub(s.rubric), n = MP.badgeStars(s);
+    return `<div class="medal${big ? ' big' : ''}" aria-hidden="true">${ICON[r.id] || '⭐'}</div><div class="${big ? 'bigstars' : 'st'}" aria-label="${n} of 3 stars">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</div>`; };
+  const shelf = () => `<div class="shelf">${S.path.map(s => `<div class="bdg${s.done ? '' : ' empty'}">${medal(s)}${esc(shortName(rub(s.rubric)))}</div>`).join('')}</div>`;
+  const readPending = () => !!pack.read && !S.readDone;
+  // The read aloud island (when the pack has a passage) comes last, just before the treasure.
+  const pathStops = () => { const st = MP.mapStops(S.path), stops = S.path.map((s, i) => { const r = rub(s.rubric); return { icon: ICON[r.id] || '⭐', label: shortName(r), state: st[i] }; });
+    if (pack.read) stops.push({ icon: '🎤', label: 'Read', state: S.readDone ? 'done' : S.path.every(s => s.done) ? 'now' : 'later' });
+    return stops; };
+  const mapHost = (cls = '') => `<div class="mapbox ${cls}"></div>`;
+  const mount = (d, stops, opts) => live.push(drawMap(d.querySelector('.mapbox'), stops, opts));
+
+  /* ---------- screens ---------- */
+  function notReady() {
+    app.innerHTML = '<section class="card center"><div class="big-emoji" aria-hidden="true">🛠️</div><h1>This week is not ready yet</h1><p class="sub">Please ask your teacher.</p></section>';
+  }
+
+  // Home: pick your grade, then tap your name (roster rows = { names }). No list or offline → type the name.
+  let codeBad = false, pinBad = false; // last attempt was refused
+  const GRADE_KEY = 'mp-grade';
+  const pickedGrade = () => { try { return sessionStorage.getItem(GRADE_KEY); } catch (e) { return null; } };
+  const pickGrade = g => {
+    try { if (g) sessionStorage.setItem(GRADE_KEY, g); else sessionStorage.removeItem(GRADE_KEY); } catch (e) {}
+    if (g && +g !== pack.grade) location.hash = WEEK_OF[g]; else render(); // hashchange reloads into that grade's week
+  };
+  // A live-class result for this week (written by the sync) places those rubrics; the quick check skips them.
+  const liveFor = n => MPStore.myResults(MP.nameKey(n)) // this child's key only, not the class
+    .then(rs => MP.liveScores(rs, n, pack.grade, KEY)).catch(() => ({}));
+  const startAs = async n => { const s = S; const live = await liveFor(n); if (s !== S) return; S.name = n; S.live = live; S.phase = 'kid'; S.ci = 0; S.marks = []; render(); };
+  // Landing map: this week's parts as islands, a kid walking to the treasure.
+  const weekStops = () => pack.rubrics.map(r => ({ icon: ICON[r.id] || '⭐', label: shortName(r), state: 'later' }));
+
+  function viewKid() {
+    const d = html(`<section class="card center"><h1>Hi, <bdi>${esc(S.name)}</bdi>!</h1><p class="lbl">Who will walk your path?</p>
+      <div class="kids">${KIDS.map((k, i) => `<button class="kidbtn" data-kid="${i}" aria-label="${esc(k.label)}"><svg viewBox="-4 0 48 62" aria-hidden="true">${kidSvg(i)}</svg></button>`).join('')}</div></section>`);
+    app.append(d);
+    on(d, '[data-kid]', e => { sfx('tap'); S.kid = +e.currentTarget.dataset.kid; S.phase = 'check'; if (!checks().length) finishCheck(); render(); });
+  }
+
+  function viewName() {
+    if (pickedGrade() !== String(pack.grade)) return viewGrade();
+    if (!MPStore.code() && window.MP_API) { S.phase = 'code'; return viewCode(); }
+    const d = html(`${mapHost()}<section class="card center">
+      <h1>Grade ${pack.grade}</h1><p class="sub">${esc(pack.title)}: walk to every island and find the treasure!</p>
+      <p class="lbl">Tap your name</p><div class="names" id="roster">Loading…</div>
+      <p><button class="btn quiet" id="grade">← Change grade</button></p><div id="tlink"></div></section>`);
+    app.append(d);
+    mount(d, weekStops(), { kid: 0, loop: true, label: 'Map of this week: ' + pack.rubrics.map(shortName).join(', ') + ', then the treasure' });
+    teacherLink();
+    on(d, '#grade', () => pickGrade(null));
+    const box = d.querySelector('#roster');
+    MPStore.roster(pack.grade).catch(() => []).then(names => {
+      if (!box.isConnected) return;
+      if (names === null) { MPStore.setCode(''); codeBad = true; S.phase = 'code'; return render(); } // wrong or changed code
+      if (!names.length) { box.remove(); return typeName(d.querySelector('.lbl')); }
+      box.innerHTML = names.map((n, i) => `<button class="btn" dir="auto" data-n="${i}">${esc(n)}</button>`).join('');
+      on(box, '[data-n]', e => startAs(MP.cleanName(names[+e.currentTarget.dataset.n])));
+    });
+  }
+
+  // One-line text screen (class code, teacher PIN): label, input, Go, Home.
+  function viewSecret(title, label, bad, badMsg, onGo, secret) {
+    const d = html(`<section class="card center"><h1>${title}</h1>${bad ? `<p class="note" role="alert">${badMsg}</p>` : ''}
+      <label class="lbl" for="sv">${label}</label><input class="txt" id="sv" type="${secret ? 'password' : 'text'}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40">
+      <button class="btn go" id="svgo" disabled>Go</button><p><button class="btn quiet" id="svhome">🏠 Home</button></p></section>`);
+    app.append(d);
+    const sv = d.querySelector('#sv'), go = d.querySelector('#svgo');
+    sv.addEventListener('input', () => { go.disabled = !sv.value.trim(); });
+    const submit = () => { if (sv.value.trim()) onGo(sv.value.trim()); };
+    go.addEventListener('click', submit);
+    sv.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+    on(d, '#svhome', () => { codeBad = pinBad = false; if (!secret) try { sessionStorage.removeItem(GRADE_KEY); } catch (e) {} restart(); }); // code screen: back to the grade screen too
+  }
+  const viewCode = () => viewSecret('Class code', 'Class code', codeBad, "That code didn't work", c => { MPStore.setCode(c); codeBad = false; S.phase = 'name'; render(); }, false);
+  const viewPin = () => viewSecret('Teacher', 'Teacher PIN', pinBad, "That PIN didn't work", p => { MPStore.setPin(p); pinBad = false; S.phase = 'teacher'; render(); }, true);
+
+  function viewGrade() {
+    const d = html(`${mapHost()}<section class="card center">
+      <h1>My Path</h1><p class="lbl">Which grade are you in?</p>
+      <div class="names">${[1, 2].map(g => `<button class="btn go" data-g="${g}">Grade ${g}</button>`).join('')}</div>
+      <div id="tlink"></div></section>`);
+    app.append(d);
+    // Generic stops here: the hash may hold the other grade's week.
+    mount(d, ['🔤', '👀', '✏️', '📖'].map(icon => ({ icon, state: 'later' })), { kid: 3, loop: true, label: 'A kid walking past four islands to a treasure chest' });
+    teacherLink();
+    on(d, '[data-g]', e => pickGrade(e.currentTarget.dataset.g));
+  }
+
+  // Fallback when no class list can be read (practice mode, or the list is missing).
+  function typeName(lbl) {
+    lbl.outerHTML = '<label class="lbl" for="nm">Type your name</label>';
+    const d = app.querySelector('section');
+    d.querySelector('label').insertAdjacentHTML('afterend', `<input class="txt" id="nm" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="30">
+      <button class="btn go" id="start" disabled>Start</button>`);
+    const nm = d.querySelector('#nm'), go = d.querySelector('#start');
+    nm.value = S.name;
+    const sync = () => { go.disabled = !MP.cleanName(nm.value); };
+    nm.addEventListener('input', sync); sync();
+    const start = () => { const n = MP.cleanName(nm.value); if (n) startAs(n); };
+    go.addEventListener('click', start);
+    nm.addEventListener('keydown', e => { if (e.key === 'Enter') start(); });
+  }
+
+  function viewCheck() {
+    const list = checks(), { r, it } = list[S.ci], counts = pack.rubrics.map(x => MP.checkRubrics([x], S.live).length ? x.check.length : 0);
+    const stars = list.map((_, i) => `<span class="${i < S.ci ? 'on' : ''}${i === S.ci - 1 ? ' new' : ''}">⭐</span>`).join('');
+    const d = html(`${mapHost('compact')}<div class="stars" role="progressbar" aria-label="Quick check" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${S.ci}">${stars}</div>
+      <section class="card"><h2 class="sr">Question ${S.ci + 1} of ${list.length}: ${esc(r.name)}</h2><div class="item"></div></section>`);
+    app.append(d);
+    // One step along the map per answer, right or wrong alike.
+    mount(d, weekStops().map((s, k) => ({ ...s, state: k < Math.floor(MP.checkPos(S.ci, counts)) ? 'done' : k === pack.rubrics.indexOf(r) ? 'now' : 'later' })),
+      { kid: S.kid, from: S.ci ? MP.checkPos(S.ci - 1, counts) : 0, pos: MP.checkPos(S.ci, counts), label: `Quick check: ${S.ci} of ${list.length} answered` });
+    drawItem(d.querySelector('.item'), it, (ans, el) => {
+      sfx('tap');
+      if (el) el.classList.add('picked');
+      S.marks[S.ci] = MP.isRight(it, ans);
+      setTimeout(() => {
+        S.ci++;
+        if (S.ci >= list.length) finishCheck();
+        render();
+      }, 450);
+    });
+  }
+
+  function finishCheck() {
+    const place = MP.placeCheck(pack.rubrics, checks(), S.marks, S.live);
+    S.place = place;
+    S.path = MP.buildPath(pack, place).map(s => ({ ...s, done: false, top: null }));
+    S.phase = 'path';
+    // Saved now, so a child who leaves early is still recorded.
+    S.rid = newId();
+    saveDoc('results', S.rid, {
+      name: S.name, nameKey: MP.nameKey(S.name), grade: pack.grade, subject: pack.subject, week: pack.key, at: new Date().toISOString(),
+      scores: Object.fromEntries(Object.entries(place).map(([id, p]) => [id, p.score])),
+      live: Object.keys(S.live || {}) // rubrics placed by the live class
+    });
+  }
+
+  function viewPath() {
+    const now = S.path.findIndex(s => !s.done), s = S.path[now], r = s && rub(s.rubric), fix = !!s && s.mode === 'fix';
+    const first = !S.path.some(x => x.done), total = pathStops().length;
+    const next = s ? `<span class="medal" aria-hidden="true" style="width:64px;height:64px;font-size:30px">${ICON[r.id] || '⭐'}</span>
+        <span class="what">Next island<b>${esc(r.name)}</b><span class="chip-mode${fix ? ' fix' : ''}">${fix ? '🔧 Fix it' : '⭐ Go further'}</span></span>
+        <button class="btn go" data-i="${now}" style="width:auto">Start</button>`
+      : S.readDone ? `<span class="medal" aria-hidden="true" style="width:64px;height:64px;font-size:30px">🎤</span>
+        <span class="what">Every island won<b>The treasure is waiting</b></span>
+        <button class="btn go" id="treasure" style="width:auto">Open it</button>`
+      : `<span class="medal" aria-hidden="true" style="width:64px;height:64px;font-size:30px">🎤</span>
+        <span class="what">Next island<b>Read aloud</b><span class="chip-mode">🎤 Read to me</span></span>
+        <button class="btn go" id="readgo" style="width:auto">Start</button>`;
+    const d = html(`<h1>${first ? `Your map is ready, <bdi>${esc(S.name)}</bdi>!` : `Keep going, <bdi>${esc(S.name)}</bdi>!`}</h1>
+      <p class="sub">Win a badge on every island. Then open the treasure!</p>${mapHost()}
+      <section class="card nextcard">${next}</section>
+      <h2 style="margin-top:20px">My badges</h2>${shelf()}${unsavedNote()}
+      <p class="center"><button class="btn quiet" id="over">Not <bdi>${esc(S.name)}</bdi>? Start again</button></p>`);
+    app.append(d);
+    // After a badge the kid walks onto the island just won; cleared so a refresh doesn't replay it.
+    const from = S.walkFrom; S.walkFrom = null; store.set(S);
+    mount(d, pathStops(), { kid: S.kid, from, pos: s ? now : S.path.length, label: `Your map: ${s ? now : S.path.length} of ${total} islands won` });
+    on(d, '#treasure', () => { S.walkFrom = S.path.length; S.phase = 'done'; render(); });
+    on(d, '#readgo', () => { sfx('tap'); rd = { ph: 'intro' }; S.phase = 'read'; render(); });
+    on(d, '[data-i]', e => { sfx('tap'); S.si = +e.currentTarget.dataset.i; S.step = 0; S.ladder = null; S.phase = 'set'; render(); });
+    on(d, '#over', restart);
+  }
+
+  // A part mastered: badge, stars, confetti and a cheer, then back to the map.
+  function viewBadge() {
+    const s = S.path[S.si], r = rub(s.rubric), fix = s.mode === 'fix';
+    const d = html(`<section class="card center">${medal(s, true)}
+      <h1>${fix ? 'You fixed it!' : 'You went further!'}</h1>
+      <p class="sub"><bdi>${esc(S.name)}</bdi> won the <b>${esc(shortName(r))}</b> badge.</p><p>${esc(r.name)}</p>
+      <button class="btn go" id="map">${S.path.every(x => x.done) && !readPending() ? 'Open the treasure!' : 'Back to my map'}</button></section>`);
+    app.append(d);
+    sfx('fanfare'); confetti();
+    on(d, '#map', () => {
+      const won = S.path.filter(x => x.done).length;
+      S.walkFrom = won - 1; // start one stop back, so the kid walks onto the island just won
+      S.phase = S.path.every(x => x.done) && !readPending() ? 'done' : 'path';
+      render();
+    });
+  }
+
+  function restart() { store.clear(); S = fresh(); render(); }
+
+  function viewSet() {
+    const set = S.path[S.si], r = setRub(set), steps = MP.setSteps(r, set.mode), st = steps[S.step];
+    const dots = steps.map((_, i) => `<i class="${i < S.step ? 'on' : i === S.step ? 'now' : ''}"></i>`).join('');
+    const d = html(`<div class="top"><span class="tag">${set.mode === 'fix' ? '🔧' : '⭐'} ${esc(r.name)}</span>
+      <div class="rungs" role="img" aria-label="Step ${S.step + 1} of ${steps.length}">${dots}</div></div><section class="card"></section>`);
+    app.append(d);
+    const card = d.querySelector('.card');
+    if (st.kind === 'see') seeCard(card, r);
+    else if (st.kind === 'item') practice(card, r[st.part][st.i], nextStep);
+    else ladder(card, r, set);
+  }
+
+  function nextStep() {
+    const set = S.path[S.si], steps = MP.setSteps(setRub(set), set.mode);
+    S.step++;
+    if (S.step >= steps.length) {
+      set.done = true; S.ladder = null;
+      S.phase = 'badge';
+      if (S.path.every(s => s.done)) saveResult();
+    }
+    render();
+  }
+
+  function seeCard(card, r) {
+    const see = r.see;
+    const d = html(`<h2>See it</h2>
+      ${see.pic ? `<img class="pic" src="${esc(picUrl(see.pic))}" alt="">` : ''}
+      <div class="qrow"><p class="see-text q">${esc(see.text)}</p>${helpBtns(see)}</div>${arLine(see)}
+      ${see.ex ? `<p class="ex">${esc(see.ex)}</p>` : ''}
+      ${see.sound && see.sound.length ? `<div class="clips">${see.sound.map(k => `<button class="chip" data-clip="${esc(k)}" aria-label="Hear ${esc(k)}">🔊 ${esc(k)}</button>`).join('')}</div>` : ''}
+      ${see.blocks ? '<div class="b3wrap"></div>' : ''}
+      <div class="fb"></div><button class="btn go" id="ready">I am ready</button>`);
+    card.append(d);
+    const say = () => play([{ say: see.text }, ...(see.ex ? [{ say: see.ex }] : [])]);
+    wireHelp(d, say);
+    on(d, '[data-clip]', e => kplay(e.currentTarget.dataset.clip));
+    if (see.blocks) mountBlocks(d.querySelector('.b3wrap'), see.blocks.map(parts => ({ parts })), true);
+    on(d, '#ready', nextStep);
+    say();
+  }
+
+  // A practice item: a miss shows the hint and allows one more try; a second miss shows the answer.
+  function practice(card, it, next) {
+    let tries = 0;
+    card.innerHTML = '<div class="item"></div><div class="fb" role="status"></div><div class="nx"></div>';
+    const fb = card.querySelector('.fb'), nx = card.querySelector('.nx');
+    const draw = () => drawItem(card.querySelector('.item'), it, (ans, el) => {
+      const ok = MP.isRight(it, ans);
+      if (el) el.classList.add(ok ? 'right' : 'wrong');
+      if (ok) return win(it, ans, fb, nx, next);
+      tries++;
+      if (tries < 2) {
+        fb.className = 'fb'; fb.innerHTML = `Try again.${it.hint ? `<span class="hint">${esc(it.hint)}</span>` : ''}`;
+        setTimeout(draw, 900);
+      } else showAnswer(it, fb, nx, next);
+    });
+    draw();
+  }
+
+  function win(it, ans, fb, nx, next) {
+    fb.className = 'fb good'; fb.textContent = 'Yes! ⭐'; sfx('ding');
+    if (it.t === 'frame') ksay(it.frame.replace('___', it.o[ans]));
+    if (it.t === 'order') ksay(it.words.join(' '));
+    if (it.t === 'build') {
+      const h = document.createElement('div'); h.className = 'b3wrap'; fb.after(h);
+      mountBlocks(h, [{ parts: MP.tiles(it), word: it.w }], !!(it.sound && it.sound.length));
+    }
+    nextBtn(nx, next);
+  }
+
+  function answerText(it) {
+    if (it.t === 'frame') return it.frame.replace('___', it.o[it.a]);
+    if (it.t === 'mc') return it.o[it.a];
+    if (it.t === 'order') return it.words.join(' ');
+    if (it.t === 'build') return it.w;
+    return it.words.join(', ');
+  }
+  function showAnswer(it, fb, nx, next) {
+    const a = answerText(it);
+    fb.className = 'fb'; fb.innerHTML = `Here it is:<span class="hint">${esc(a)}</span>`;
+    ksay(a); nextBtn(nx, next);
+  }
+  function nextBtn(nx, next) {
+    nx.innerHTML = '<button class="btn go">Next</button>';
+    const b = nx.querySelector('button'); b.addEventListener('click', next); b.focus({ preventScroll: true });
+  }
+
+  // The sentence ladder: rungs 1 to 5, stop after 2 misses on a rung.
+  function ladder(card, r, set) {
+    if (!S.ladder) { S.ladder = { rung: 1, misses: 0, done: false }; store.set(S); }
+    const it = MP.ladderItem(r, S.ladder.rung);
+    const rungs = [1, 2, 3, 4, 5].map(n => `<i class="${n < S.ladder.rung ? 'on' : n === S.ladder.rung ? 'now' : ''}"></i>`).join('');
+    card.innerHTML = `<div class="top"><span class="tag">🪜 Sentence steps</span><div class="rungs" role="img" aria-label="Step ${S.ladder.rung} of 5">${rungs}</div></div>
+      <div class="item"></div><div class="fb" role="status"></div><div class="nx"></div>`;
+    const fb = card.querySelector('.fb'), nx = card.querySelector('.nx');
+    const draw = () => drawItem(card.querySelector('.item'), it, (ans, el) => {
+      const ok = MP.isRight(it, ans), nextState = MP.ladderNext(S.ladder, ok);
+      if (el) el.classList.add(ok ? 'right' : 'wrong');
+      if (ok) {
+        set.top = S.ladder.rung;
+        return win(it, ans, fb, nx, () => { if (nextState.done) nextStep(); else { S.ladder = nextState; render(); } });
+      }
+      S.ladder = nextState; store.set(S);
+      if (!nextState.done) {
+        fb.className = 'fb'; fb.innerHTML = `Try again.${it.hint ? `<span class="hint">${esc(it.hint)}</span>` : ''}`;
+        setTimeout(draw, 900);
+      } else {
+        showAnswer(it, fb, nx, nextStep);
+        fb.insertAdjacentHTML('afterbegin', 'Good work today! ');
+      }
+    });
+    draw();
+  }
+
+  /* ---------- one item, any type. done(answer, element) is called once. ---------- */
+  function helpBtns(it) {
+    return `<button class="icon" data-say aria-label="Hear it">🔊</button>${it.ar ? '<button class="icon" data-ar aria-expanded="false" aria-label="Help in Arabic" lang="ar">عربي</button>' : ''}`;
+  }
+  const arLine = it => it.ar ? `<p class="ar" lang="ar" dir="rtl" hidden>${esc(it.ar)}</p>` : '';
+  function wireHelp(root, say) {
+    on(root, '[data-say]', say);
+    on(root, '[data-ar]', e => {
+      const b = e.currentTarget, p = root.querySelector('.ar'), open = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(open)); p.hidden = !open;
+    });
+  }
+
+  function drawItem(host, it, done) {
+    let used = false;
+    const finish = (ans, el) => { if (used) return; used = true; host.querySelectorAll('.opt, .chip, .slot').forEach(b => { b.disabled = true; }); done(ans, el); };
+    const hearLabel = it.say ? '🔊 Hear the word' : '🔊 Hear the sound';
+    host.innerHTML = `${it.read ? `<p class="read">${esc(it.read)}</p>` : ''}
+      <div class="qrow"><p class="q">${esc(it.q)}</p>${helpBtns(it)}</div>${arLine(it)}
+      ${it.pic ? `<img class="pic" src="${esc(picUrl(it.pic))}" alt="">` : ''}
+      ${target(it).length ? `<button class="hear" data-target>${hearLabel}</button>` : ''}<div class="body"></div>`;
+    const body = host.querySelector('.body');
+    wireHelp(host, () => play([...(it.read ? [{ say: it.read }] : []), { say: it.q }, ...target(it)]));
+    on(host, '[data-target]', () => play(target(it)));
+    play([{ say: it.q }, ...target(it)]);
+
+    if (it.t === 'mc' || it.t === 'frame') {
+      const pics = it.t === 'mc' && MP.optionPics(it, pack.pics);
+      const parts = it.t === 'frame' ? it.frame.split('___') : null;
+      body.innerHTML = `${parts ? `<p class="frame">${esc(parts[0])}<span class="gap">&nbsp;</span>${esc(parts[1] || '')}</p>` : ''}
+        <div class="opts${pics ? ' pics' : ''}">${shuffle(it.o.map((o, i) => ({ o, i }))).map(({ o, i }) => `<button class="opt" data-i="${i}">${pics ? `<img src="${esc(picUrl(o))}" alt="">` : ''}<span>${esc(o)}</span></button>`).join('')}</div>`;
+      on(body, '.opt', e => {
+        const i = +e.currentTarget.dataset.i;
+        if (parts) body.querySelector('.gap').textContent = it.o[i];
+        finish(i, e.currentTarget);
+      });
+    } else if (it.t === 'order') {
+      const words = it.words.map((w, i) => ({ w, i }));
+      let pool = shuffle(words, a => a.every((x, k) => x.i === k)), line = [];
+      const drawOrder = () => {
+        body.innerHTML = `<div class="chips" aria-label="Your sentence">${line.map((x, k) => `<button class="chip" data-back="${k}">${esc(x.w)}</button>`).join('')}</div>
+          <div class="pool">${pool.map((x, k) => `<button class="chip" data-take="${k}">${esc(x.w)}</button>`).join('')}</div>`;
+        on(body, '[data-take]', e => {
+          const x = pool.splice(+e.currentTarget.dataset.take, 1)[0]; line.push(x); ksay(x.w.replace(/[.?!]$/, ''));
+          drawOrder();
+          if (!pool.length) finish(line.map(y => y.w), body.querySelector('.chips'));
+        });
+        on(body, '[data-back]', e => { pool.push(line.splice(+e.currentTarget.dataset.back, 1)[0]); drawOrder(); });
+      };
+      drawOrder();
+    } else if (it.t === 'build') {
+      const tiles = MP.tiles(it).map((t, i) => ({ t, i })), sounds = !!(it.sound && it.sound.length);
+      let pool = shuffle(tiles, a => a.every((x, k) => x.i === k)), slots = [];
+      const hearTile = t => sounds ? kplay(t) : ksay(t);
+      const drawBuild = () => {
+        body.innerHTML = `<div class="slots" aria-label="Your word">${tiles.map((_, k) => slots[k]
+          ? `<button class="slot full" data-back="${k}">${esc(slots[k].t)}</button>` : '<span class="slot" aria-hidden="true"></span>').join('')}</div>
+          <div class="pool">${pool.map((x, k) => `<button class="chip" data-take="${k}">${esc(x.t)}</button>`).join('')}</div>`;
+        on(body, '[data-take]', e => {
+          const x = pool.splice(+e.currentTarget.dataset.take, 1)[0]; slots.push(x); hearTile(x.t);
+          drawBuild();
+          if (slots.length === tiles.length) finish(slots.map(y => y.t), body.querySelector('.slots'));
+        });
+        on(body, '[data-back]', e => { pool.push(slots.splice(+e.currentTarget.dataset.back, 1)[0]); drawBuild(); });
+      };
+      drawBuild();
+    } else if (it.t === 'match') {
+      const order = shuffle(it.words), ans = {};
+      let k = 0;
+      const drawMatch = () => {
+        const w = it.words[k];
+        body.innerHTML = `<p class="matchword">${esc(w)} <button class="icon" data-hw aria-label="Hear ${esc(w)}">🔊</button></p>
+          <div class="opts pics">${order.map((p, j) => `<button class="opt" data-p="${esc(p)}" aria-label="Picture ${j + 1}"><img src="${esc(picUrl(p))}" alt=""></button>`).join('')}</div>`;
+        on(body, '[data-hw]', () => ksay(w));
+        on(body, '[data-p]', e => {
+          ans[w] = e.currentTarget.dataset.p; k++;
+          if (k < it.words.length) drawMatch(); else finish(ans, null);
+        });
+      };
+      drawMatch();
+    }
+  }
+
+  function viewDone() {
+    const n = pathStops().length, from = S.walkFrom; S.walkFrom = null; store.set(S);
+    const d = html(`${mapHost()}<section class="card center">
+      <h1>You found the treasure, <bdi>${esc(S.name)}</bdi>!</h1><p class="sub">You won every badge on your path this week.</p>
+      ${shelf()}${unsavedNote()}
+      <button class="btn go" id="again">Next child</button></section>`);
+    app.append(d);
+    mount(d, pathStops(), { kid: S.kid, from: from == null ? n + 1 : n, pos: n + 1, label: 'The treasure chest is open', onArrive: () => { sfx('fanfare'); confetti(); } });
+    on(d, '#again', restart);
+  }
+
+  /* ---------- read aloud island: the child reads the week's passage; the mic turns words green ---------- */
+  let rd = null, rdTok = 0; // rd = screen state (not saved: a refresh starts the island again)
+  const readWords = () => pack.read.trim().split(/\s+/);
+  const READ_S0 = { at: 0, tries: {}, late: [], lost: [] };
+  const TAP_ON = ' A grown-up can tap the words the child misses.';
+  const NO_MIC = { none: "This browser can't listen.", denied: 'The mic is off.', nospeech: "The mic didn't hear anything.", error: 'The mic stopped.' };
+  function readStop() { if (rd && rd.stop) { const f = rd.stop; rd.stop = null; try { f(); } catch (e) {} } }
+  // The mic could not be used: a grown-up taps the missed words instead.
+  function readTap(why) {
+    readStop(); rdTok++;
+    // keep what the mic already heard: those words stay read (and their misses stay misses); only later words wait for taps
+    const v = rd.ls && (rd.view.at > rd.ls.at ? rd.view : rd.ls), floor = v && v.at ? v : null;
+    Object.assign(rd, { parent: true, floor, ls: null, view: floor, miss: [], msg: NO_MIC[why] + TAP_ON + (navigator.standalone ? ' Open this page in Safari to use the mic.' : '') });
+  }
+  function readHear(tok, text, fin) {
+    if (!rd || rd.ph !== 'run' || rd.parent || tok !== rdTok) return;
+    const words = readWords(), s = MP.oralHear(words, rd.ls, text);
+    if (fin) rd.ls = s;
+    rd.view = s;
+    if (s.at >= words.length) { rd.ls = s; return readFinish(); }
+    readPaint();
+  }
+  const readCanSkip = () => !!rd.ls && rd.view.at === rd.ls.at && (rd.ls.tries[rd.ls.at] || 0) >= 3;
+  function readClass(i) {
+    const v = rd.view, miss = rd.miss.includes(i) || !!(v && v.late.includes(i));
+    return 'ow' + (miss ? ' miss' : '') + (v && i < v.at && !miss ? ' ok' : '') + (v && i === v.at ? ' cur' : '');
+  }
+  // Mic events change only word classes and the status line, so a grown-up's tap is never lost to a redraw.
+  function readPaint() {
+    if (!rd || rd.ph !== 'run') return;
+    app.querySelectorAll('.oral-words .ow').forEach((b, i) => { b.className = readClass(i); if (rd.parent) b.setAttribute('aria-pressed', String(rd.miss.includes(i))); });
+    const cur = app.querySelector('.ow.cur'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest' });
+    const m = app.querySelector('#read-status'), t = rd.parent ? rd.msg : '🎤 Listening. Read the yellow word.';
+    if (m && m.textContent !== t) m.textContent = t; // a role=status line is re-announced on every write
+    const k = app.querySelector('#read-skip'); if (k) k.hidden = !readCanSkip();
+  }
+  function readStart() {
+    const my = ++rdTok;
+    Object.assign(rd, { ph: 'run', parent: false, ls: READ_S0, view: READ_S0, miss: [], t0: Date.now(), msg: '' });
+    // start() must run inside the tap, before anything is awaited
+    const stop = MPSpeech.start({
+      onPartial: t => readHear(my, t, false), onFinal: t => readHear(my, t, true),
+      onEnd: why => { if (my !== rdTok || why === 'stopped') return; readTap(why); render(); }
+    });
+    if (stop) rd.stop = stop; else readTap('none');
+    render();
+  }
+  function readFinish() {
+    if (!rd || rd.ph !== 'run') return;
+    const words = readWords(), secs = (Date.now() - rd.t0) / 1000;
+    readStop(); rdTok++;
+    // mic read: the last settled or live position and its misses; grown-up read: every word reached, the taps are the misses
+    const f = rd.floor, last = Math.max(-1, ...rd.miss) + 1;
+    const st = rd.parent ? { at: f ? Math.max(f.at, last) : words.length, tries: {}, late: [...new Set([...rd.miss, ...(f ? f.late : [])])], lost: f ? f.lost : [] } : (rd.view.at > rd.ls.at ? rd.view : rd.ls);
+    rd.score = MP.readScore(words, st, rd.parent ? 0 : secs, pack.grade);
+    rd.ph = 'result'; S.readDone = true;
+    saveDoc('reads', newId(), { week: KEY, name: S.name, nameKey: MP.nameKey(S.name), grade: pack.grade, right: rd.score.right, of: rd.score.of,
+      wpm: rd.score.wpm, lost: st.lost.length, at: new Date().toISOString() });
+    sfx('fanfare'); render();
+  }
+  function viewRead() {
+    if (!rd) rd = { ph: 'intro' };
+    if (S.readDone && rd.ph !== 'result') { S.phase = 'done'; return viewDone(); } // refreshed after saving
+    const words = readWords(), back = '<button class="btn quiet" id="rmap">← Back to my map</button>';
+    if (rd.ph === 'intro') {
+      const d = html(`<section class="card center"><div class="big-emoji" aria-hidden="true">🎤</div><h1>Read aloud</h1>
+        <p class="sub">Read the words out loud. They turn green when you say them. Tap Start when you are ready.</p>
+        <button class="btn go" id="rgo">Start</button><p>${back}</p></section>`);
+      app.append(d);
+      on(d, '#rgo', () => { sfx('tap'); readStart(); });
+    } else if (rd.ph === 'run') {
+      const d = html(`<section class="card"><h1 class="center">Read aloud</h1>
+        <p class="${rd.parent ? 'note' : 'oral-mic'}" id="read-status" role="status"></p>
+        <div class="oral-words">${words.map((w, i) => rd.parent
+          ? `<button type="button" class="${readClass(i)}" aria-pressed="false" data-w="${i}">${esc(w)}</button>` : `<span class="${readClass(i)}">${esc(w)}</span>`).join('')}</div>
+        <p class="center"><button class="btn" id="read-skip" hidden>Skip this word</button></p>
+        <button class="btn go" id="rdone">Done</button><p class="center">${back}</p></section>`);
+      app.append(d);
+      readPaint();
+      on(d, '[data-w]', e => { const i = +e.currentTarget.dataset.w; rd.miss = rd.miss.includes(i) ? rd.miss.filter(k => k !== i) : [...rd.miss, i]; readPaint(); });
+      on(d, '#read-skip', () => { rd.ls = rd.view = MP.oralSkip(rd.ls); if (rd.ls.at >= words.length) readFinish(); else readPaint(); });
+      on(d, '#rdone', readFinish);
+    } else {
+      const sc = rd.score;
+      const d = html(`<section class="card center"><div class="big-emoji" aria-hidden="true">🌟</div><h1>Well done, <bdi>${esc(S.name)}</bdi>!</h1>
+        <h2>You read ${sc.right} of ${sc.of} words!</h2>${sc.wpm ? `<p class="sub">That is ${sc.wpm} words a minute.</p>` : ''}${unsavedNote()}
+        <button class="btn go" id="rnext">Open the treasure!</button><p>${back}</p></section>`);
+      app.append(d);
+      on(d, '#rnext', () => { S.walkFrom = S.path.length; S.phase = 'done'; render(); });
+    }
+    on(app, '#rmap', () => { readStop(); S.phase = 'path'; S.walkFrom = null; render(); });
+  }
+
+  // Path finished: a second create-only doc, joined to the result by resultId in the teacher view.
+  function saveResult() {
+    if (S.saved) return;
+    S.saved = true;
+    saveDoc('progress', newId(), { resultId: S.rid || '', week: pack.key, at: new Date().toISOString(),
+      sets: S.path.map(s => ({ rubric: s.rubric, mode: s.mode, top: s.top })) });
+  }
+
+  /* ---------- teacher view (editors only; the rules hide results from everyone else) ---------- */
+  function teacherLink() {
+    const host = app.querySelector('#tlink');
+    if (!host) return;
+    host.innerHTML = '<button class="btn quiet" id="teacher">Teacher</button>';
+    on(host, '#teacher', () => { S.phase = MPStore.pin() ? 'teacher' : 'pin'; render(); });
+  }
+
+  // Class lists: data.tv.g1 / g2 = { week, kids: [{ id, name, place, mock }] } or null.
+  const WEEK_OF = { 1: 'g1-u2w4', 2: 'g2-u2w4' };
+  function itemLine(it) {
+    const ans = it.any ? `own choice: ${it.o.join(' / ')}` : answerText(it);
+    return `<li>${it.read ? `<i>${esc(it.read)}</i> ` : ''}${esc(it.q)}${it.frame ? ` <b>${esc(it.frame)}</b>` : ''} → <span class="ans">${esc(ans)}</span></li>`;
+  }
+  function kidPlan(host, kid, kpack, back) {
+    const sets = MP.buildPath(kpack, kid.place).map(s => {
+      const r = kpack.rubrics.find(x => x.id === s.rubric), p = kid.place[s.rubric], fix = s.mode === 'fix';
+      // Same picks as the child's own path when the child types the same name.
+      const mine = MP.itemsFor(r, s.mode, MP.nameKey(kid.name), kpack.seed).map(itemLine);
+      const items = fix ? [`<li>See it: ${esc(r.see.text)} <b>${esc(r.see.ex || '')}</b></li>`, ...mine,
+        `<li>Sentence steps (stops after 2 misses on a step):</li>`, ...r.ladder.map(itemLine)] : mine;
+      return `<div class="kid-set"><h3>${fix ? '🔧 Fix it' : '⭐ Go further'}: ${esc(r.name)}</h3>
+        <span class="sub">Quick check: ${p.score} of 3 right</span><ol>${items.join('')}</ol></div>`;
+    }).join('');
+    host.innerHTML = `<h2 dir="auto" tabindex="-1">${esc(kid.name)}</h2><p class="sub">${esc(kpack.title)}${kid.mock ? '. Sample plan for now; the real check replaces it.' : ''}</p>
+      ${sets}<p class="center"><button class="btn quiet" id="names">Back to names</button></p>`;
+    on(host, '#names', back);
+    host.querySelector('h2').focus();
+  }
+  // Latest read per child (by nameKey) for one grade: the class list first, then any typed names. Children with no read show a dash.
+  function readsTable(grade, kids, reads) {
+    const latest = new Map(), nm = s => MP.cleanName(s).toLowerCase(); // exact name: nameKey groups Test A and Test B
+    reads.filter(r => +r.grade === grade).forEach(r => { const k = nm(r.name), o = latest.get(k); if (!o || String(r.at) > String(o.at)) latest.set(k, r); });
+    const roster = kids.map(k => ({ name: k.name, key: nm(k.name) }));
+    const seen = new Set(roster.map(k => k.key));
+    latest.forEach((r, k) => { if (!seen.has(k)) roster.push({ name: r.name, key: k }); });
+    if (!roster.length) return '';
+    const rows = roster.map(k => { const r = latest.get(k.key);
+      return `<tr><td dir="auto"><bdi>${esc(k.name)}</bdi></td>${r ? `<td>${esc(r.right)}/${esc(r.of)}</td><td>${r.wpm == null || r.wpm === '' ? '—' : esc(r.wpm)}</td><td>${esc(new Date(r.at).toLocaleDateString())}</td>` : '<td>—</td><td>—</td><td>—</td>'}</tr>`; }).join('');
+    return `<h2 style="margin-top:20px">Read aloud</h2><div class="tv-wrap"><table class="tv"><thead><tr><th>Name</th><th>Right</th><th>Words a minute</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  async function classTabs(host, data) {
+    const grades = await Promise.all([1, 2].map(async g => ({ g, kids: (data.tv['g' + g] || {}).kids || [], kpack: await loadPack(WEEK_OF[g]) })));
+    let cur = 0;
+    const draw = () => {
+      host.innerHTML = `<div class="tabs" role="tablist" aria-label="Grade">${grades.map((x, i) =>
+        `<button class="tab" role="tab" id="tab${i}" aria-selected="${i === cur}" aria-controls="panel" tabindex="${i === cur ? 0 : -1}">Grade ${x.g}</button>`).join('')}</div>
+        <div id="panel" role="tabpanel" aria-labelledby="tab${cur}"></div><div id="reads">${readsTable(grades[cur].g, grades[cur].kids, data.reads || [])}</div>`;
+      const { kids, kpack } = grades[cur], panel = host.querySelector('#panel');
+      const names = back => {
+        if (!kpack) { panel.textContent = 'This grade has no week pack yet.'; return; }
+        if (!kids.length) { panel.textContent = 'No class list yet.'; return; }
+        panel.innerHTML = `<p class="sub">Tap a name to open that child's plan.</p><div class="names">${kids.map((k, i) =>
+          `<button class="btn" dir="auto" data-k="${i}">${esc(k.name)}</button>`).join('')}</div>`;
+        on(panel, '[data-k]', e => { const k = +e.currentTarget.dataset.k; kidPlan(panel, kids[k], kpack, () => names(k)); });
+        if (back != null) panel.querySelector(`[data-k="${back}"]`).focus();
+      };
+      names();
+      host.querySelectorAll('.tab').forEach((t, i) => {
+        t.addEventListener('click', () => { cur = i; draw(); host.querySelector('#tab' + i).focus(); });
+        t.addEventListener('keydown', e => {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          cur = (cur + (e.key === 'ArrowRight' ? 1 : grades.length - 1)) % grades.length; draw(); host.querySelector('#tab' + cur).focus();
+        });
+      });
+    };
+    draw();
+  }
+
+  async function viewTeacher() {
+    const d = html(`<p><button class="btn quiet" id="home">🏠 Home</button></p><h1>Teacher view</h1><p class="sub">Each child's plan: 🔧 = fix, ⭐ = go further. Nothing here goes to the gradebook.</p>
+      <div id="classes">Loading…</div>
+      <h2 style="margin-top:28px">Quick check results: ${esc(pack.title)}</h2><p class="sub">Number = right out of 3.</p><div class="tv-wrap" id="tv">Loading…</div>
+      <p class="center"><button class="btn quiet" id="back">Back</button></p>`);
+    app.append(d);
+    on(d, '#back, #home', restart);
+    const tv = d.querySelector('#tv'), classes = d.querySelector('#classes');
+    let data;
+    try {
+      data = await MPStore.teacher(KEY);
+      if (S.phase !== 'teacher') return; // left while loading
+      if (!data) { MPStore.setPin(''); pinBad = true; S.phase = 'pin'; return render(); } // wrong PIN
+    } catch (e) {
+      console.warn('My Path: teacher view', (e && e.message) || e);
+      classes.textContent = 'Class lists could not be loaded here.'; tv.textContent = 'Results could not be loaded here.';
+      return;
+    }
+    classTabs(classes, data).catch(e => {
+      console.warn('My Path: class lists', (e && e.message) || e);
+      classes.textContent = 'Class lists could not be loaded here.';
+    });
+    try {
+      const fin = {};
+      data.progress.forEach(v => { fin[v.resultId] = true; });
+      const results = MP.dropCoveredLive(data.results).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+      if (!results.length) { tv.textContent = 'No results yet.'; return; }
+      const short = r => esc(String(r.name).split(':')[0]);
+      const cell = (r, s) => s == null ? '–' : `${s <= 1 ? '🔧' : '⭐'} ${s}`;
+      const rows = MP.groupNames(results).map(g => `<tr class="grp"><td colspan="${pack.rubrics.length + 3}">${g.names.map(esc).join(' / ')}</td></tr>` +
+        g.results.map(x => `<tr><td>${esc(x.name)}${x.source === 'live' || (x.live || []).length ? ' <span class="note">live class</span>' : ''}</td><td>${esc(new Date(x.at).toLocaleString())}</td>
+          ${pack.rubrics.map(r => `<td>${cell(r, Number.isFinite((x.scores || {})[r.id]) ? x.scores[r.id] : null)}</td>`).join('')}
+          <td>${x.source === 'live' ? '–' : fin[x.id] ? '✓ finished' : 'not finished'}</td></tr>`).join('')).join('');
+      tv.innerHTML = `<table class="tv"><thead><tr><th>Name typed</th><th>When</th>${pack.rubrics.map(r => `<th>${short(r)}</th>`).join('')}<th>Path</th></tr></thead><tbody>${rows}</tbody></table>`;
+    } catch (e) {
+      console.warn('My Path: teacher view', (e && e.message) || e);
+      tv.textContent = 'Results could not be loaded here.';
+    }
+  }
+
+  /* ---------- start ---------- */
+  // Packs are published files: packs/<key>.json.
+  async function loadPack(key) {
+    let p = null;
+    try { p = await (await fetch(`packs/${key}.json`)).json(); } catch (e) { p = null; }
+    return p && !MP.checkPack(p).length && p.key === key ? p : null;
+  }
+
+  async function boot() {
+    pack = await loadPack(KEY);
+    const problems = pack ? [] : ['no good pack for ' + KEY];
+    if (pack && pack.key !== KEY) problems.push(`pack key ${pack.key} is not ${KEY}`);
+    if (problems.length) { console.warn('My Path: pack problems', problems); return notReady(); }
+    fp = String(JSON.stringify(pack).length);
+    const old = store.get();
+    S = old && old.key === KEY && old.fp === fp && old.phase && (old.phase === 'name' || old.place || old.phase === 'check' || old.phase === 'kid') ? { ...fresh(), ...old } : fresh(); // older saves lack kid/walkFrom
+    render();
+  }
+  window.addEventListener('hashchange', () => location.reload());
+  boot();
+})();
+</script>
+</body>
+</html>

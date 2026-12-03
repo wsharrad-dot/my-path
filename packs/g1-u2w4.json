@@ -1,0 +1,1165 @@
+{
+ "key": "g1-u2w4",
+ "grade": 1,
+ "subject": "English",
+ "week": "u2w4",
+ "title": "Let's Help",
+ "read": "I want a ship. We shop all day. Call her with the bell. That thing can sing.",
+ "pics": {
+  "ship": "pics/ship.jpg",
+  "shop": "pics/shop.jpg",
+  "fish": "pics/fish.jpg",
+  "thick": "pics/thick.jpg",
+  "thing": "pics/thing.jpg",
+  "sang": "pics/sang.jpg",
+  "sing": "pics/sing.jpg",
+  "ring": "pics/ring.jpg",
+  "thin": "pics/thin.jpg",
+  "call": "pics/call.jpg",
+  "day": "pics/day.jpg",
+  "box": "pics/box.jpg",
+  "cat": "pics/cat.jpg",
+  "dog": "pics/dog.jpg",
+  "ball": "pics/ball.jpg",
+  "hat": "pics/hat.jpg"
+ },
+ "rubrics": [
+  {
+   "id": "phonics",
+   "name": "Phonics: sh, th, ng",
+   "see": {
+    "text": "Two letters can make one sound.",
+    "pic": "ship",
+    "ex": "ship, thin, ring",
+    "sound": [
+     "sh",
+     "th",
+     "ng"
+    ],
+    "blocks": [
+     [
+      "sh",
+      "i",
+      "p"
+     ],
+     [
+      "th",
+      "i",
+      "n"
+     ],
+     [
+      "r",
+      "i",
+      "ng"
+     ]
+    ],
+    "ar": "حرفان معًا يصنعان صوتًا واحدًا"
+   },
+   "check": [
+    {
+     "t": "mc",
+     "q": "Listen. Tap the word you hear.",
+     "say": "ship",
+     "o": [
+      "ship",
+      "sip",
+      "chip"
+     ],
+     "a": 0
+    },
+    {
+     "t": "mc",
+     "q": "Tap the word that starts with this sound.",
+     "sound": [
+      "sh"
+     ],
+     "o": [
+      "thin",
+      "shop",
+      "sock"
+     ],
+     "a": 1
+    },
+    {
+     "t": "mc",
+     "q": "Tap the word that ends with this sound.",
+     "sound": [
+      "ng"
+     ],
+     "o": [
+      "sit",
+      "sink",
+      "sing"
+     ],
+     "a": 2
+    }
+   ],
+   "fix": [
+    {
+     "t": "mc",
+     "q": "Tap the word with this sound.",
+     "sound": [
+      "sh"
+     ],
+     "o": [
+      "fish",
+      "fig",
+      "fit"
+     ],
+     "a": 0,
+     "hint": "Two letters, one sound: s and h.",
+     "ar": "الحرفان s و h معًا يصنعان صوتًا واحدًا: ش"
+    },
+    {
+     "t": "build",
+     "q": "Build the word you hear.",
+     "say": "shop",
+     "w": "shop",
+     "sound": [
+      "sh",
+      "o",
+      "p"
+     ],
+     "hint": "Start with sh.",
+     "ar": "ابدأ بـ sh ثم o ثم p"
+    },
+    {
+     "t": "mc",
+     "q": "Tap the word that ends with this sound.",
+     "sound": [
+      "ng"
+     ],
+     "o": [
+      "rip",
+      "ring",
+      "rib"
+     ],
+     "a": 1,
+     "hint": "Find n and g at the end.",
+     "ar": "ng صوت واحد في آخر الكلمة"
+    },
+    {
+     "t": "build",
+     "q": "Build the word you hear.",
+     "say": "thin",
+     "w": "thin",
+     "sound": [
+      "th",
+      "i",
+      "n"
+     ]
+    }
+   ],
+   "ladder": [
+    {
+     "rung": 1,
+     "t": "build",
+     "q": "Build the word you hear.",
+     "say": "fish",
+     "w": "fish",
+     "pic": "fish",
+     "sound": [
+      "f",
+      "i",
+      "sh"
+     ]
+    },
+    {
+     "rung": 2,
+     "t": "frame",
+     "q": "Tap the word that fits.",
+     "frame": "a big ___",
+     "o": [
+      "ship",
+      "thin"
+     ],
+     "a": 0,
+     "pic": "ship"
+    },
+    {
+     "rung": 3,
+     "t": "frame",
+     "q": "Finish the sentence.",
+     "frame": "I can ___ a song.",
+     "o": [
+      "sing",
+      "thing"
+     ],
+     "a": 0,
+     "ar": "sing تعني يغني"
+    },
+    {
+     "rung": 4,
+     "t": "order",
+     "q": "Put the words in order.",
+     "words": [
+      "The",
+      "fish",
+      "is",
+      "thin."
+     ]
+    },
+    {
+     "rung": 5,
+     "t": "frame",
+     "q": "Pick a word. Make your sentence.",
+     "frame": "I see a ___.",
+     "o": [
+      "ship",
+      "fish",
+      "ring"
+     ],
+     "any": true
+    }
+   ],
+   "further": [
+    {
+     "t": "mc",
+     "q": "Tap the odd one out.",
+     "o": [
+      "ship",
+      "shop",
+      "thing"
+     ],
+     "a": 2,
+     "ar": "اختر الكلمة المختلفة عن الباقي"
+    },
+    {
+     "t": "mc",
+     "q": "Change s to r in sing.",
+     "o": [
+      "ring",
+      "rang",
+      "wing"
+     ],
+     "a": 0
+    },
+    {
+     "t": "order",
+     "q": "Put the words in order.",
+     "words": [
+      "Beth",
+      "sang",
+      "with",
+      "the",
+      "fish."
+     ]
+    }
+   ],
+   "bank": {
+    "fix": [
+     {
+      "t": "mc",
+      "q": "Listen. Tap the word you hear.",
+      "say": "thick",
+      "o": [
+       "thick",
+       "tick",
+       "sick"
+      ],
+      "a": 0,
+      "hint": "Start with t and h together."
+     },
+     {
+      "t": "build",
+      "q": "Build the word you hear.",
+      "say": "ship",
+      "w": "ship",
+      "pic": "ship",
+      "sound": [
+       "sh",
+       "i",
+       "p"
+      ],
+      "hint": "Start with sh."
+     },
+     {
+      "t": "mc",
+      "q": "Tap the word that starts with this sound.",
+      "sound": [
+       "th"
+      ],
+      "o": [
+       "thin",
+       "fin",
+       "pin"
+      ],
+      "a": 0
+     },
+     {
+      "t": "mc",
+      "q": "Tap the word that ends with this sound.",
+      "sound": [
+       "ng"
+      ],
+      "o": [
+       "sang",
+       "sap",
+       "sat"
+      ],
+      "a": 0
+     }
+    ],
+    "further": [
+     {
+      "t": "mc",
+      "q": "Change n in thin to ng.",
+      "o": [
+       "thing",
+       "think",
+       "thick"
+      ],
+      "a": 0
+     },
+     {
+      "t": "mc",
+      "q": "Tap the word with th and ng.",
+      "o": [
+       "thing",
+       "sing",
+       "thin"
+      ],
+      "a": 0
+     },
+     {
+      "t": "order",
+      "q": "Put the words in order.",
+      "words": [
+       "Beth",
+       "sang",
+       "a",
+       "song",
+       "on",
+       "the",
+       "ship."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "hfw",
+   "name": "Words to know: all, call, day, her, want",
+   "see": {
+    "text": "We see these words a lot.",
+    "pic": "call",
+    "ex": "all, call, day, her, want",
+    "ar": "كلمات نراها كثيرًا، نحفظها بالنظر"
+   },
+   "check": [
+    {
+     "t": "mc",
+     "q": "Listen. Tap the word you hear.",
+     "say": "call",
+     "o": [
+      "call",
+      "all",
+      "ball"
+     ],
+     "a": 0
+    },
+    {
+     "t": "frame",
+     "q": "Tap the word that fits.",
+     "frame": "I ___ a fish.",
+     "o": [
+      "want",
+      "day",
+      "her"
+     ],
+     "a": 0
+    },
+    {
+     "t": "frame",
+     "q": "Tap the word that fits.",
+     "frame": "This is ___ hat.",
+     "o": [
+      "all",
+      "her",
+      "day"
+     ],
+     "a": 1,
+     "ar": "اختر الكلمة المناسبة للجملة"
+    }
+   ],
+   "fix": [
+    {
+     "t": "mc",
+     "q": "Listen. Tap the word you hear.",
+     "say": "all",
+     "o": [
+      "all",
+      "ant",
+      "am"
+     ],
+     "a": 0,
+     "hint": "Look for a, l, l.",
+     "ar": "all تعني: الكل"
+    },
+    {
+     "t": "mc",
+     "q": "Listen. Tap the word you hear.",
+     "say": "her",
+     "o": [
+      "he",
+      "her",
+      "hen"
+     ],
+     "a": 1,
+     "hint": "Look for h, e, r."
+    },
+    {
+     "t": "mc",
+     "q": "Listen. Tap the word you hear.",
+     "say": "want",
+     "o": [
+      "wet",
+      "win",
+      "want"
+     ],
+     "a": 2,
+     "ar": "want تعني: أريد"
+    },
+    {
+     "t": "build",
+     "q": "Build the word you hear.",
+     "say": "day",
+     "w": "day",
+     "pic": "day"
+    }
+   ],
+   "ladder": [
+    {
+     "rung": 1,
+     "t": "build",
+     "q": "Build the word you hear.",
+     "say": "call",
+     "w": "call",
+     "pic": "call"
+    },
+    {
+     "rung": 2,
+     "t": "frame",
+     "q": "Tap the word that fits.",
+     "frame": "all ___",
+     "o": [
+      "day",
+      "her"
+     ],
+     "a": 0
+    },
+    {
+     "rung": 3,
+     "t": "frame",
+     "q": "Finish the sentence.",
+     "frame": "I ___ a cat.",
+     "o": [
+      "want",
+      "her"
+     ],
+     "a": 0,
+     "pic": "cat"
+    },
+    {
+     "rung": 4,
+     "t": "order",
+     "q": "Put the words in order.",
+     "words": [
+      "Call",
+      "her",
+      "all",
+      "day."
+     ]
+    },
+    {
+     "rung": 5,
+     "t": "frame",
+     "q": "Pick a word. Make your sentence.",
+     "frame": "I want a ___.",
+     "o": [
+      "cat",
+      "dog",
+      "ball"
+     ],
+     "any": true
+    }
+   ],
+   "further": [
+    {
+     "t": "mc",
+     "q": "Which sentence is right?",
+     "o": [
+      "I want her hat.",
+      "I her want hat.",
+      "Her I want hat."
+     ],
+     "a": 0
+    },
+    {
+     "t": "frame",
+     "q": "Tap the word that fits.",
+     "frame": "Call ___ to sing.",
+     "o": [
+      "all",
+      "day",
+      "her"
+     ],
+     "a": 2,
+     "ar": "نستخدم her للبنت"
+    },
+    {
+     "t": "order",
+     "q": "Put the words in order.",
+     "words": [
+      "We",
+      "all",
+      "want",
+      "to",
+      "play."
+     ]
+    }
+   ],
+   "bank": {
+    "fix": [
+     {
+      "t": "mc",
+      "q": "Listen. Tap the word you hear.",
+      "say": "call",
+      "o": [
+       "call",
+       "cat",
+       "cap"
+      ],
+      "a": 0,
+      "hint": "Look for c, a, l, l."
+     },
+     {
+      "t": "mc",
+      "q": "Listen. Tap the word you hear.",
+      "say": "day",
+      "o": [
+       "dog",
+       "day",
+       "did"
+      ],
+      "a": 1,
+      "hint": "Look for d, a, y."
+     },
+     {
+      "t": "build",
+      "q": "Build the word you hear.",
+      "say": "her",
+      "w": "her"
+     },
+     {
+      "t": "build",
+      "q": "Build the word you hear.",
+      "say": "want",
+      "w": "want"
+     }
+    ],
+    "further": [
+     {
+      "t": "frame",
+      "q": "Tap the word that fits.",
+      "frame": "We play ___ day.",
+      "o": [
+       "all",
+       "her",
+       "want"
+      ],
+      "a": 0
+     },
+     {
+      "t": "mc",
+      "q": "Which sentence is right?",
+      "o": [
+       "Call her to play.",
+       "Her to call play.",
+       "Play her call to."
+      ],
+      "a": 0
+     },
+     {
+      "t": "order",
+      "q": "Put the words in order.",
+      "words": [
+       "I",
+       "want",
+       "to",
+       "call",
+       "her."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "grammar",
+   "name": "Grammar: names and things",
+   "see": {
+    "text": "A name starts with a big letter.",
+    "ex": "Nell has a fish.",
+    "pic": "fish",
+    "ar": "اسم الشخص يبدأ بحرف كبير"
+   },
+   "check": [
+    {
+     "t": "mc",
+     "q": "Tap the name of a person.",
+     "o": [
+      "Nell",
+      "shop",
+      "fish"
+     ],
+     "a": 0,
+     "ar": "اختر اسم شخص"
+    },
+    {
+     "t": "mc",
+     "q": "Tap the word for a place.",
+     "o": [
+      "Beth",
+      "shop",
+      "Sam"
+     ],
+     "a": 1
+    },
+    {
+     "t": "mc",
+     "q": "Tap the name that is written right.",
+     "o": [
+      "sam",
+      "Sam",
+      "sAm"
+     ],
+     "a": 1,
+     "caps": true
+    }
+   ],
+   "fix": [
+    {
+     "t": "mc",
+     "q": "A name has a big letter. Tap it.",
+     "o": [
+      "Nell",
+      "nell"
+     ],
+     "a": 0,
+     "hint": "Look at the first letter.",
+     "ar": "الاسم الخاص يبدأ بحرف كبير",
+     "caps": true
+    },
+    {
+     "t": "mc",
+     "q": "What is a shop?",
+     "o": [
+      "a person",
+      "a place"
+     ],
+     "a": 1,
+     "pic": "shop",
+     "hint": "We get food at a shop.",
+     "ar": "shop مكان، وليس اسم شخص"
+    },
+    {
+     "t": "mc",
+     "q": "Tap the word that needs a big letter.",
+     "o": [
+      "beth",
+      "fish",
+      "ship"
+     ],
+     "a": 0
+    }
+   ],
+   "ladder": [
+    {
+     "rung": 1,
+     "t": "mc",
+     "q": "Tap the thing.",
+     "o": [
+      "fish",
+      "Nell"
+     ],
+     "a": 0,
+     "pic": "fish"
+    },
+    {
+     "rung": 2,
+     "t": "frame",
+     "q": "Tap the word that fits.",
+     "frame": "a big ___",
+     "o": [
+      "box",
+      "Beth"
+     ],
+     "a": 0,
+     "pic": "box"
+    },
+    {
+     "rung": 3,
+     "t": "frame",
+     "q": "Tap the name.",
+     "frame": "___ has a fish.",
+     "o": [
+      "Nell",
+      "nell"
+     ],
+     "a": 0,
+     "ar": "الجملة والاسم يبدآن بحرف كبير",
+     "caps": true
+    },
+    {
+     "rung": 4,
+     "t": "order",
+     "q": "Put the words in order.",
+     "words": [
+      "Beth",
+      "has",
+      "a",
+      "ship."
+     ]
+    },
+    {
+     "rung": 5,
+     "t": "frame",
+     "q": "Pick a name. Make your sentence.",
+     "frame": "___ can sing.",
+     "o": [
+      "Nell",
+      "Beth",
+      "Sam"
+     ],
+     "any": true
+    }
+   ],
+   "further": [
+    {
+     "t": "mc",
+     "q": "How many names? Sam and Beth sang.",
+     "o": [
+      "1",
+      "2",
+      "3"
+     ],
+     "a": 1
+    },
+    {
+     "t": "mc",
+     "q": "Which sentence is written right?",
+     "o": [
+      "Dad and Nell shop.",
+      "dad and nell shop.",
+      "Dad and nell shop."
+     ],
+     "a": 0,
+     "ar": "أول الجملة والأسماء بحرف كبير",
+     "caps": true
+    },
+    {
+     "t": "order",
+     "q": "Put the words in order.",
+     "words": [
+      "Sam",
+      "can",
+      "call",
+      "Beth",
+      "all",
+      "day."
+     ],
+     "alt": [
+      [
+       "Beth",
+       "can",
+       "call",
+       "Sam",
+       "all",
+       "day."
+      ]
+     ]
+    }
+   ],
+   "bank": {
+    "fix": [
+     {
+      "t": "mc",
+      "q": "Tap the name.",
+      "o": [
+       "Sam",
+       "sun",
+       "cup"
+      ],
+      "a": 0,
+      "hint": "A name has a big letter."
+     },
+     {
+      "t": "mc",
+      "q": "What is a fish?",
+      "o": [
+       "a thing",
+       "a person"
+      ],
+      "a": 0,
+      "pic": "fish",
+      "hint": "A fish is not a person.",
+      "ar": "السمكة شيء، وليست شخصًا"
+     },
+     {
+      "t": "mc",
+      "q": "Tap the word that needs a big letter.",
+      "o": [
+       "cat",
+       "sam",
+       "box"
+      ],
+      "a": 1
+     },
+     {
+      "t": "frame",
+      "q": "Tap the name.",
+      "frame": "___ has a ball.",
+      "o": [
+       "Beth",
+       "beth"
+      ],
+      "a": 0,
+      "caps": true,
+      "pic": "ball"
+     }
+    ],
+    "further": [
+     {
+      "t": "mc",
+      "q": "How many names? Sam, Nell and Beth sang.",
+      "o": [
+       "1",
+       "2",
+       "3"
+      ],
+      "a": 2
+     },
+     {
+      "t": "mc",
+      "q": "Which sentence is written right?",
+      "o": [
+       "Beth has a cat.",
+       "beth has a cat.",
+       "Beth has a Cat."
+      ],
+      "a": 0,
+      "caps": true
+     },
+     {
+      "t": "order",
+      "q": "Put the words in order.",
+      "words": [
+       "Nell",
+       "and",
+       "Sam",
+       "sang",
+       "all",
+       "day."
+      ],
+      "alt": [
+       [
+        "Sam",
+        "and",
+        "Nell",
+        "sang",
+        "all",
+        "day."
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "comp",
+   "name": "Reading: Nell in the Shop",
+   "see": {
+    "text": "Read it. Then find the answer in it.",
+    "ex": "Nell sang all day.",
+    "pic": "sang",
+    "ar": "اقرأ الجملة ثم ابحث عن الجواب فيها"
+   },
+   "check": [
+    {
+     "t": "mc",
+     "read": "Her ship is big.",
+     "q": "What is big?",
+     "o": [
+      "the ship",
+      "the fish",
+      "the shop"
+     ],
+     "a": 0
+    },
+    {
+     "t": "mc",
+     "read": "Nell helps her dad at the shop.",
+     "q": "Where is Nell?",
+     "o": [
+      "in bed",
+      "at the shop",
+      "on a ship"
+     ],
+     "a": 1
+    },
+    {
+     "t": "mc",
+     "read": "A thick box fell. Nell can call Dad.",
+     "q": "Why does Nell call Dad?",
+     "o": [
+      "She can sing.",
+      "She wants a fish.",
+      "A box fell."
+     ],
+     "a": 2,
+     "ar": "لماذا تتصل نيل بأبيها؟"
+    }
+   ],
+   "fix": [
+    {
+     "t": "mc",
+     "read": "I want a fish.",
+     "q": "What do I want?",
+     "o": [
+      "a fish",
+      "a ship"
+     ],
+     "a": 0,
+     "hint": "Find the words after want.",
+     "ar": "ابحث عن الكلمات بعد want"
+    },
+    {
+     "t": "mc",
+     "read": "We sang all day.",
+     "q": "What did we do?",
+     "o": [
+      "We sang.",
+      "We shop."
+     ],
+     "a": 0,
+     "hint": "Look at the second word."
+    },
+    {
+     "t": "mc",
+     "read": "Call Beth to sing.",
+     "q": "Who will sing?",
+     "o": [
+      "Mom",
+      "Beth",
+      "Dad"
+     ],
+     "a": 1
+    }
+   ],
+   "ladder": [
+    {
+     "rung": 1,
+     "t": "mc",
+     "read": "Nell has a fish.",
+     "q": "Tap the picture.",
+     "o": [
+      "ship",
+      "fish"
+     ],
+     "a": 1
+    },
+    {
+     "rung": 2,
+     "t": "frame",
+     "read": "Her ship is big.",
+     "q": "Tap the word that fits.",
+     "frame": "a big ___",
+     "o": [
+      "ship",
+      "fish"
+     ],
+     "a": 0
+    },
+    {
+     "rung": 3,
+     "t": "frame",
+     "read": "Nell sang all day.",
+     "q": "Finish the sentence.",
+     "frame": "Nell ___ all day.",
+     "o": [
+      "fell",
+      "sang"
+     ],
+     "a": 1
+    },
+    {
+     "rung": 4,
+     "t": "order",
+     "q": "Put the words in order.",
+     "words": [
+      "Nell",
+      "helps",
+      "her",
+      "dad."
+     ]
+    },
+    {
+     "rung": 5,
+     "t": "frame",
+     "q": "What do you want? Make your sentence.",
+     "frame": "I want a ___.",
+     "o": [
+      "fish",
+      "ship",
+      "ring"
+     ],
+     "any": true
+    }
+   ],
+   "further": [
+    {
+     "t": "mc",
+     "read": "Nell sang all day. Her dad has a shop.",
+     "q": "Who has a shop?",
+     "o": [
+      "Nell",
+      "her dad",
+      "a fish"
+     ],
+     "a": 1
+    },
+    {
+     "t": "mc",
+     "read": "A thick box fell. Nell can call Dad.",
+     "q": "What will Dad do next?",
+     "o": [
+      "help Nell",
+      "sing a song",
+      "get a ship"
+     ],
+     "a": 0,
+     "ar": "ماذا سيفعل الأب بعد ذلك؟"
+    },
+    {
+     "t": "order",
+     "q": "Put the words in order.",
+     "words": [
+      "Nell",
+      "can",
+      "call",
+      "Dad",
+      "for",
+      "help."
+     ],
+     "alt": [
+      [
+       "Dad",
+       "can",
+       "call",
+       "Nell",
+       "for",
+       "help."
+      ]
+     ]
+    }
+   ],
+   "bank": {
+    "fix": [
+     {
+      "t": "mc",
+      "read": "Beth has a ball.",
+      "q": "What does Beth have?",
+      "o": [
+       "a ball",
+       "a box"
+      ],
+      "a": 0,
+      "hint": "Find the words after has."
+     },
+     {
+      "t": "mc",
+      "read": "The dog is in the box.",
+      "q": "Where is the dog?",
+      "o": [
+       "in the box",
+       "in the shop"
+      ],
+      "a": 0,
+      "hint": "Look at the last words."
+     },
+     {
+      "t": "mc",
+      "read": "Dad sang a song.",
+      "q": "Who sang?",
+      "o": [
+       "Dad",
+       "Nell",
+       "Sam"
+      ],
+      "a": 0
+     },
+     {
+      "t": "mc",
+      "read": "Nell wants a hat.",
+      "q": "What does Nell want?",
+      "o": [
+       "a cat",
+       "a hat"
+      ],
+      "a": 1
+     }
+    ],
+    "further": [
+     {
+      "t": "mc",
+      "read": "Dad has a shop. Nell helps him all day.",
+      "q": "Who helps Dad?",
+      "o": [
+       "Nell",
+       "Beth",
+       "the cat"
+      ],
+      "a": 0
+     },
+     {
+      "t": "mc",
+      "read": "The box is thick. Nell cannot lift it.",
+      "q": "Why does Nell need help?",
+      "o": [
+       "The box is thick.",
+       "She wants to sing.",
+       "The fish is thin."
+      ],
+      "a": 0,
+      "ar": "لماذا تحتاج نيل إلى المساعدة؟"
+     },
+     {
+      "t": "order",
+      "q": "Put the words in order.",
+      "words": [
+       "Nell",
+       "and",
+       "Dad",
+       "help",
+       "at",
+       "the",
+       "shop."
+      ],
+      "alt": [
+       [
+        "Dad",
+        "and",
+        "Nell",
+        "help",
+        "at",
+        "the",
+        "shop."
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seed": 26
+}
