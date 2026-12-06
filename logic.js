@@ -4,6 +4,17 @@
 
   MP.cleanName = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 30).trim();
 
+  // Child handed over by the parent page (sessionStorage 'mp-family-kid'); null unless valid and for this grade.
+  MP.familyKid = (raw, grade) => {
+    let k; try { k = JSON.parse(raw); } catch (e) { return null; }
+    const name = k && MP.cleanName(k.name);
+    if (!(k && k.sid && name && Number(k.grade) === Number(grade))) return null;
+    const kid = { sid: String(k.sid), grade: Number(k.grade), name };
+    const sc = Object.fromEntries(Object.entries(k.scores && typeof k.scores === 'object' && !Array.isArray(k.scores) ? k.scores : {}).filter(([, s]) => Number.isInteger(s) && s >= 0 && s <= 3));
+    if (Object.keys(sc).length) kid.scores = sc; // this week's finished check, so tips and Home don't redo it
+    return kid;
+  };
+
   // 0–1 right → fix, 2–3 right → further; start = first wrong answer, where remediation begins.
   MP.placeRubric = answers => {
     const score = answers.filter(Boolean).length;
@@ -28,6 +39,9 @@
   MP.placeCheck = (rubrics, list, marks, live = {}) => Object.fromEntries(rubrics.map(r => [r.id, r.id in live
     ? { score: live[r.id], mode: live[r.id] <= 1 ? 'fix' : 'further', start: null }
     : MP.placeRubric(list.map((x, i) => x.r === r ? !!marks[i] : null).filter(v => v !== null))]));
+
+  // Placement from a finished check's scores (rubricId -> 0-3); null unless every rubric has one.
+  MP.placeFromScores = (rubrics, scores) => rubrics.every(r => scores && Number.isInteger(scores[r.id])) ? MP.placeCheck(rubrics, [], [], scores) : null;
 
   // Teacher view: a live row is left out only when one of the child's own results already shows every
   // live score (listed in its `live`, same value), so the child shows once, with their Path status.

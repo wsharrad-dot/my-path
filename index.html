@@ -195,7 +195,7 @@ button.ow { cursor: pointer; min-height: 48px; }
 </head>
 <body>
 <main id="app" aria-live="off"></main>
-<script src="config.js"></script>
+<script src="config.js"></script><script src="week.js"></script>
 <script src="store.js"></script>
 <script src="logic.js"></script>
 <script src="speech.js"></script>
@@ -216,7 +216,8 @@ button.ow { cursor: pointer; min-height: 48px; }
   // Shared class code: each save is a new row with a random id.
   function saveDoc(table, id, data) {
     const s = S; // a slow failure must flag this child, not the next one
-    MPStore.save(table, id, data).catch(e => {
+    const fk = famKid(); // family mode: saved under the family code for the handed-over child
+    (fk ? MPStore.saveFamily(fk.sid, table, id, data) : MPStore.save(table, id, data)).catch(e => {
       console.warn('My Path: not saved', (e && e.code) || e);
       s.unsaved = true; if (s !== S) return; store.set(S);
       const n = app.querySelector('#unsaved'); if (n) n.hidden = false;
@@ -285,7 +286,7 @@ button.ow { cursor: pointer; min-height: 48px; }
     if (!['name', 'code', 'pin', 'teacher'].includes(S.phase)) {
       const b = html('<p class="center"><button class="btn quiet" id="exit">🏠 Home</button></p>');
       app.append(b);
-      on(b, '#exit', e => { if (e.currentTarget.dataset.sure) return restart(); e.currentTarget.dataset.sure = 1; e.currentTarget.textContent = 'Tap again to leave'; });
+      on(b, '#exit', e => { if (e.currentTarget.dataset.sure) return famKid() ? famHome() : restart(); e.currentTarget.dataset.sure = 1; e.currentTarget.textContent = 'Tap again to leave'; });
     }
     const h = app.querySelector('h1, h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
     window.scrollTo(0, 0);
@@ -452,6 +453,10 @@ button.ow { cursor: pointer; min-height: 48px; }
   // Home: pick your grade, then tap your name (roster rows = { names }). No list or offline → type the name.
   let codeBad = false, pinBad = false; // last attempt was refused
   const GRADE_KEY = 'mp-grade';
+  // Family mode: the parent page hands over one child for this week's grade; skips grade, name and class code.
+  const FAM_KEY = 'mp-family-kid';
+  const famKid = () => { try { return MP.familyKid(sessionStorage.getItem(FAM_KEY), pack.grade); } catch (e) { return null; } };
+  const famHome = () => { location.href = 'parent.html'; };
   const pickedGrade = () => { try { return sessionStorage.getItem(GRADE_KEY); } catch (e) { return null; } };
   const pickGrade = g => {
     try { if (g) sessionStorage.setItem(GRADE_KEY, g); else sessionStorage.removeItem(GRADE_KEY); } catch (e) {}
@@ -472,6 +477,13 @@ button.ow { cursor: pointer; min-height: 48px; }
   }
 
   function viewName() {
+    const fk = famKid();
+    const done = fk && fk.scores && !S.place && MP.placeFromScores(pack.rubrics, fk.scores);
+    if (done) { // this week's check is already saved: straight to the path, nothing new recorded
+      S.name = fk.name; S.live = {}; S.place = done;
+      S.path = MP.buildPath(pack, done).map(s => ({ ...s, done: false, top: null })); S.phase = 'path'; return viewPath();
+    }
+    if (fk) { S.name = fk.name; S.live = {}; S.phase = 'kid'; S.ci = 0; S.marks = []; return viewKid(); }
     if (pickedGrade() !== String(pack.grade)) return viewGrade();
     if (!MPStore.code() && window.MP_API) { S.phase = 'code'; return viewCode(); }
     const d = html(`${mapHost()}<section class="card center">
@@ -934,7 +946,7 @@ button.ow { cursor: pointer; min-height: 48px; }
   }
 
   // Class lists: data.tv.g1 / g2 = { week, kids: [{ id, name, place, mock }] } or null.
-  const WEEK_OF = { 1: 'g1-u2w4', 2: 'g2-u2w4' };
+  const WEEK_OF = window.MP_WEEK_OF;
   function itemLine(it) {
     const ans = it.any ? `own choice: ${it.o.join(' / ')}` : answerText(it);
     return `<li>${it.read ? `<i>${esc(it.read)}</i> ` : ''}${esc(it.q)}${it.frame ? ` <b>${esc(it.frame)}</b>` : ''} → <span class="ans">${esc(ans)}</span></li>`;
@@ -1049,7 +1061,7 @@ button.ow { cursor: pointer; min-height: 48px; }
     if (problems.length) { console.warn('My Path: pack problems', problems); return notReady(); }
     fp = String(JSON.stringify(pack).length);
     const old = store.get();
-    S = old && old.key === KEY && old.fp === fp && old.phase && (old.phase === 'name' || old.place || old.phase === 'check' || old.phase === 'kid') ? { ...fresh(), ...old } : fresh(); // older saves lack kid/walkFrom
+    S = old && old.key === KEY && old.fp === fp && (!famKid() || old.name === famKid().name) && old.phase && (old.phase === 'name' || old.place || old.phase === 'check' || old.phase === 'kid') ? { ...fresh(), ...old } : fresh(); // older saves lack kid/walkFrom
     render();
   }
   window.addEventListener('hashchange', () => location.reload());

@@ -20,6 +20,8 @@
     setCode: c => set('localStorage', 'mp-code', c),
     pin: () => get('sessionStorage', 'mp-pin'),
     setPin: p => set('sessionStorage', 'mp-pin', p),
+    familyCode: () => get('localStorage', 'pp-family').trim(),
+    setFamilyCode: c => set('localStorage', 'pp-family', c),
 
     async roster(grade) {
       const r = await post('roster', { code: this.code(), grade });
@@ -33,6 +35,22 @@
     },
     async save(table, id, data) {
       const r = await post('save', { code: this.code(), table, id, data });
+      if (!r.ok) fail(r);
+    },
+    async family() {
+      const family = this.familyCode();
+      if (!family) return null;
+      const r = await post('family', { family });
+      if (r.ok) return r;
+      if (r.error === 'code') return null;
+      fail(r);
+    },
+    async saveFamily(sid, table, id, data) {
+      const r = await post('saveFamily', { family: this.familyCode(), sid, table, id, data });
+      if (!r.ok) fail(r);
+    },
+    async saveTest({ sid, kind, key, at, body }) {
+      const r = await post('saveTest', { code: this.familyCode(), sid, kind, key, at, body });
       if (!r.ok) fail(r);
     },
     async teacher(week) {
