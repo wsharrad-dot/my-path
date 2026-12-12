@@ -68,6 +68,20 @@
     return !!(st.done && st.done[kidId] && st.done[kidId][weekN + "." + taskId]);
   }
 
+  function getSaidWords(kidId, weekN) {
+    const st = loadKidState();
+    return (st.said && st.said[kidId] && st.said[kidId][weekN]) || {};
+  }
+
+  function markWordSaid(kidId, weekN, word) {
+    const st = loadKidState();
+    st.said = st.said || {};
+    st.said[kidId] = st.said[kidId] || {};
+    st.said[kidId][weekN] = st.said[kidId][weekN] || {};
+    st.said[kidId][weekN][word] = 1;
+    saveKidState(st);
+  }
+
   function runCleanups() {
     while (cleanups.length) { try { cleanups.pop()(); } catch (e) {} }
     if (window.CoachSpeech) CoachSpeech.stopAll();
@@ -111,6 +125,13 @@
     const coreLimit = lvl === 0 ? 6 : 8;
     const myWords = w.words.slice(0, coreLimit).map((x, j) => [x, j]);
     const bonusWords = w.words.slice(coreLimit).map((x, j) => [x, j + coreLimit]);
+    const hasMic = !!(window.CoachSpeech && CoachSpeech.hasMicAPI && CoachSpeech.hasMicAPI());
+    const saidMap = getSaidWords(kidId, w.n);
+    const firstUnpassed = myWords.findIndex(([x]) => !saidMap[x[0]]);
+    const unlockedMax = !hasMic || firstUnpassed < 0 ? myWords.length - 1 : firstUnpassed;
+    const wordsAllSaid = !hasMic || firstUnpassed < 0;
+    const saidCnt = myWords.filter(([x]) => !!saidMap[x[0]]).length;
+    if (activeWord > unlockedMax) activeWord = unlockedMax;
     const curW = myWords[Math.min(activeWord, myWords.length - 1)] || myWords[0];
     const ex = String(w.sound[2] || "").split(/[,/]/).map(s => s.trim()).filter(Boolean);
     const tricky = getTricky(kidId);
@@ -130,7 +151,7 @@
 
     const cards = [
       ["words", "🖼 My words", `
-        <p class="say">Tap a picture to hear it, then tap <b>🎤 Say it</b>!</p>
+        <p class="say">${hasMic ? (wordsAllSaid ? `All ${myWords.length} words pronounced! ⭐ Tap <b>Next →</b> to continue.` : `Say each word right into the mic to unlock the next one! (${saidCnt}/${myWords.length} done)`) : "Tap a picture to hear it, then tap <b>🎤 Say it</b>!"}</p>
         <div class="word-focus">
           <button class="wcard active-focus" data-say="${esc(curW[0][0])}">
             <span class="pic" style="${picStyle(w.n, curW[1])}"></span>
@@ -138,7 +159,10 @@
           </button>
           <div id="kidWordMic" data-word="${esc(curW[0][0])}"></div>
         </div>
-        <div class="wgrid">${myWords.map(([x, j], idx) => `<button class="wcard${idx === activeWord ? " sel" : ""}" data-widx="${idx}" data-say="${esc(x[0])}"><span class="pic" style="${picStyle(w.n, j)}"></span><b>${esc(x[0])}</b></button>`).join("")}</div>
+        <div class="wgrid">${myWords.map(([x, j], idx) => {
+          const ok = !!saidMap[x[0]], locked = hasMic && idx > unlockedMax;
+          return `<button class="wcard${idx === activeWord ? " sel" : ""}${ok ? " said-ok" : ""}" data-widx="${idx}" data-say="${esc(x[0])}" ${locked ? "disabled style=\"opacity:.48;cursor:not-allowed\"" : ""}><span class="pic" style="${picStyle(w.n, j)}"></span><b>${ok ? "✓ " : locked ? "🔒 " : ""}${esc(x[0])}</b></button>`;
+        }).join("")}</div>
         ${bonusWords.length ? `<details class="notes"><summary>Bonus words (${bonusWords.length} more)</summary><div class="chips" style="margin-top:8px">${bonusWords.map(([x]) => `<button class="chip" data-say="${esc(x[0])}">${esc(x[0])}</button>`).join("")}</div></details>` : ""}
         ${lvl === 2 && w.t3 ? `<p class="say">Challenge words:</p><div class="chips">${w.t3.map(t => `<button class="chip t3" data-say="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}
       `],
@@ -184,9 +208,11 @@
     const last = kStep === cards.length - 1;
     const opts = W.map(x => `<option value="${x.n}" ${x.n === w.n ? "selected" : ""}>Week ${x.n} · ${esc(x.theme)}</option>`).join("");
 
+    const wordsLocked = cid === "words" && !wordsAllSaid;
     const dot = ([id, t], j) => {
       const ok = isTaskDone(kidId, w.n, id);
-      return `<button class="kdot${ok ? " ok" : ""}" data-kgo="${j}" aria-current="${j === kStep ? "step" : "false"}" aria-label="${j + 1}: ${esc(t)}">${ok ? "✓" : j + 1}</button>`;
+      const dis = wordsLocked && j > kStep;
+      return `<button class="kdot${ok ? " ok" : ""}" data-kgo="${j}" ${dis ? "disabled" : ""} aria-current="${j === kStep ? "step" : "false"}" aria-label="${j + 1}: ${esc(t)}">${ok ? "✓" : j + 1}</button>`;
     };
 
     return `<div class="wrap" style="--kc:${k.c}">
@@ -207,14 +233,14 @@
       <section class="ktask">
         <div class="row" style="justify-content:space-between">
           <h3>${ctitle}</h3>
-          ${cid === "play" || cid === "tricky" ? "" : doneBadge(cid)}
+          ${cid === "play" || cid === "tricky" ? "" : wordsLocked ? `<span class="lbl">🎤 ${saidCnt}/${myWords.length}</span>` : doneBadge(cid)}
         </div>
         ${cbody}
       </section>
       <div class="row knav">
         <button class="btn ghost" data-kgo="${kStep - 1}" ${kStep ? "" : "disabled"}>← Back</button>
         <div class="kdots">${cards.map(dot).join("")}</div>
-        <button class="btn pri" data-kgo="${kStep + 1}" ${last ? "disabled" : ""}>Next →</button>
+        <button class="btn pri" data-kgo="${kStep + 1}" ${last || wordsLocked ? "disabled" : ""}>${wordsLocked ? "🔒 Say all words" : "Next →"}</button>
       </div>
     </div>`;
   };
@@ -248,19 +274,31 @@
     const lvl = kidLevelIdx(kidId);
     const w = wk(S.week);
 
-    // Word card selector + pronunciation mic check
+    // Word card selector + pronunciation mic check (sequential unlock)
     const wordMic = $("#kidWordMic", v);
+    const coreLimit = lvl === 0 ? 6 : 8;
+    const coreWords = w.words.slice(0, coreLimit).map(x => x[0]);
     const mountW = word => {
       if (!wordMic || !window.CoachSpeech) return;
       CoachSpeech.mountWordCheck(wordMic, {
         word,
         relaxed: lvl === 0,
-        onPass: () => { markDone(kidId, w.n, "words"); },
+        onPass: () => {
+          markWordSaid(kidId, w.n, word);
+          const sm = getSaidWords(kidId, w.n);
+          const nextIdx = coreWords.findIndex(cw => !sm[cw]);
+          if (nextIdx < 0) markDone(kidId, w.n, "words");
+          setTimeout(() => {
+            if (nextIdx >= 0) activeWord = nextIdx;
+            render();
+          }, 850);
+        },
         onMiss: wd => addTricky(kidId, wd)
       });
     };
     if (wordMic) mountW(wordMic.dataset.word);
     v.querySelectorAll("[data-widx]").forEach(b => b.onclick = () => {
+      if (b.disabled) return;
       activeWord = +b.dataset.widx;
       render();
       speak(b.dataset.say);

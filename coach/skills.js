@@ -211,8 +211,7 @@
   const WEEK_TABS = {
     phon: w => [{n: "This week: " + w.sound[0], ...g(() => `<div class="sk-box"><b>${esc(w.sound[0])}</b><p>${esc(w.sound[1])}</p></div>${sub("Tap to hear. Say it back.")}
       <div class="sk-chips">${w.sound[2].split(/,\s*/).map(p => `<button class="sk-ch" data-say="${esc(p.replace(/\//g, ","))}">${esc(p)}</button>`).join("")}</div>`)}],
-    vocab: w => [{n: "This week", ...g(() => sub("This week's words. Tap a card to hear it.") + grid(w.words.map(([x, e]) => wc(x, e))) + `<p>${hear(w.words.map(p => p[0]))}</p>` +
-      (AGE() === 2 ? `<h3>Challenge words</h3><div class="sk-chips">${w.t3.map(chipSay).join("")}</div>` : ""))},
+    vocab: w => [{n: "This week", ...g(() => `<div id="sk-vweek"></div>`, r => vocabWeekBind(r, w))},
       {n: "✍️ Write words", ...g(() => `<div id="sk-vw"></div>`, r => vocabWriteBind(r, w))}],
     speak: w => [{n: "This week", ...g(() => task(w.speak[AGE()], "Your speaking task") + `<h3>Say it after me</h3>${sentences(w).map(row).join("")}` +
       `<h3>Useful words</h3><div class="sk-chips">${w.t3.map(chipSay).join("")}</div>`)}],
@@ -349,7 +348,10 @@
   function buildVocabSteps(raw) {
     const info = vocabChunks(raw), items = info.items, n = items.length;
     const unit = info.isSyll ? "syllable" : "part";
-    const steps = [{kind: "trace", mode: "trace", target: info.word, items, hide: 0, label: "Trace the whole word"}];
+    const steps = [
+      {kind: "say", mode: "say", target: info.word, items, hide: 0, label: "Say the word out loud to unlock tracing"},
+      {kind: "trace", mode: "trace", target: info.word, items, hide: 0, label: "Trace the whole word"}
+    ];
     items.forEach((it, idx) => {
       steps.push({kind: "chunk", mode: "trace", target: it.t, items, activeIdx: idx, hide: 0, label: `Write ${unit} ${idx + 1} of ${n}: ${it.t}`});
     });
@@ -435,12 +437,91 @@
     return {ok: false, stars: 1, pct, msg: `⭐ ${tip} (${pct}%)`};
   }
   const VW_DONE = {}; // session record: `${week}|${word}` -> best stars (1-3)
+  const VW_SAID = {}; // session record: `${week}|${word}` -> true once pronounced right
+  const hasSpeechMic = () => !!(window.CoachSpeech && CoachSpeech.hasMicAPI && CoachSpeech.hasMicAPI());
+
+  function vocabWeekBind(r, w) {
+    const host = r.querySelector("#sk-vweek"); if (!host) return;
+    const list = w.words.map(([raw, em]) => ({raw, word: cleanVocabWord(raw), em}));
+    const sKey = it => `${w.n}|${it.word}`;
+    let curIdx = list.findIndex(it => !VW_SAID[sKey(it)]);
+    if (curIdx < 0) curIdx = 0;
+
+    function drawWeek() {
+      if (!host.isConnected) return;
+      if (window.CoachSpeech) CoachSpeech.stopAll();
+      const micOn = hasSpeechMic();
+      const firstOpen = list.findIndex(it => !VW_SAID[sKey(it)]);
+      const unlockedMax = !micOn || firstOpen < 0 ? list.length - 1 : firstOpen;
+      if (curIdx > unlockedMax) curIdx = unlockedMax;
+      const doneCnt = list.filter(it => VW_SAID[sKey(it)]).length;
+      const allDone = doneCnt === list.length;
+      const cur = list[curIdx];
+
+      const cardsHtml = list.map((it, idx) => {
+        const ok = !!VW_SAID[sKey(it)];
+        const locked = micOn && idx > unlockedMax;
+        const active = idx === curIdx;
+        return `<button class="sk-card${ok ? " sk-vwok" : ""}${active ? " sk-vwsel" : ""}${locked ? " sk-vwlock" : ""}" data-vk-i="${idx}" ${locked ? "disabled" : ""} aria-pressed="${active}">
+          <span class="sk-em">${it.em}</span><span>${esc(it.raw)}</span>
+          <small class="sk-vwst">${ok ? "✓ Said" : locked ? "🔒 Locked" : active ? "🎤 Say it" : ""}</small>
+        </button>`;
+      }).join("");
+
+      host.innerHTML = `${sub(micOn ? `Say each word right into the mic to unlock the next one! (${doneCnt}/${list.length} pronounced)` : "This week's words. Tap a card to hear it.")}
+        ${allDone && micOn ? `<div class="sk-vwres ok" role="status">⭐ All ${list.length} words pronounced! Great job!</div>` : ""}
+        <div class="sk-box sk-vwfocus">
+          <div class="sk-vwfocus-top">
+            <span class="sk-em">${cur.em}</span>
+            <div>
+              <div class="sk-vwbig">${esc(cur.raw)}</div>
+              <div class="sk-acts" style="margin:6px 0 0"><button class="btn ghost sk-b" id="sk-vk-hear">🔊 Hear word</button></div>
+            </div>
+          </div>
+          <div id="sk-vk-mic"></div>
+          ${!micOn ? `<p class="sk-lead" style="margin:6px 0 0">Mic check works in Chrome (Android) or Safari (iPad).</p>` : ""}
+        </div>
+        ${grid([cardsHtml])}
+        <p>${hear(w.words.map(p => p[0]))}</p>
+        ${AGE() === 2 ? `<h3>Challenge words</h3><div class="sk-chips">${w.t3.map(chipSay).join("")}</div>` : ""}`;
+
+      host.querySelector("#sk-vk-hear").onclick = () => speak(cur.raw);
+      host.querySelectorAll("[data-vk-i]").forEach(b => b.onclick = () => {
+        curIdx = +b.dataset.vkI;
+        drawWeek();
+        speak(list[curIdx].raw);
+      });
+      const micHost = host.querySelector("#sk-vk-mic");
+      if (micHost && micOn) {
+        CoachSpeech.mountWordCheck(micHost, {
+          word: cur.raw,
+          relaxed: AGE() === 0,
+          onPass: () => {
+            VW_SAID[sKey(cur)] = true;
+            const nxt = list.findIndex(it => !VW_SAID[sKey(it)]);
+            setTimeout(() => {
+              if (!host.isConnected) return;
+              if (nxt >= 0) curIdx = nxt;
+              drawWeek();
+            }, 900);
+          }
+        });
+      }
+    }
+    drawWeek();
+  }
+
   function vocabWriteBind(r, w) {
     const host = r.querySelector("#sk-vw"); if (!host) return;
     const list = w.words.map(([raw, em]) => ({raw, word: cleanVocabWord(raw), em}));
-    let wi = 0, si = 0, strokes = [], cur = null, peek = false, peekT = null, graded = null, finished = false, lastLayout = null;
+    let wi = 0, si = 0, strokes = [], cur = null, peek = false, peekT = null, graded = null, finished = false, lastLayout = null, saidOk = false;
     const doneKey = item => `${w.n}|${item.word}`;
     const wordData = () => buildVocabSteps(list[wi].word);
+    const pickWord = idx => {
+      if (window.CoachSpeech) CoachSpeech.stopAll();
+      wi = idx; si = 0; strokes = []; graded = null; finished = false; saidOk = false;
+      renderBoard(); speak(list[wi].word);
+    };
 
     function drawBoard() {
       const cv = host.querySelector("#sk-vw-cv"); if (!cv || !cv.isConnected) return;
@@ -461,7 +542,7 @@
       const fullW = x.measureText(st.target).width, startX = Math.max(16, (W - fullW) / 2);
       lastLayout = {w: W, h: H, fs, x: startX, base};
       // Draw faint guide or green comparison overlay
-      if (graded && (st.mode === "fade" || st.mode === "memory")) {
+      if (graded && graded.stars > 0 && (st.mode === "fade" || st.mode === "memory")) {
         x.fillStyle = "rgba(22, 163, 74, 0.30)";
         x.fillText(st.target, startX, base);
       } else if (st.mode === "trace" || peek) {
@@ -494,33 +575,72 @@
       clearTimeout(peekT); peek = false;
       const curItem = list[wi], {info, steps} = wordData(), st = steps[si];
       const doneCnt = list.filter(it => VW_DONE[doneKey(it)]).length;
+      const hideChip = !finished && (st.mode === "fade" || st.mode === "memory") && !(graded && graded.stars > 0);
       const chips = list.map((it, idx) => {
         const stars = VW_DONE[doneKey(it)] || 0;
-        return `<button class="sk-ch sk-sm${stars ? " sk-vwok" : ""}" data-vw-w="${idx}" aria-pressed="${idx === wi}">${it.em} ${esc(it.word)}${stars ? ` ${"⭐".repeat(stars)}` : ""}</button>`;
+        const label = idx === wi && hideChip ? `${it.em} •••` : `${it.em} ${esc(it.word)}${stars ? ` ${"⭐".repeat(stars)}` : ""}`;
+        return `<button class="sk-ch sk-sm${stars ? " sk-vwok" : ""}" data-vw-w="${idx}" aria-pressed="${idx === wi}"${idx === wi && hideChip ? ` aria-label="Word ${idx + 1} (hidden)"` : ""}>${label}</button>`;
       }).join("");
 
       if (finished) {
         const stNum = VW_DONE[doneKey(curItem)] || 3;
-        host.innerHTML = `${sub(`Trace each word, write its parts, then write it from memory. (${doneCnt}/${list.length} done)`)}<div class="sk-chips">${chips}</div>
+        host.innerHTML = `${sub(`Say each word right, trace it, write its parts, then write it from memory. (${doneCnt}/${list.length} done)`)}<div class="sk-chips">${chips}</div>
           <div class="sk-end"><div class="sk-em">${curItem.em}</div><div class="sk-score" role="status">${"⭐".repeat(stNum)}</div>
-          <p class="sk-qq"><b>${esc(curItem.word)}</b> — Written from memory!</p>
+          <p class="sk-qq"><b>${esc(curItem.word)}</b> — Pronounced &amp; written from memory!</p>
           <div class="sk-acts"><button class="btn ghost sk-b" id="sk-vw-say">🔊 Hear word</button><button class="btn ghost sk-b" id="sk-vw-again">Practice again</button>${wi + 1 < list.length ? `<button class="btn sk-b" id="sk-vw-nextw">Next word →</button>` : ""}</div></div>`;
-        host.querySelectorAll("[data-vw-w]").forEach(b => b.onclick = () => { wi = +b.dataset.vwW; si = 0; strokes = []; graded = null; finished = false; renderBoard(); speak(list[wi].word); });
+        host.querySelectorAll("[data-vw-w]").forEach(b => b.onclick = () => pickWord(+b.dataset.vwW));
         host.querySelector("#sk-vw-say").onclick = () => speak(curItem.word);
-        host.querySelector("#sk-vw-again").onclick = () => { si = 0; strokes = []; graded = null; finished = false; renderBoard(); };
-        const nw = host.querySelector("#sk-vw-nextw"); if (nw) nw.onclick = () => { wi++; si = 0; strokes = []; graded = null; finished = false; renderBoard(); speak(list[wi].word); };
+        host.querySelector("#sk-vw-again").onclick = () => { si = 0; strokes = []; graded = null; finished = false; saidOk = false; renderBoard(); };
+        const nw = host.querySelector("#sk-vw-nextw"); if (nw) nw.onclick = () => pickWord(wi + 1);
+        return;
+      }
+
+      if (st.kind === "say") {
+        const micOn = hasSpeechMic();
+        const canGo = !micOn || saidOk;
+        host.innerHTML = `${sub(`Say each word right, trace it, write its parts, then write it from memory. (${doneCnt}/${list.length} done)`)}<div class="sk-chips">${chips}</div>
+          <div class="sk-box sk-vwhead">
+            <div class="sk-vwbar"><span>${curItem.em} <b>Step 1 of ${steps.length}</b> · ${esc(st.label)}</span></div>
+          </div>
+          <div class="sk-box sk-vwsay">
+            <div class="sk-em" style="font-size:52px">${curItem.em}</div>
+            <div class="sk-vwbig">${esc(curItem.word)}</div>
+            <div id="sk-vw-mic"></div>
+            ${saidOk ? `<div class="sk-vwres ok" role="status">✓ Great pronunciation! Ready to trace.</div>` : ""}
+            ${!micOn ? `<p class="sk-lead">Mic check works in Chrome (Android) or Safari (iPad).</p>` : ""}
+            <div class="sk-acts" style="justify-content:center">
+              <button class="btn ghost sk-b" id="sk-vw-say">🔊 Hear word</button>
+              <button class="btn sk-b" id="sk-vw-go" ${canGo ? "" : "disabled"}>${canGo ? "Start tracing →" : "🔒 Say the word right to unlock"}</button>
+            </div>
+          </div>`;
+        host.querySelectorAll("[data-vw-w]").forEach(b => b.onclick = () => pickWord(+b.dataset.vwW));
+        host.querySelector("#sk-vw-say").onclick = () => speak(curItem.word);
+        const goBtn = host.querySelector("#sk-vw-go");
+        if (goBtn) goBtn.onclick = () => { if (!canGo) return; if (window.CoachSpeech) CoachSpeech.stopAll(); si = 1; strokes = []; graded = null; renderBoard(); };
+        const micHost = host.querySelector("#sk-vw-mic");
+        if (micHost && micOn) {
+          CoachSpeech.mountWordCheck(micHost, {
+            word: curItem.word,
+            relaxed: AGE() === 0,
+            onPass: () => {
+              saidOk = true;
+              VW_SAID[doneKey(curItem)] = true;
+              renderBoard();
+            }
+          });
+        }
         return;
       }
 
       const pills = info.items.map((it, idx) => {
         const isVis = st.mode === "trace" || (st.mode === "fade" && idx < info.items.length - st.hide);
         const cls = st.kind === "chunk" ? (idx === st.activeIdx ? " on" : idx < st.activeIdx ? " done" : "") : (isVis ? "" : " hid");
-        const txt = (st.mode === "fade" || st.mode === "memory") && !isVis && !graded ? "___" : esc(it.t);
+        const txt = (st.mode === "fade" || st.mode === "memory") && !isVis && !(graded && graded.stars > 0) ? "___" : esc(it.t);
         return `${it.sp ? `<span class="sk-vwsp"></span>` : ""}<span class="sk-vwpill${cls}">${txt}</span>`;
       }).join("");
 
       const gradeHtml = graded ? `<div class="sk-vwres ${graded.ok ? "ok" : "try"}" role="status">${esc(graded.msg)}</div>` : "";
-      const actionBtns = graded
+      const actionBtns = graded && graded.stars > 0
         ? (graded.ok
             ? `<button class="btn sk-b" id="sk-vw-next">${si + 1 < steps.length ? "Next step →" : "Finish word 🎉"}</button><button class="btn ghost sk-b" id="sk-vw-clr">Try again</button>`
             : `<button class="btn sk-b" id="sk-vw-clr">Try again</button><button class="btn ghost sk-b" id="sk-vw-next">${si + 1 < steps.length ? "Next anyway →" : "Finish word →"}</button>`)
@@ -562,7 +682,7 @@
       RZ = () => { if (!cv.isConnected) { removeEventListener("resize", RZ); RZ = null; return; } drawBoard(); };
       addEventListener("resize", RZ);
 
-      host.querySelectorAll("[data-vw-w]").forEach(b => b.onclick = () => { wi = +b.dataset.vwW; si = 0; strokes = []; graded = null; finished = false; renderBoard(); speak(list[wi].word); });
+      host.querySelectorAll("[data-vw-w]").forEach(b => b.onclick = () => pickWord(+b.dataset.vwW));
       host.querySelector("#sk-vw-say").onclick = () => speak(st.kind === "chunk" ? st.target : curItem.word);
       const pb = host.querySelector("#sk-vw-peek");
       if (pb) pb.onclick = () => { clearTimeout(peekT); peek = true; drawBoard(); peekT = setTimeout(() => { peek = false; drawBoard(); }, 1500); };
@@ -760,6 +880,10 @@
 .sk-vwpill{padding:4px 12px;border-radius:10px;background:var(--paper);border:2px solid var(--line);font:700 20px var(--display);color:var(--ink)}
 .sk-vwpill.on{background:#FEF08A;border-color:#CA8A04;transform:scale(1.06)}.sk-vwpill.done{background:#DCFCE7;border-color:#16A34A}.sk-vwpill.hid{background:#F1F5F9;color:#64748B;border-style:dashed}
 .sk-vwsp{width:10px;display:inline-block}.sk-vwok{border-color:#16A34A}
+.sk-vwsel{box-shadow:0 0 0 3px var(--ink);border-color:var(--ink)}.sk-vwlock{opacity:.5;cursor:not-allowed;background:#F8FAFC}.sk-vwst{font-size:12px;color:var(--muted)}
+.sk-vwfocus{display:flex;flex-direction:column;gap:10px}.sk-vwfocus-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sk-vwsay{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:18px 12px}
+.sk-vwbig{font:700 32px var(--display);color:var(--ink)}
 .sk-vwres{padding:10px 14px;border-radius:12px;font:700 18px var(--read);margin:8px 0}
 .sk-vwres.ok{background:#DCFCE7;color:#166534;border:2px solid #16A34A}.sk-vwres.try{background:#FEF3C7;color:#92400E;border:2px solid #D97706}
 @media(max-width:420px){.sk-bigq{font-size:36px}.sk-cmd{font-size:28px}}`;
@@ -769,6 +893,7 @@
   function nav(e) {
     const t = e.target.closest("[data-sk-kid],[data-sk-mod],[data-sk-tab],[data-sk-home],[data-sk-again],[data-hear],[data-snd],[data-tile]");
     if (!t) return;
+    if (window.CoachSpeech) CoachSpeech.stopAll();
     const s = sk(), d = t.dataset; CH++; G2 = null;
     if (d.skKid) { s.kid = d.skKid; save(); render(); }
     else if (d.skMod) { s.mod = d.skMod; s.tab = 0; save(); render(); }
