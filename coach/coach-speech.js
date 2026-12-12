@@ -9,7 +9,9 @@
     ["here", "hear"], ["one", "won"], ["eight", "ate"], ["right", "write"], ["so", "sew"],
     ["ok", "okay"], ["red", "read"], ["blue", "blew"], ["ate", "eight"], ["wear", "where"],
     ["hi", "high"], ["meat", "meet"], ["pear", "pair"], ["flour", "flower"], ["wait", "weight"],
-    ["tail", "tale"], ["week", "weak"], ["new", "knew"], ["our", "hour"], ["would", "wood"]
+    ["tail", "tale"], ["week", "weak"], ["new", "knew"], ["our", "hour"], ["would", "wood"],
+    ["mom", "mum"], ["nose", "knows"], ["boy", "buoy"], ["board", "bored"], ["rain", "reign"],
+    ["fair", "fare"], ["which", "witch"], ["road", "rode"], ["threw", "through"], ["clothes", "close"]
   ];
   const ORAL_FILL = new Set(["um", "uh", "er", "erm", "hmm", "mm", "ah"]);
 
@@ -35,7 +37,7 @@
     const h = oralNorm(heard), w = oralNorm(word);
     if (!h || !w) return false;
     if (h === w || ORAL_SAME.some(g => g.includes(h) && g.includes(w))) return true;
-    const minLen = relaxed ? 4 : 6;
+    const minLen = relaxed ? 4 : 5;
     return Math.max(h.length, w.length) >= minLen && oralNear(h, w);
   }
 
@@ -116,13 +118,16 @@
   }
 
   // Start speech recognition synchronously inside a user tap (required for iPad Safari).
-  function listen({ onPartial, onFinal, onEnd }) {
+  function listen({ single = false, maxAlternatives = 5, onReady, onPartial, onFinal, onEnd }) {
     stopAll();
     if (typeof globalThis.hush === "function") globalThis.hush();
     if (!hasMicAPI()) return null;
     const stop = globalThis.MPSpeech.start({
-      onPartial: t => onPartial && onPartial(t),
-      onFinal: t => onFinal && onFinal(t),
+      single,
+      maxAlternatives,
+      onReady: () => onReady && onReady(),
+      onPartial: (t, alts) => onPartial && onPartial(t, alts),
+      onFinal: (t, alts) => onFinal && onFinal(t, alts),
       onEnd: why => {
         if (activeStop === stop) activeStop = null;
         if (onEnd) onEnd(why);
@@ -236,17 +241,32 @@
         if (running) {
           stopAll(); running = false; stopFn = null; status = "Paused. Tap Read aloud to try again."; draw(); return;
         }
-        settled = baseState(); view = baseState(); heard = ""; status = "Listening… read the highlighted word!"; t0 = Date.now(); running = true;
+        settled = baseState(); view = baseState(); heard = ""; status = "⏳ Starting mic…"; t0 = Date.now(); running = true;
+        const bestHear = (base, t, alts) => {
+          const list = alts && alts.length ? alts : [t];
+          let best = oralHear(words, base, list[0] || "", relaxed);
+          for (let i = 1; i < list.length; i++) {
+            const cand = oralHear(words, base, list[i], relaxed);
+            if (cand.at > best.at) best = cand;
+          }
+          return best;
+        };
         stopFn = listen({
-          onPartial: t => {
+          maxAlternatives: 5,
+          onReady: () => {
+            if (!running) return;
+            status = "🔴 Speak now! Read the highlighted word.";
+            draw();
+          },
+          onPartial: (t, alts) => {
             heard = t;
-            view = oralHear(words, settled, t, relaxed);
+            view = bestHear(settled, t, alts);
             if (view.at >= words.length) finishRead();
             else draw();
           },
-          onFinal: t => {
+          onFinal: (t, alts) => {
             heard = t;
-            settled = oralHear(words, settled, t, relaxed);
+            settled = bestHear(settled, t, alts);
             view = settled;
             if (view.at >= words.length) finishRead();
             else draw();
@@ -310,51 +330,82 @@
   // Mount a single-word Pronunciation Mic Check button inside a card/panel.
   function mountWordCheck(host, { word, relaxed = false, onPass, onMiss }) {
     if (!host) return;
-    let listening = false, heard = "", msg = "", passed = false;
+    let listening = false, ready = false, heard = "", msg = "", passed = false;
     const clean = String(word || "").replace(/ → .*/, "");
+    const btnLabel = () => listening ? (ready ? "🔴 Speak now!" : "⏳ Starting mic…") : passed ? "✓ Said it!" : "🎤 Say it";
+    const syncUI = () => {
+      if (!host.isConnected) return;
+      const btn = host.querySelector('[data-wc="mic"]');
+      const hEl = host.querySelector(".wc-heard");
+      const mEl = host.querySelector(".wc-msg");
+      if (btn) {
+        btn.className = `btn sm ${listening ? "mic-on" : passed ? "pri" : "ghost"}`;
+        btn.textContent = btnLabel();
+      }
+      if (hEl) { hEl.textContent = heard ? `“${heard}”` : ""; hEl.hidden = !heard; }
+      if (mEl) { mEl.textContent = msg || ""; mEl.hidden = !msg; }
+    };
+    const checkHit = (t, alts) => {
+      const list = alts && alts.length ? alts : (t ? [t] : []);
+      return list.some(x => matchPhrase(x, clean, relaxed));
+    };
     const draw = () => {
       if (!host.isConnected) return;
       host.innerHTML = `<div class="wc-bar">
-        ${hasMicAPI() ? `<button type="button" class="btn sm ${listening ? "mic-on" : passed ? "pri" : "ghost"}" data-wc="mic">${listening ? "🎤 Listening…" : passed ? "✓ Said it!" : "🎤 Say it"}</button>` : ""}
-        ${heard ? `<span class="wc-heard">“${escHtml(heard)}”</span>` : ""}
-        ${msg ? `<span class="wc-msg">${escHtml(msg)}</span>` : ""}
+        ${hasMicAPI() ? `<button type="button" class="btn sm ${listening ? "mic-on" : passed ? "pri" : "ghost"}" data-wc="mic">${btnLabel()}</button>` : ""}
+        <span class="wc-heard"${heard ? "" : " hidden"}>${heard ? `“${escHtml(heard)}”` : ""}</span>
+        <span class="wc-msg"${msg ? "" : " hidden"}>${escHtml(msg)}</span>
       </div>`;
       const btn = host.querySelector('[data-wc="mic"]');
       if (btn) btn.onclick = () => {
-        if (listening) { stopAll(); listening = false; draw(); return; }
-        listening = true; heard = ""; msg = ""; passed = false;
+        if (listening) { stopAll(); listening = false; ready = false; syncUI(); return; }
+        listening = true; ready = false; heard = ""; msg = ""; passed = false;
+        syncUI();
         const stop = listen({
-          onPartial: t => {
-            heard = t;
-            if (matchPhrase(t, clean, relaxed)) {
-              passed = true; listening = false; msg = "Great! ⭐"; stopAll();
-              if (typeof globalThis.cheer === "function") globalThis.cheer(btn);
-              if (onPass) onPass(clean);
-            }
-            draw();
+          single: true,
+          maxAlternatives: 5,
+          onReady: () => {
+            if (!listening) return;
+            ready = true;
+            syncUI();
           },
-          onFinal: t => {
+          onPartial: (t, alts) => {
+            if (!listening || !t) return;
             heard = t;
-            if (matchPhrase(t, clean, relaxed)) {
-              passed = true; listening = false; msg = "Great! ⭐"; stopAll();
+            if (checkHit(t, alts)) {
+              passed = true; listening = false; ready = false; msg = "Great! ⭐"; stopAll();
               if (typeof globalThis.cheer === "function") globalThis.cheer(btn);
+              syncUI();
+              if (onPass) onPass(clean);
+              return;
+            }
+            syncUI();
+          },
+          onFinal: (t, alts) => {
+            if (!listening) return;
+            const toks = String(t || "").split(/\s+/).map(oralNorm).filter(x => x && !ORAL_FILL.has(x));
+            if (!toks.length) return;
+            heard = t;
+            if (checkHit(t, alts)) {
+              passed = true; listening = false; ready = false; msg = "Great! ⭐"; stopAll();
+              if (typeof globalThis.cheer === "function") globalThis.cheer(btn);
+              syncUI();
               if (onPass) onPass(clean);
             } else {
-              listening = false; msg = "Almost! Tap 🔊 and try again."; stopAll();
+              listening = false; ready = false; msg = "Almost! Tap 🔊 and try again."; stopAll();
+              syncUI();
               if (onMiss) onMiss(clean);
             }
-            draw();
           },
           onEnd: why => {
             if (!listening) return;
-            listening = false;
+            listening = false; ready = false;
             if (why === "denied") msg = "Allow mic permission first.";
             else if (why === "nospeech") msg = "Didn't hear you—try again!";
-            draw();
+            syncUI();
           }
         });
-        if (!stop) { listening = false; msg = "Mic not supported here."; }
-        draw();
+        if (!stop) { listening = false; ready = false; msg = "Mic not supported here."; syncUI(); }
       };
     };
     draw();
