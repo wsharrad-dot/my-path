@@ -291,7 +291,7 @@
           setTimeout(() => {
             if (nextIdx >= 0) activeWord = nextIdx;
             render();
-          }, 850);
+          }, 400);
         },
         onMiss: wd => addTricky(kidId, wd)
       });

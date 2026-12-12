@@ -503,7 +503,7 @@
               if (!host.isConnected) return;
               if (nxt >= 0) curIdx = nxt;
               drawWeek();
-            }, 900);
+            }, 400);
           }
         });
       }

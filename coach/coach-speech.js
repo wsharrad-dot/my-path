@@ -33,23 +33,24 @@
     return d + (a.length - i) + (b.length - j) <= 1;
   }
 
-  function oralMatch(heard, word, relaxed) {
+  function oralMatch(heard, word, relaxed, strict) {
     const h = oralNorm(heard), w = oralNorm(word);
     if (!h || !w) return false;
     if (h === w || ORAL_SAME.some(g => g.includes(h) && g.includes(w))) return true;
+    if (strict) return false;
     const minLen = relaxed ? 4 : 5;
     return Math.max(h.length, w.length) >= minLen && oralNear(h, w);
   }
 
-  function matchPhrase(heardText, targetPhrase, relaxed) {
+  function matchPhrase(heardText, targetPhrase, relaxed, strict) {
     const targetWords = String(targetPhrase || "").replace(/ → .*/, "").split(/\s+/).map(oralNorm).filter(Boolean);
     const heardWords = String(heardText || "").split(/\s+/).map(oralNorm).filter(t => t && !ORAL_FILL.has(t));
     if (!targetWords.length || !heardWords.length) return false;
-    if (targetWords.length === 1) return heardWords.some(h => oralMatch(h, targetWords[0], relaxed));
+    if (targetWords.length === 1) return heardWords.some(h => oralMatch(h, targetWords[0], relaxed, strict));
     // Multi-word phrase (e.g. "wake up", "wash hands"): every target word matched in order
     let ti = 0;
     for (const h of heardWords) {
-      if (oralMatch(h, targetWords[ti], relaxed)) ti++;
+      if (oralMatch(h, targetWords[ti], relaxed, strict)) ti++;
       if (ti >= targetWords.length) return true;
     }
     return false;
@@ -110,7 +111,7 @@
   }
 
   function hasMicAPI() {
-    return !!(globalThis.MPSpeech && (globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition));
+    return !!(globalThis.MPSpeech && (globalThis.MPSpeech.hasSupport ? globalThis.MPSpeech.hasSupport() : (globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition)));
   }
 
   function hasRecorderAPI() {
@@ -118,13 +119,15 @@
   }
 
   // Start speech recognition synchronously inside a user tap (required for iPad Safari).
-  function listen({ single = false, maxAlternatives = 5, onReady, onPartial, onFinal, onEnd }) {
+  function listen({ single = false, maxAlternatives = 5, grammar = null, onStatus, onReady, onPartial, onFinal, onEnd }) {
     stopAll();
     if (typeof globalThis.hush === "function") globalThis.hush();
     if (!hasMicAPI()) return null;
     const stop = globalThis.MPSpeech.start({
       single,
       maxAlternatives,
+      grammar,
+      onStatus: s => onStatus && onStatus(s),
       onReady: () => onReady && onReady(),
       onPartial: (t, alts) => onPartial && onPartial(t, alts),
       onFinal: (t, alts) => onFinal && onFinal(t, alts),
@@ -253,6 +256,11 @@
         };
         stopFn = listen({
           maxAlternatives: 5,
+          onStatus: s => {
+            if (!running) return;
+            status = s;
+            draw();
+          },
           onReady: () => {
             if (!running) return;
             status = "🔴 Speak now! Read the highlighted word.";
@@ -347,7 +355,7 @@
     };
     const checkHit = (t, alts) => {
       const list = alts && alts.length ? alts : (t ? [t] : []);
-      return list.some(x => matchPhrase(x, clean, relaxed));
+      return list.some(x => matchPhrase(x, clean, relaxed, true));
     };
     const draw = () => {
       if (!host.isConnected) return;
@@ -364,21 +372,21 @@
         const stop = listen({
           single: true,
           maxAlternatives: 5,
+          onStatus: s => {
+            if (!listening) return;
+            msg = s;
+            syncUI();
+          },
           onReady: () => {
             if (!listening) return;
             ready = true;
+            msg = "";
             syncUI();
           },
-          onPartial: (t, alts) => {
+          onPartial: t => {
+            // Show live heard text only — wait for completed word (onFinal) before grading
             if (!listening || !t) return;
             heard = t;
-            if (checkHit(t, alts)) {
-              passed = true; listening = false; ready = false; msg = "Great! ⭐"; stopAll();
-              if (typeof globalThis.cheer === "function") globalThis.cheer(btn);
-              syncUI();
-              if (onPass) onPass(clean);
-              return;
-            }
             syncUI();
           },
           onFinal: (t, alts) => {
@@ -392,9 +400,16 @@
               syncUI();
               if (onPass) onPass(clean);
             } else {
-              listening = false; ready = false; msg = "Almost! Tap 🔊 and try again."; stopAll();
-              syncUI();
-              if (onMiss) onMiss(clean);
+              // Keep mic live in local Vosk mode so child can immediately say it again without re-tapping!
+              if (globalThis.MPSpeech && globalThis.MPSpeech.isLocalReady && globalThis.MPSpeech.isLocalReady()) {
+                msg = "Almost! Try saying it again…";
+                syncUI();
+                if (onMiss) onMiss(clean);
+              } else {
+                listening = false; ready = false; msg = "Almost! Tap 🔊 and try again."; stopAll();
+                syncUI();
+                if (onMiss) onMiss(clean);
+              }
             }
           },
           onEnd: why => {
