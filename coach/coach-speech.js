@@ -1,0 +1,370 @@
+/* English Coach Speech & Recorder module ($0 browser-native).
+   Reuses MPSpeech (speech.js) and My Path's oralMatch/oralHear matcher for Android Chrome & iPad Safari.
+   Also provides on-device Record & Play Back (MediaRecorder) for pronunciation self-check. */
+(function () {
+  const ORAL_NUM = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(" ");
+  const ORAL_SAME = [
+    ["to", "two", "too"], ["for", "four"], ["i", "eye"], ["there", "their", "theyre"],
+    ["no", "know"], ["sun", "son"], ["see", "sea"], ["be", "bee"], ["by", "buy", "bye"],
+    ["here", "hear"], ["one", "won"], ["eight", "ate"], ["right", "write"], ["so", "sew"],
+    ["ok", "okay"], ["red", "read"], ["blue", "blew"], ["ate", "eight"], ["wear", "where"],
+    ["hi", "high"], ["meat", "meet"], ["pear", "pair"], ["flour", "flower"], ["wait", "weight"],
+    ["tail", "tale"], ["week", "weak"], ["new", "knew"], ["our", "hour"], ["would", "wood"]
+  ];
+  const ORAL_FILL = new Set(["um", "uh", "er", "erm", "hmm", "mm", "ah"]);
+
+  const oralNorm = w => {
+    const t = String(w || "").toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]/g, "");
+    return /^\d+$/.test(t) && +t <= 20 ? ORAL_NUM[+t] : t;
+  };
+
+  function oralNear(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, d = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++d > 1) return false;
+      if (a.length > b.length) i++;
+      else if (b.length > a.length) j++;
+      else { i++; j++; }
+    }
+    return d + (a.length - i) + (b.length - j) <= 1;
+  }
+
+  function oralMatch(heard, word, relaxed) {
+    const h = oralNorm(heard), w = oralNorm(word);
+    if (!h || !w) return false;
+    if (h === w || ORAL_SAME.some(g => g.includes(h) && g.includes(w))) return true;
+    const minLen = relaxed ? 4 : 6;
+    return Math.max(h.length, w.length) >= minLen && oralNear(h, w);
+  }
+
+  function matchPhrase(heardText, targetPhrase, relaxed) {
+    const targetWords = String(targetPhrase || "").replace(/ → .*/, "").split(/\s+/).map(oralNorm).filter(Boolean);
+    const heardWords = String(heardText || "").split(/\s+/).map(oralNorm).filter(t => t && !ORAL_FILL.has(t));
+    if (!targetWords.length || !heardWords.length) return false;
+    if (targetWords.length === 1) return heardWords.some(h => oralMatch(h, targetWords[0], relaxed));
+    // Multi-word phrase (e.g. "wake up", "wash hands"): every target word matched in order
+    let ti = 0;
+    for (const h of heardWords) {
+      if (oralMatch(h, targetWords[ti], relaxed)) ti++;
+      if (ti >= targetWords.length) return true;
+    }
+    return false;
+  }
+
+  function oralHear(words, st, text, relaxed) {
+    const s = { at: st.at, tries: { ...st.tries }, late: [...st.late], lost: [...st.lost] };
+    const tried = new Set();
+    for (const tok of String(text || "").split(/\s+/)) {
+      if (s.at >= words.length) break;
+      const t = oralNorm(tok);
+      if (!t || ORAL_FILL.has(t)) continue;
+      if (oralMatch(t, words[s.at], relaxed)) {
+        if (s.tries[s.at]) s.late.push(s.at);
+        s.at++;
+        continue;
+      }
+      const k = !s.tries[s.at] && [1, 2].find(d => words[s.at + d] !== undefined && oralMatch(t, words[s.at + d], relaxed));
+      if (k) {
+        for (let i = 0; i < k; i++) s.lost.push(s.at + i);
+        s.at += k;
+        if (s.tries[s.at]) s.late.push(s.at);
+        s.at++;
+        continue;
+      }
+      if (!tried.has(s.at)) {
+        tried.add(s.at);
+        s.tries[s.at] = (s.tries[s.at] || 0) + 1;
+      }
+    }
+    return s;
+  }
+
+  const oralSkip = st => ({ ...st, late: [...st.late, st.at], at: st.at + 1 });
+
+  function readScore(words, st, secs, showWpm) {
+    const miss = new Set([...(st.late || []), ...(st.skipped || [])]);
+    const of = words.length;
+    let right = 0;
+    for (let i = 0; i < Math.min(st.at, of); i++) if (!miss.has(i)) right++;
+    const missedWords = [...miss].filter(i => i < of).map(i => words[i].replace(/[^a-zA-Z'-]/g, "")).filter(Boolean);
+    return {
+      right, of,
+      pct: of ? Math.round((right / of) * 100) : 0,
+      wpm: showWpm && secs > 1 ? Math.round((st.at / secs) * 60) : null,
+      missedWords
+    };
+  }
+
+  // Active mic / recorder handle so only one audio input runs at a time
+  let activeStop = null;
+  function stopAll() {
+    if (activeStop) {
+      const fn = activeStop;
+      activeStop = null;
+      try { fn(); } catch (e) {}
+    }
+  }
+
+  function hasMicAPI() {
+    return !!(globalThis.MPSpeech && (globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition));
+  }
+
+  function hasRecorderAPI() {
+    return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && globalThis.MediaRecorder);
+  }
+
+  // Start speech recognition synchronously inside a user tap (required for iPad Safari).
+  function listen({ onPartial, onFinal, onEnd }) {
+    stopAll();
+    if (typeof globalThis.hush === "function") globalThis.hush();
+    if (!hasMicAPI()) return null;
+    const stop = globalThis.MPSpeech.start({
+      onPartial: t => onPartial && onPartial(t),
+      onFinal: t => onFinal && onFinal(t),
+      onEnd: why => {
+        if (activeStop === stop) activeStop = null;
+        if (onEnd) onEnd(why);
+      }
+    });
+    if (stop) activeStop = stop;
+    return stop;
+  }
+
+  // On-device audio recorder (Listen -> Record -> Play Back). Zero server calls.
+  function startRecording({ maxSec = 15, onReady, onError, onStop }) {
+    stopAll();
+    if (typeof globalThis.hush === "function") globalThis.hush();
+    if (!hasRecorderAPI()) { if (onError) onError("unsupported"); return null; }
+    let stream = null, rec = null, chunks = [], timer = null, stopped = false;
+    const finish = () => {
+      if (stopped) return;
+      stopped = true;
+      clearTimeout(timer);
+      if (activeStop === finish) activeStop = null;
+      try { if (rec && rec.state !== "inactive") rec.stop(); } catch (e) {}
+      try { if (stream) stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+      if (onStop) onStop();
+    };
+    activeStop = finish;
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(st => {
+      if (stopped) { st.getTracks().forEach(t => t.stop()); return; }
+      stream = st;
+      const mime = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || "";
+      rec = mime ? new MediaRecorder(st, { mimeType: mime }) : new MediaRecorder(st);
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
+        const url = URL.createObjectURL(blob);
+        if (onReady) onReady(url);
+      };
+      rec.start();
+      timer = setTimeout(finish, maxSec * 1000);
+    }).catch(err => {
+      stopped = true;
+      if (activeStop === finish) activeStop = null;
+      if (onError) onError(err && err.name === "NotAllowedError" ? "denied" : "error");
+    });
+    return finish;
+  }
+
+  // Mount a reusable Read-Aloud Fluency widget inside a container element.
+  function mountFluency(host, { text, relaxed = false, showWpm = true, kidId = null, onDone }) {
+    if (!host) return;
+    const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+    const baseState = () => ({ at: 0, tries: {}, late: [], lost: [] });
+    let settled = baseState(), view = baseState(), running = false, stopFn = null, t0 = 0, heard = "", status = "";
+    let recUrl = null, recStop = null, recording = false;
+
+    const cleanup = () => {
+      if (stopFn) { try { stopFn(); } catch (e) {} stopFn = null; }
+      if (recStop) { try { recStop(); } catch (e) {} recStop = null; }
+      if (recUrl) { try { URL.revokeObjectURL(recUrl); } catch (e) {} recUrl = null; }
+      running = false; recording = false;
+    };
+
+    const draw = () => {
+      if (!host.isConnected) return cleanup();
+      const finished = view.at >= words.length;
+      const missSet = new Set(view.late || []);
+      const spans = words.map((w, i) => {
+        let cls = "rw";
+        if (i < view.at) cls += missSet.has(i) ? " miss" : " ok";
+        else if (i === view.at && running) cls += " cur";
+        return `<button type="button" class="${cls}" data-rw="${i}" title="Tap to hear">${escHtml(w)}</button>`;
+      }).join(" ");
+
+      let scoreHTML = "";
+      if (finished) {
+        const secs = t0 ? (Date.now() - t0) / 1000 : 0;
+        const sc = readScore(words, view, secs, showWpm);
+        scoreHTML = `<div class="fl-score" role="status">⭐ <b>${sc.pct}%</b> (${sc.right}/${sc.of} words)${sc.wpm ? ` · <b>${sc.wpm}</b> words/min` : ""}</div>`;
+      }
+
+      const stuck = running && view.at < words.length && (view.tries[view.at] || 0) >= 2;
+      host.innerHTML = `
+        <div class="fl-box">
+          <div class="fl-words" aria-live="polite">${spans}</div>
+          ${scoreHTML}
+          <div class="row fl-acts">
+            <button type="button" class="btn ghost" data-fl="hear">🔊 Hear it</button>
+            ${hasMicAPI() ? `<button type="button" class="btn ${running ? "mic-on" : "pri"}" data-fl="mic">${running ? "⏹ Stop mic" : finished ? "🎤 Read again" : "🎤 Read aloud"}</button>` : `<span class="lbl">Mic check works in Chrome (Android) or Safari (iPad).</span>`}
+            ${stuck ? `<button type="button" class="btn ghost sm" data-fl="skip">Skip word →</button>` : ""}
+            ${hasRecorderAPI() ? `<button type="button" class="btn ghost" data-fl="rec">${recording ? "⏹ Stop" : "⏺ Record voice"}</button>` : ""}
+            ${recUrl ? `<button type="button" class="btn ghost" data-fl="play">▶ Play my voice</button>` : ""}
+          </div>
+          ${heard ? `<p class="fl-heard">I heard: “${escHtml(heard)}”</p>` : ""}
+          ${status ? `<p class="fl-msg" role="status">${escHtml(status)}</p>` : ""}
+        </div>`;
+
+      host.querySelectorAll("[data-rw]").forEach(b => b.onclick = () => {
+        if (running) { stopAll(); running = false; stopFn = null; }
+        if (typeof globalThis.speak === "function") globalThis.speak(words[+b.dataset.rw].replace(/[^a-zA-Z'-]/g, ""));
+        draw();
+      });
+
+      const hearBtn = host.querySelector('[data-fl="hear"]');
+      if (hearBtn) hearBtn.onclick = () => {
+        stopAll(); running = false; recording = false;
+        if (typeof globalThis.speak === "function") globalThis.speak(text);
+        draw();
+      };
+
+      const micBtn = host.querySelector('[data-fl="mic"]');
+      if (micBtn) micBtn.onclick = () => {
+        if (running) {
+          stopAll(); running = false; stopFn = null; status = "Paused. Tap Read aloud to try again."; draw(); return;
+        }
+        settled = baseState(); view = baseState(); heard = ""; status = "Listening… read the highlighted word!"; t0 = Date.now(); running = true;
+        stopFn = listen({
+          onPartial: t => {
+            heard = t;
+            view = oralHear(words, settled, t, relaxed);
+            if (view.at >= words.length) finishRead();
+            else draw();
+          },
+          onFinal: t => {
+            heard = t;
+            settled = oralHear(words, settled, t, relaxed);
+            view = settled;
+            if (view.at >= words.length) finishRead();
+            else draw();
+          },
+          onEnd: why => {
+            running = false; stopFn = null;
+            if (why === "denied") status = "Microphone blocked. Allow mic permission in browser settings.";
+            else if (why === "nospeech") status = "Didn't hear any speech. Tap Read aloud and speak closer to the mic.";
+            else if (why === "error") status = "Mic stopped. Tap Read aloud to try again.";
+            draw();
+          }
+        });
+        if (!stopFn) { running = false; status = "Speech recognition isn't available in this browser."; }
+        draw();
+      };
+
+      const skipBtn = host.querySelector('[data-fl="skip"]');
+      if (skipBtn) skipBtn.onclick = () => {
+        settled = oralSkip(settled);
+        view = settled;
+        if (view.at >= words.length) finishRead();
+        else draw();
+      };
+
+      const recBtn = host.querySelector('[data-fl="rec"]');
+      if (recBtn) recBtn.onclick = () => {
+        if (recording) { stopAll(); recording = false; draw(); return; }
+        running = false; recording = true; status = "Recording your voice… tap Stop when done.";
+        if (recUrl) { URL.revokeObjectURL(recUrl); recUrl = null; }
+        recStop = startRecording({
+          maxSec: 20,
+          onReady: url => { recUrl = url; recording = false; status = "Saved! Tap Play my voice to listen."; draw(); },
+          onError: why => { recording = false; status = why === "denied" ? "Microphone blocked. Allow mic access to record." : "Recording not available here."; draw(); },
+          onStop: () => { recording = false; }
+        });
+        draw();
+      };
+
+      const playBtn = host.querySelector('[data-fl="play"]');
+      if (playBtn) playBtn.onclick = () => {
+        if (!recUrl) return;
+        if (typeof globalThis.hush === "function") globalThis.hush();
+        new Audio(recUrl).play().catch(() => {});
+      };
+    };
+
+    const finishRead = () => {
+      stopAll(); running = false; stopFn = null;
+      const secs = t0 ? (Date.now() - t0) / 1000 : 0;
+      const sc = readScore(words, view, secs, showWpm);
+      status = sc.pct >= 80 ? "Awesome reading! 🌟" : "Great effort! Tap any yellow word to hear it, then try again.";
+      if (typeof globalThis.cheer === "function") globalThis.cheer(host.querySelector(".fl-words"));
+      if (onDone) onDone(sc);
+      draw();
+    };
+
+    draw();
+    return cleanup;
+  }
+
+  // Mount a single-word Pronunciation Mic Check button inside a card/panel.
+  function mountWordCheck(host, { word, relaxed = false, onPass, onMiss }) {
+    if (!host) return;
+    let listening = false, heard = "", msg = "", passed = false;
+    const clean = String(word || "").replace(/ → .*/, "");
+    const draw = () => {
+      if (!host.isConnected) return;
+      host.innerHTML = `<div class="wc-bar">
+        ${hasMicAPI() ? `<button type="button" class="btn sm ${listening ? "mic-on" : passed ? "pri" : "ghost"}" data-wc="mic">${listening ? "🎤 Listening…" : passed ? "✓ Said it!" : "🎤 Say it"}</button>` : ""}
+        ${heard ? `<span class="wc-heard">“${escHtml(heard)}”</span>` : ""}
+        ${msg ? `<span class="wc-msg">${escHtml(msg)}</span>` : ""}
+      </div>`;
+      const btn = host.querySelector('[data-wc="mic"]');
+      if (btn) btn.onclick = () => {
+        if (listening) { stopAll(); listening = false; draw(); return; }
+        listening = true; heard = ""; msg = ""; passed = false;
+        const stop = listen({
+          onPartial: t => {
+            heard = t;
+            if (matchPhrase(t, clean, relaxed)) {
+              passed = true; listening = false; msg = "Great! ⭐"; stopAll();
+              if (typeof globalThis.cheer === "function") globalThis.cheer(btn);
+              if (onPass) onPass(clean);
+            }
+            draw();
+          },
+          onFinal: t => {
+            heard = t;
+            if (matchPhrase(t, clean, relaxed)) {
+              passed = true; listening = false; msg = "Great! ⭐"; stopAll();
+              if (typeof globalThis.cheer === "function") globalThis.cheer(btn);
+              if (onPass) onPass(clean);
+            } else {
+              listening = false; msg = "Almost! Tap 🔊 and try again."; stopAll();
+              if (onMiss) onMiss(clean);
+            }
+            draw();
+          },
+          onEnd: why => {
+            if (!listening) return;
+            listening = false;
+            if (why === "denied") msg = "Allow mic permission first.";
+            else if (why === "nospeech") msg = "Didn't hear you—try again!";
+            draw();
+          }
+        });
+        if (!stop) { listening = false; msg = "Mic not supported here."; }
+        draw();
+      };
+    };
+    draw();
+  }
+
+  const escHtml = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  globalThis.CoachSpeech = {
+    oralNorm, oralMatch, matchPhrase, oralHear, oralSkip, readScore,
+    hasMicAPI, hasRecorderAPI, listen, stopAll, startRecording,
+    mountFluency, mountWordCheck
+  };
+})();
