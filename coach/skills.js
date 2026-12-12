@@ -212,7 +212,8 @@
     phon: w => [{n: "This week: " + w.sound[0], ...g(() => `<div class="sk-box"><b>${esc(w.sound[0])}</b><p>${esc(w.sound[1])}</p></div>${sub("Tap to hear. Say it back.")}
       <div class="sk-chips">${w.sound[2].split(/,\s*/).map(p => `<button class="sk-ch" data-say="${esc(p.replace(/\//g, ","))}">${esc(p)}</button>`).join("")}</div>`)}],
     vocab: w => [{n: "This week", ...g(() => sub("This week's words. Tap a card to hear it.") + grid(w.words.map(([x, e]) => wc(x, e))) + `<p>${hear(w.words.map(p => p[0]))}</p>` +
-      (AGE() === 2 ? `<h3>Challenge words</h3><div class="sk-chips">${w.t3.map(chipSay).join("")}</div>` : ""))}],
+      (AGE() === 2 ? `<h3>Challenge words</h3><div class="sk-chips">${w.t3.map(chipSay).join("")}</div>` : ""))},
+      {n: "✍️ Write words", ...g(() => `<div id="sk-vw"></div>`, r => vocabWriteBind(r, w))}],
     speak: w => [{n: "This week", ...g(() => task(w.speak[AGE()], "Your speaking task") + `<h3>Say it after me</h3>${sentences(w).map(row).join("")}` +
       `<h3>Useful words</h3><div class="sk-chips">${w.t3.map(chipSay).join("")}</div>`)}],
     write: w => [{n: "This week", ...g(() => task(w.write[AGE()], "Your writing task") + `<button class="btn ghost sk-b" data-model="sk-wm">Show a model</button><p class="sk-model" id="sk-wm" hidden>${esc(w.model)}</p>`, sceneBind)},
@@ -280,6 +281,313 @@
     r.querySelector("#sk-hl").onclick = () => playSound(snd(TR.l));
     r.querySelector("#sk-clr").onclick = () => { strokes = []; cur = null; paint(); };
     paint();
+  }
+
+  /* ---------- vocabulary writing board (trace → syllables → fade → memory + auto-grade) ---------- */
+  const VOCAB_SYLL = {
+    yellow: "yel-low", orange: "or-ange", purple: "pur-ple", hello: "hel-lo",
+    brother: "broth-er", sister: "sis-ter", baby: "ba-by", grandma: "grand-ma", grandpa: "grand-pa", family: "fam-i-ly",
+    pencil: "pen-cil", teddy: "ted-dy", window: "win-dow", ruler: "ru-ler",
+    breakfast: "break-fast", homework: "home-work", dinner: "din-ner", morning: "morn-ing",
+    doctor: "doc-tor", teacher: "teach-er", farmer: "farm-er", driver: "driv-er", pilot: "pi-lot",
+    police: "po-lice", officer: "of-fi-cer", firefighter: "fire-fight-er", builder: "build-er", hospital: "hos-pi-tal",
+    apple: "ap-ple", banana: "ba-na-na", chicken: "chick-en", water: "wa-ter", carrot: "car-rot",
+    lion: "li-on", camel: "cam-el", monkey: "mon-key", elephant: "el-e-phant", picnic: "pic-nic",
+    soccer: "soc-cer", swimming: "swim-ming", drawing: "draw-ing", reading: "read-ing", singing: "sing-ing",
+    dancing: "danc-ing", always: "al-ways", never: "nev-er", often: "of-ten", sometimes: "some-times",
+    sandstorm: "sand-storm", summer: "sum-mer", winter: "win-ter",
+    yesterday: "yes-ter-day", happy: "hap-py", tired: "ti-red", excited: "ex-cit-ed", busy: "bus-y",
+    visited: "vis-it-ed", traveled: "trav-eled", photo: "pho-to", hotel: "ho-tel",
+    detective: "de-tec-tive", footprint: "foot-print", after: "af-ter", finally: "fi-nal-ly",
+    heavy: "heav-y", better: "bet-ter", planet: "plan-et", rocket: "rock-et", astronaut: "as-tro-naut",
+    biggest: "big-gest", smallest: "small-est", hottest: "hot-test", fastest: "fast-est", highest: "high-est",
+    party: "par-ty", balloon: "bal-loon", present: "pres-ent", invite: "in-vite", tomorrow: "to-mor-row",
+    weekend: "week-end", visit: "vis-it", maybe: "may-be",
+    headache: "head-ache", fever: "fe-ver", medicine: "med-i-cine", exercise: "ex-er-cise", healthy: "health-y",
+    ever: "ev-er", eaten: "eat-en", ridden: "rid-den",
+    because: "be-cause", dragon: "drag-on", money: "mon-ey", idea: "i-dea", happen: "hap-pen",
+    opinion: "o-pin-ion", agree: "a-gree", disagree: "dis-a-gree", unfair: "un-fair", favorite: "fa-vor-ite", reason: "rea-son",
+    audience: "au-di-ence", practice: "prac-tice", listen: "lis-ten", question: "ques-tion", answer: "an-swer"
+  };
+  const cleanVocabWord = raw => String(raw || "").split(/\s*→\s*/).pop().trim();
+  function splitSingleWord(w) {
+    const low = w.toLowerCase();
+    if (VOCAB_SYLL[low]) {
+      let pos = 0;
+      const parts = VOCAB_SYLL[low].split("-").map(p => { const out = w.slice(pos, pos + p.length); pos += p.length; return out; });
+      return {parts, isSyll: true};
+    }
+    if (w.length <= 2) return {parts: w.split(""), isSyll: false};
+    // 1-syllable word: onset + rime (or midpoint if vowel-initial)
+    const m = w.match(/^([bcdfghjklmnpqrstvwxz]+)(.+)$/i);
+    if (m && m[1].length < w.length) {
+      if (m[2].length >= 5) {
+        const cut = Math.ceil(m[2].length / 2);
+        return {parts: [m[1], m[2].slice(0, cut), m[2].slice(cut)], isSyll: false};
+      }
+      return {parts: [m[1], m[2]], isSyll: false};
+    }
+    const mid = Math.ceil(w.length / 2);
+    return {parts: [w.slice(0, mid), w.slice(mid)], isSyll: false};
+  }
+  function vocabChunks(raw) {
+    const word = cleanVocabWord(raw);
+    const words = word.split(/\s+/).filter(Boolean);
+    if (words.length > 1) {
+      const items = [];
+      let anySyll = false;
+      words.forEach((wd, wi) => {
+        const sp = VOCAB_SYLL[wd.toLowerCase()] ? splitSingleWord(wd) : {parts: [wd], isSyll: false};
+        if (sp.isSyll) anySyll = true;
+        sp.parts.forEach((p, pi) => items.push({t: p, sp: wi > 0 && pi === 0}));
+      });
+      return {word, items, isSyll: anySyll};
+    }
+    const sp = splitSingleWord(word);
+    return {word, items: sp.parts.map(p => ({t: p, sp: false})), isSyll: sp.isSyll};
+  }
+  function buildVocabSteps(raw) {
+    const info = vocabChunks(raw), items = info.items, n = items.length;
+    const unit = info.isSyll ? "syllable" : "part";
+    const steps = [{kind: "trace", mode: "trace", target: info.word, items, hide: 0, label: "Trace the whole word"}];
+    items.forEach((it, idx) => {
+      steps.push({kind: "chunk", mode: "trace", target: it.t, items, activeIdx: idx, hide: 0, label: `Write ${unit} ${idx + 1} of ${n}: ${it.t}`});
+    });
+    for (let h = 1; h < n; h++) {
+      steps.push({kind: "fade", mode: "fade", target: info.word, items, hide: h, label: h === n - 1 ? "Write the whole word (only the start is shown)" : `Write the whole word (${h} ${h === 1 ? unit : unit + "s"} hidden)`});
+    }
+    steps.push({kind: "memory", mode: "memory", target: info.word, items, hide: n, label: "Write the whole word from memory!"});
+    return {info, steps};
+  }
+  function gradeWriting(strokes, targetText, layout, mode) {
+    let inkLen = 0, sMinX = 1e9, sMinY = 1e9, sMaxX = -1e9, sMaxY = -1e9;
+    strokes.forEach(s => {
+      for (let i = 0; i < s.length; i++) {
+        const [px, py] = s[i];
+        if (px < sMinX) sMinX = px; if (px > sMaxX) sMaxX = px;
+        if (py < sMinY) sMinY = py; if (py > sMaxY) sMaxY = py;
+        if (i > 0) inkLen += Math.hypot(px - s[i - 1][0], py - s[i - 1][1]);
+      }
+    });
+    if (!strokes.length || inkLen < 18) return {ok: false, stars: 0, pct: 0, msg: "Write on the lines first!"};
+    const sc = Math.min(1, 260 / layout.w), gw = Math.max(80, Math.round(layout.w * sc)), gh = Math.max(50, Math.round(layout.h * sc));
+    const mk = () => { const c = document.createElement("canvas"); c.width = gw; c.height = gh; return c; };
+    const tCv = mk(), hCv = mk(), uCv = mk(), uWide = mk();
+    const tx = tCv.getContext("2d"), hx = hCv.getContext("2d"), ux = uCv.getContext("2d"), wx = uWide.getContext("2d");
+    const font = `${layout.fs * sc}px sans-serif`;
+    tx.font = hx.font = font; tx.textBaseline = hx.textBaseline = "alphabetic";
+    tx.fillStyle = "#000"; tx.fillText(targetText, layout.x * sc, layout.base * sc);
+    const haloW = (mode === "trace" ? 20 : mode === "fade" ? 26 : 30) * sc;
+    hx.fillStyle = "#000"; hx.strokeStyle = "#000"; hx.lineWidth = haloW; hx.lineJoin = "round";
+    hx.strokeText(targetText, layout.x * sc, layout.base * sc); hx.fillText(targetText, layout.x * sc, layout.base * sc);
+    const tData = tx.getImageData(0, 0, gw, gh).data, hData = hx.getImageData(0, 0, gw, gh).data;
+    let tMinX = gw, tMinY = gh, tMaxX = 0, tMaxY = 0, tPix = 0;
+    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+      if (tData[(y * gw + x) * 4 + 3] > 60) {
+        tPix++;
+        if (x < tMinX) tMinX = x; if (x > tMaxX) tMaxX = x;
+        if (y < tMinY) tMinY = y; if (y > tMaxY) tMaxY = y;
+      }
+    }
+    if (!tPix) return {ok: true, stars: 3, pct: 100, msg: "Nice work!"};
+    // Map student strokes (direct for trace/fade; bounding-box aligned for memory)
+    let mapPt = ([px, py]) => [px * sc, py * sc];
+    let ratioPen = 1;
+    if (mode === "memory") {
+      const sW = Math.max(8, (sMaxX - sMinX) * sc), sH = Math.max(8, (sMaxY - sMinY) * sc);
+      const tW = Math.max(8, tMaxX - tMinX), tH = Math.max(8, tMaxY - tMinY);
+      const sRatio = sW / sH, tRatio = tW / tH;
+      if (sRatio < tRatio * 0.42) ratioPen = Math.max(0.28, sRatio / (tRatio * 0.55));
+      else if (sRatio > tRatio * 2.4) ratioPen = Math.max(0.4, (tRatio * 2.4) / sRatio);
+      const k = Math.min(tW / sW, tH / sH);
+      const ox = tMinX + (tW - sW * k) / 2, oy = tMinY + (tH - sH * k) / 2;
+      mapPt = ([px, py]) => [ox + (px * sc - sMinX * sc) * k, oy + (py * sc - sMinY * sc) * k];
+    }
+    const drawStrokes = (ctx, lw) => {
+      ctx.strokeStyle = "#000"; ctx.lineWidth = lw; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      strokes.forEach(s => {
+        ctx.beginPath();
+        const p0 = mapPt(s[0]); ctx.moveTo(p0[0], p0[1]);
+        if (s.length === 1) ctx.lineTo(p0[0] + 0.5, p0[1]);
+        else for (let i = 1; i < s.length; i++) { const p = mapPt(s[i]); ctx.lineTo(p[0], p[1]); }
+        ctx.stroke();
+      });
+    };
+    drawStrokes(ux, 7 * sc);
+    drawStrokes(wx, (mode === "trace" ? 16 : 22) * sc);
+    const uData = ux.getImageData(0, 0, gw, gh).data, wData = wx.getImageData(0, 0, gw, gh).data;
+    let covered = 0, uPix = 0, inHalo = 0;
+    for (let i = 3; i < tData.length; i += 4) {
+      const isT = tData[i] > 60, isH = hData[i] > 60, isU = uData[i] > 60, isW = wData[i] > 60;
+      if (isT && isW) covered++;
+      if (isU) { uPix++; if (isH) inHalo++; }
+    }
+    const cov = covered / tPix, prec = uPix ? inHalo / uPix : 0;
+    const rawF1 = (cov + prec) > 0 ? (2 * cov * prec) / (cov + prec) : 0;
+    const pct = Math.min(100, Math.round(rawF1 * ratioPen * 100));
+    const hi = mode === "trace" ? 72 : 62, mid = mode === "trace" ? 46 : 38;
+    if (pct >= hi) return {ok: true, stars: 3, pct, msg: mode === "memory" ? `⭐⭐⭐ Great memory! (${pct}%)` : `⭐⭐⭐ Awesome writing! (${pct}%)`};
+    if (pct >= mid) return {ok: true, stars: 2, pct, msg: `⭐⭐ Good job! (${pct}%)`};
+    let tip = "Good try! Compare with the green guide and try once more.";
+    if (cov < 0.42) tip = "Finish writing all the letters!";
+    else if (prec < 0.45) tip = "Try staying closer to the letters.";
+    else if (ratioPen < 0.65) tip = "Write the whole word across the line!";
+    return {ok: false, stars: 1, pct, msg: `⭐ ${tip} (${pct}%)`};
+  }
+  const VW_DONE = {}; // session record: `${week}|${word}` -> best stars (1-3)
+  function vocabWriteBind(r, w) {
+    const host = r.querySelector("#sk-vw"); if (!host) return;
+    const list = w.words.map(([raw, em]) => ({raw, word: cleanVocabWord(raw), em}));
+    let wi = 0, si = 0, strokes = [], cur = null, peek = false, peekT = null, graded = null, finished = false, lastLayout = null;
+    const doneKey = item => `${w.n}|${item.word}`;
+    const wordData = () => buildVocabSteps(list[wi].word);
+
+    function drawBoard() {
+      const cv = host.querySelector("#sk-vw-cv"); if (!cv || !cv.isConnected) return;
+      const wrap = cv.parentNode;
+      const W = Math.min(680, wrap.clientWidth || 320), H = Math.max(190, Math.round(W * 0.44)), d = window.devicePixelRatio || 1;
+      cv.width = Math.round(W * d); cv.height = Math.round(H * d); cv.style.width = W + "px"; cv.style.height = H + "px";
+      const x = cv.getContext("2d"); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H);
+      const top = 0.12 * H, base = 0.66 * H, span = base - top, mid = base - 0.72 * span, bot = base + 0.28 * span;
+      [[top, "#94A3B8", []], [mid, "#94A3B8", [8, 8]], [base, "#E11D48", []], [bot, "#94A3B8", []]].forEach(([y, c, dash]) => {
+        x.strokeStyle = c; x.lineWidth = 2; x.setLineDash(dash); x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke();
+      });
+      x.setLineDash([]);
+      const {steps} = wordData(), st = steps[si];
+      let fs = span / 0.74;
+      x.font = `${fs}px sans-serif`; x.textBaseline = "alphabetic";
+      const maxW = W * 0.86, tw = x.measureText(st.target).width;
+      if (tw > maxW && tw > 0) { fs = fs * (maxW / tw); x.font = `${fs}px sans-serif`; }
+      const fullW = x.measureText(st.target).width, startX = Math.max(16, (W - fullW) / 2);
+      lastLayout = {w: W, h: H, fs, x: startX, base};
+      // Draw faint guide or green comparison overlay
+      if (graded && (st.mode === "fade" || st.mode === "memory")) {
+        x.fillStyle = "rgba(22, 163, 74, 0.30)";
+        x.fillText(st.target, startX, base);
+      } else if (st.mode === "trace" || peek) {
+        x.fillStyle = peek ? "rgba(59, 130, 246, 0.28)" : "#CBD5E1";
+        x.fillText(st.target, startX, base);
+      } else if (st.mode === "fade") {
+        let cx = startX;
+        const visCount = st.items.length - st.hide;
+        st.items.forEach((it, idx) => {
+          if (it.sp) cx += x.measureText(" ").width;
+          const cw = x.measureText(it.t).width;
+          if (idx < visCount) {
+            x.fillStyle = "#CBD5E1";
+            x.fillText(it.t, cx, base);
+          } else {
+            x.strokeStyle = "#94A3B8"; x.lineWidth = 3; x.setLineDash([6, 6]);
+            x.beginPath(); x.moveTo(cx + 4, base + 6); x.lineTo(cx + cw - 4, base + 6); x.stroke();
+            x.setLineDash([]);
+          }
+          cx += cw;
+        });
+      }
+      // Draw student ink
+      const seg = (a, b) => { x.strokeStyle = "#1D4ED8"; x.lineWidth = Math.max(5, Math.min(8, fs * 0.085)); x.lineCap = "round"; x.lineJoin = "round"; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); };
+      strokes.forEach(s => { if (s.length === 1) seg(s[0], [s[0][0] + 0.1, s[0][1]]); else for (let i = 1; i < s.length; i++) seg(s[i - 1], s[i]); });
+    }
+
+    function renderBoard() {
+      if (!host.isConnected) return;
+      clearTimeout(peekT); peek = false;
+      const curItem = list[wi], {info, steps} = wordData(), st = steps[si];
+      const doneCnt = list.filter(it => VW_DONE[doneKey(it)]).length;
+      const chips = list.map((it, idx) => {
+        const stars = VW_DONE[doneKey(it)] || 0;
+        return `<button class="sk-ch sk-sm${stars ? " sk-vwok" : ""}" data-vw-w="${idx}" aria-pressed="${idx === wi}">${it.em} ${esc(it.word)}${stars ? ` ${"⭐".repeat(stars)}` : ""}</button>`;
+      }).join("");
+
+      if (finished) {
+        const stNum = VW_DONE[doneKey(curItem)] || 3;
+        host.innerHTML = `${sub(`Trace each word, write its parts, then write it from memory. (${doneCnt}/${list.length} done)`)}<div class="sk-chips">${chips}</div>
+          <div class="sk-end"><div class="sk-em">${curItem.em}</div><div class="sk-score" role="status">${"⭐".repeat(stNum)}</div>
+          <p class="sk-qq"><b>${esc(curItem.word)}</b> — Written from memory!</p>
+          <div class="sk-acts"><button class="btn ghost sk-b" id="sk-vw-say">🔊 Hear word</button><button class="btn ghost sk-b" id="sk-vw-again">Practice again</button>${wi + 1 < list.length ? `<button class="btn sk-b" id="sk-vw-nextw">Next word →</button>` : ""}</div></div>`;
+        host.querySelectorAll("[data-vw-w]").forEach(b => b.onclick = () => { wi = +b.dataset.vwW; si = 0; strokes = []; graded = null; finished = false; renderBoard(); speak(list[wi].word); });
+        host.querySelector("#sk-vw-say").onclick = () => speak(curItem.word);
+        host.querySelector("#sk-vw-again").onclick = () => { si = 0; strokes = []; graded = null; finished = false; renderBoard(); };
+        const nw = host.querySelector("#sk-vw-nextw"); if (nw) nw.onclick = () => { wi++; si = 0; strokes = []; graded = null; finished = false; renderBoard(); speak(list[wi].word); };
+        return;
+      }
+
+      const pills = info.items.map((it, idx) => {
+        const isVis = st.mode === "trace" || (st.mode === "fade" && idx < info.items.length - st.hide);
+        const cls = st.kind === "chunk" ? (idx === st.activeIdx ? " on" : idx < st.activeIdx ? " done" : "") : (isVis ? "" : " hid");
+        const txt = (st.mode === "fade" || st.mode === "memory") && !isVis && !graded ? "___" : esc(it.t);
+        return `${it.sp ? `<span class="sk-vwsp"></span>` : ""}<span class="sk-vwpill${cls}">${txt}</span>`;
+      }).join("");
+
+      const gradeHtml = graded ? `<div class="sk-vwres ${graded.ok ? "ok" : "try"}" role="status">${esc(graded.msg)}</div>` : "";
+      const actionBtns = graded
+        ? (graded.ok
+            ? `<button class="btn sk-b" id="sk-vw-next">${si + 1 < steps.length ? "Next step →" : "Finish word 🎉"}</button><button class="btn ghost sk-b" id="sk-vw-clr">Try again</button>`
+            : `<button class="btn sk-b" id="sk-vw-clr">Try again</button><button class="btn ghost sk-b" id="sk-vw-next">${si + 1 < steps.length ? "Next anyway →" : "Finish word →"}</button>`)
+        : `<button class="btn sk-b" id="sk-vw-chk">✓ Check my writing</button><button class="btn ghost sk-b" id="sk-vw-clr">Clear</button>`;
+
+      host.innerHTML = `${sub(`Trace each word, write its parts, then write it from memory. (${doneCnt}/${list.length} done)`)}<div class="sk-chips">${chips}</div>
+        <div class="sk-box sk-vwhead">
+          <div class="sk-vwbar"><span>${curItem.em} <b>Step ${si + 1} of ${steps.length}</b> · ${esc(st.label)}</span></div>
+          <div class="sk-vwpills" aria-label="Word parts">${pills}</div>
+        </div>
+        <div class="sk-cvwrap"><canvas id="sk-vw-cv" class="sk-cv" aria-label="Vocabulary writing board"></canvas></div>
+        ${gradeHtml}
+        <div class="sk-acts">
+          <button class="btn ghost sk-b" id="sk-vw-say">🔊 Hear word</button>
+          ${st.mode === "fade" || st.mode === "memory" ? `<button class="btn ghost sk-b" id="sk-vw-peek">👀 Peek</button>` : ""}
+          ${actionBtns}
+        </div>`;
+
+      const cv = host.querySelector("#sk-vw-cv");
+      const pt = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+      cv.addEventListener("pointerdown", e => {
+        e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+        if (graded) { graded = null; }
+        cur = [pt(e)]; strokes.push(cur); drawBoard();
+      });
+      cv.addEventListener("pointermove", e => {
+        if (!cur) return;
+        const p = pt(e), a = cur[cur.length - 1];
+        if (Math.hypot(p[0] - a[0], p[1] - a[1]) < 2) return;
+        cur.push(p);
+        const x = cv.getContext("2d"), lw = lastLayout ? Math.max(5, Math.min(8, lastLayout.fs * 0.085)) : 7;
+        x.strokeStyle = "#1D4ED8"; x.lineWidth = lw; x.lineCap = "round"; x.lineJoin = "round";
+        x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(p[0], p[1]); x.stroke();
+      });
+      const end = () => { cur = null; };
+      cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+
+      if (RZ) removeEventListener("resize", RZ);
+      RZ = () => { if (!cv.isConnected) { removeEventListener("resize", RZ); RZ = null; return; } drawBoard(); };
+      addEventListener("resize", RZ);
+
+      host.querySelectorAll("[data-vw-w]").forEach(b => b.onclick = () => { wi = +b.dataset.vwW; si = 0; strokes = []; graded = null; finished = false; renderBoard(); speak(list[wi].word); });
+      host.querySelector("#sk-vw-say").onclick = () => speak(st.kind === "chunk" ? st.target : curItem.word);
+      const pb = host.querySelector("#sk-vw-peek");
+      if (pb) pb.onclick = () => { clearTimeout(peekT); peek = true; drawBoard(); peekT = setTimeout(() => { peek = false; drawBoard(); }, 1500); };
+      const clr = host.querySelector("#sk-vw-clr");
+      if (clr) clr.onclick = () => { strokes = []; cur = null; graded = null; renderBoard(); };
+      const chk = host.querySelector("#sk-vw-chk");
+      if (chk) chk.onclick = () => {
+        if (!lastLayout) drawBoard();
+        graded = gradeWriting(strokes, st.target, lastLayout, st.mode);
+        if (graded.ok) { cheer(chk); speak(st.kind === "chunk" ? st.target : curItem.word); }
+        renderBoard();
+      };
+      const nxt = host.querySelector("#sk-vw-next");
+      if (nxt) nxt.onclick = () => {
+        if (si + 1 < steps.length) { si++; strokes = []; graded = null; renderBoard(); }
+        else {
+          const prev = VW_DONE[doneKey(curItem)] || 0;
+          VW_DONE[doneKey(curItem)] = Math.max(prev, (graded && graded.stars) || 2);
+          finished = true; strokes = []; graded = null; renderBoard();
+          cheer(host); speak(curItem.word);
+        }
+      };
+      drawBoard();
+    }
+    renderBoard();
   }
   function missBind(r) {
     run(r.querySelector("#sk-g"), shuffle(MISS).map(missQ), {end: (sc, g) => endBox(sc, g.list.length)});
@@ -447,6 +755,13 @@
 .sk-cmd{font:700 34px var(--display);min-height:90px;display:flex;align-items:center;justify-content:center;text-align:center;border:2px solid var(--line);border-radius:14px;background:var(--paper);margin:10px 0;padding:10px}
 .sk-scene{font-size:44px;letter-spacing:.1em}.sk-model{font-weight:600;background:var(--paper);border-radius:10px;padding:8px 10px}.sk-model[hidden]{display:none}
 .sk-wk{display:inline-block;margin:0 0 6px;padding:4px 12px;border-radius:999px;background:var(--paper);border:2px solid var(--line);font-weight:700}.sk-goal{margin:4px 0}.sk-task p{font:600 19px var(--read)}
+.sk-vwhead{display:flex;flex-direction:column;gap:8px}.sk-vwbar{font:600 17px var(--read)}
+.sk-vwpills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sk-vwpill{padding:4px 12px;border-radius:10px;background:var(--paper);border:2px solid var(--line);font:700 20px var(--display);color:var(--ink)}
+.sk-vwpill.on{background:#FEF08A;border-color:#CA8A04;transform:scale(1.06)}.sk-vwpill.done{background:#DCFCE7;border-color:#16A34A}.sk-vwpill.hid{background:#F1F5F9;color:#64748B;border-style:dashed}
+.sk-vwsp{width:10px;display:inline-block}.sk-vwok{border-color:#16A34A}
+.sk-vwres{padding:10px 14px;border-radius:12px;font:700 18px var(--read);margin:8px 0}
+.sk-vwres.ok{background:#DCFCE7;color:#166534;border:2px solid #16A34A}.sk-vwres.try{background:#FEF3C7;color:#92400E;border:2px solid #D97706}
 @media(max-width:420px){.sk-bigq{font-size:36px}.sk-cmd{font-size:28px}}`;
     document.head.appendChild(st);
   }
