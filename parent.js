@@ -55,7 +55,15 @@
 
   // ---------- DOM ----------
   const root = document.getElementById('app');
-  const st = { view: 'boot', tab: 'home', data: null, kid: 0, msg: '', packs: {} };
+  const st = { view: 'boot', tab: 'home', data: null, kid: 0, msg: '', packs: {}, hwTask: null, homeWeeks: null };
+  let hwUnmount = null;
+
+  function goToTab(tab, hwTask) {
+    st.tab = tab;
+    st.hwTask = hwTask || null;
+    render();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
 
   const h = (tag, attrs, ...kids) => {
     const el = document.createElement(tag);
@@ -125,38 +133,223 @@
       }), h('p', { class: 'quiet' }, "Counts at your teacher's next update."));
   }
 
+  function ensureHomeWeeks() {
+    if (st.homeWeeks || !g.PHomework || !g.PHomework.loadHomeData) return;
+    g.PHomework.loadHomeData().then(res => {
+      if (res && res.weeks) { st.homeWeeks = res.weeks; if (st.view === 'main' && (st.tab === 'home' || st.tab === 'tips')) render(); }
+    });
+  }
+
+  function currentWeekItem(k) {
+    const list = st.homeWeeks && st.homeWeeks[String(k.grade)];
+    return list && g.PHomework ? g.PHomework.pickWeek(list, weekOf(k)) : null;
+  }
+
+  function getGates(k) {
+    const wkItem = currentWeekItem(k);
+    const wkKey = wkItem ? wkItem.key : String(weekOf(k) || '').replace(/^g[12]-/i, '');
+    const hw = g.PHomework ? g.PHomework.getSummary(k.sid, wkKey) : { state: { done: {}, missed: [] }, prog: { doneCount: 0, total: 4, pct: 0, allDone: false }, testOpened: false };
+    const res = resultOf(k), hasScores = !!(res && res.scores && Object.values(res.scores).some(num));
+    const gates = g.PHomework && g.PHomework.unlockState
+      ? g.PHomework.unlockState({ prog: hw.prog, testOpened: hw.testOpened, hasScores })
+      : { practiceDone: true, testUnlocked: true, tipsUnlocked: true };
+    const theme = g.PHomework && g.PHomework.themeForWeek ? g.PHomework.themeForWeek(k.grade, wkKey) : { name: 'neighborhood', heroImg: '' };
+    return { wkItem, wkKey, hw, gates, theme };
+  }
+
   function homeTab(k) {
+    ensureHomeWeeks();
     const ov = st.data.overall[k.sid], res = resultOf(k);
+    const { wkItem, hw, gates, theme } = getGates(k);
+    const wkTitle = (wkItem && wkItem.week && wkItem.week.name) || 'This Week\'s Learning';
+    const wkTab = (wkItem && wkItem.tab) || (wkItem && wkItem.key.toUpperCase()) || 'This Week';
+    const wkEq = (wkItem && wkItem.week && wkItem.week.eq) || 'See what we learned, videos, Science notes & worksheets.';
+
+    const hero = h('section', { class: 'hw-hero' },
+      theme.heroImg ? h('img', { class: 'hw-hero-img', src: theme.heroImg, alt: '' }) : null,
+      h('div', { class: 'hw-hero-scrim', 'aria-hidden': 'true' }),
+      h('div', { class: 'hw-hero-body' },
+        h('span', { class: 'hw-hero-badge' }, `Grade ${k.grade} · ${wkTab}`),
+        h('h2', {}, wkTitle),
+        h('p', {}, wkEq),
+        h('div', { class: 'hw-hero-btns' },
+          h('a', { class: 'hw-hero-btn', href: P.familyHref(k.grade), onclick: () => stash(k) }, '📖 Week summary'),
+          h('button', { type: 'button', class: 'hw-hero-btn ghost', onclick: () => goToTab(gates.testUnlocked ? 'test' : 'practice') },
+            gates.testUnlocked ? 'Final Test →' : (hw.prog.doneCount ? `Continue Practice (${hw.prog.pct}%) →` : 'Start Practice →'))
+        )
+      )
+    );
+
     const out = [
+      hero,
       h('section', { class: 'glass', 'aria-labelledby': 'ts' }, h('h2', { class: 'lab', id: 'ts' }, k.name, ' · term so far'),
         h('div', { class: 'rings' }, ring('English', ov && ov.english ? ov.english.pct : null, 'eng', 'ge'), ring('Science', ov && ov.science ? ov.science.pct : null, 'sci', 'gs')),
         (upd => upd && h('p', { class: 'upd' }, upd))(ov ? P.updated(ov.at, fmt) : "Shows after your teacher's next update.")),
+
+      // Step 2: Guided Practice To-Do prompt (unlocks Final Test at 100%)
+      h('section', { class: 'glass' + (gates.testUnlocked ? ' hw-creative' : '') },
+        h('div', { class: 'hw-step-card' },
+          h('span', { class: 'hw-step-num' + (gates.testUnlocked ? ' done' : '') }, gates.testUnlocked ? '✓' : '1'),
+          h('div', { class: 'hw-step-body' },
+            h('p', { class: 'lab' }, 'Weekly Practice · ' + hw.prog.pct + '%'),
+            h('b', {}, gates.testUnlocked ? 'Practice complete! Final Test unlocked 🌟' : `${hw.prog.doneCount} of ${hw.prog.total} practice tasks done`),
+            h('small', {}, gates.testUnlocked ? 'Next step: take this week\'s Final Test.' : 'Finish all 4 tasks to unlock the Final Test & Tips.'))
+        ),
+        h('div', { class: 'hw-bar', style: 'margin:12px 0 0' }, h('i', { style: `width:${hw.prog.pct}%` })),
+        h('div', { class: 'hw-row-btns' },
+          gates.testUnlocked
+            ? h('button', { type: 'button', class: 'cta solo', onclick: () => goToTab('test') }, h('b', {}, 'Go to Final Test →'))
+            : h('button', { type: 'button', class: 'cta solo', onclick: () => goToTab('practice') }, h('b', {}, hw.prog.doneCount ? 'Continue Practice →' : 'Start Weekly Practice →'))
+        )
+      ),
+
       h('button', { class: 'cta', type: 'button', 'data-k': 'cta', disabled: !weekOf(k), onclick: () => handoff(k) },
-        h('span', { class: 'play', 'aria-hidden': 'true' }, '▶'), h('span', {}, h('b', {}, res ? "This week's check" : "Do this week's check"), h('small', {}, weekOf(k) ? 'Sit with your child · 5 minutes' : 'This week is not set yet.'))),
+        h('span', { class: 'play', 'aria-hidden': 'true' }, '▶'), h('span', {}, h('b', {}, res ? "This week's check" : "Do this week's check"), h('small', {}, weekOf(k) ? 'Quick 5-minute check with your child' : 'This week is not set yet.'))),
     ];
     if (res && res.scores && Object.values(res.scores).some(v => typeof v === 'number' && isFinite(v))) {
       const box = h('div', {}); out.push(box);
       loadPack(weekOf(k)).then(rubrics => { if (kid() === k && st.tab === 'home') box.replaceWith(weekCard(k, res.scores, rubrics)); });
       box.append(weekCard(k, res.scores, null));
-    } else out.push(h('section', { class: 'glass' }, h('h2', { class: 'lab' }, 'This week'), h('p', { class: 'quiet' }, 'No check yet this week.')));
+    }
     return out;
   }
 
+  function practiceTab(k) {
+    if (!g.PHomework || !g.PHomework.mount) return [linkCard(k, 'Practice', "This week's practice is on the family page.", 'Open practice')];
+    const host = h('div', { class: 'stack' });
+    const initialTask = st.hwTask;
+    st.hwTask = null;
+    hwUnmount = g.PHomework.mount(host, {
+      kid: k,
+      preferredWeek: weekOf(k),
+      initialTask,
+      openRefLink: label => famLink(k, label),
+      onGoToTest: () => goToTab('test'),
+    });
+    return [host];
+  }
+
+  function testTab(k) {
+    ensureHomeWeeks();
+    const { wkKey, hw, gates } = getGates(k);
+    if (!gates.testUnlocked) {
+      return [
+        h('section', { class: 'glass hw-lock-card' },
+          h('div', { class: 'hw-lock-ic', 'aria-hidden': 'true' }, '🔒'),
+          h('p', { class: 'lab' }, 'Final Test Locked'),
+          h('h2', {}, 'Finish Practice to unlock'),
+          h('p', { class: 'quiet' }, `${hw.prog.doneCount} of ${hw.prog.total} practice tasks done (${hw.prog.pct}%). Complete all 4 tasks first so your child is ready!`),
+          h('div', { class: 'hw-bar' }, h('i', { style: `width:${hw.prog.pct}%` })),
+          h('div', { class: 'hw-row-btns' },
+            h('button', { type: 'button', class: 'cta solo', onclick: () => goToTab('practice') }, h('b', {}, hw.prog.doneCount ? 'Continue Practice →' : 'Start Practice →'))
+          )
+        )
+      ];
+    }
+    const openTestLink = h('a', {
+      class: 'cta solo', href: P.familyHref(k.grade),
+      onclick: () => { stash(k); if (g.PHomework && g.PHomework.markTestOpened) g.PHomework.markTestOpened(k.sid, wkKey); }
+    }, h('b', {}, 'Open Final Test →'));
+    return [
+      h('section', { class: 'glass hw-creative' },
+        h('p', { class: 'lab' }, 'Final Weekly Test · Unlocked'),
+        h('h2', { style: 'margin-top:4px;font-size:20px' }, 'Practice complete — ready to test! 🌟'),
+        h('p', { class: 'quiet' }, 'All 4 practice tasks are done. Open the final test below — results save automatically to your teacher.'),
+        h('div', { class: 'hw-row-btns' }, openTestLink)
+      ),
+      gates.tipsUnlocked ? h('section', { class: 'glass' },
+        h('p', { class: 'lab' }, 'After the test'),
+        h('p', { class: 'quiet' }, 'Your personalized Tips & next-step challenges are unlocked.'),
+        h('div', { class: 'hw-row-btns' },
+          h('button', { type: 'button', class: 'btn sm sage', onclick: () => goToTab('tips') }, 'See My Tips →')
+        )
+      ) : h('section', { class: 'glass' },
+        h('p', { class: 'lab' }, '🔒 Tips unlock next'),
+        h('p', { class: 'quiet' }, 'Take the Final Test above to unlock personalized skill tips and creative challenges.')
+      )
+    ];
+  }
+
   function tipsTab(k) {
+    ensureHomeWeeks();
     const res = resultOf(k), ov = st.data.overall[k.sid], scores = res && res.scores;
-    const box = h('div', {});
+    const { wkItem, hw, gates } = getGates(k);
+    if (!gates.tipsUnlocked) {
+      const needPractice = !gates.testUnlocked;
+      return [
+        h('section', { class: 'glass hw-lock-card' },
+          h('div', { class: 'hw-lock-ic', 'aria-hidden': 'true' }, '🔒'),
+          h('p', { class: 'lab' }, 'Tips Locked'),
+          h('h2', {}, needPractice ? 'Finish Practice & Test first' : 'Take the Final Test to unlock Tips'),
+          h('p', { class: 'quiet' }, needPractice
+            ? `Complete all 4 practice tasks (${hw.prog.doneCount}/4 done) and the Final Test to see personalized tips or creative challenges.`
+            : 'Practice is 100% done! Open the Final Test next — then your personalized Tips will unlock here.'),
+          needPractice ? h('div', { class: 'hw-bar' }, h('i', { style: `width:${hw.prog.pct}%` })) : null,
+          h('div', { class: 'hw-row-btns' },
+            needPractice
+              ? h('button', { type: 'button', class: 'cta solo', onclick: () => goToTab('practice') }, h('b', {}, 'Continue Practice →'))
+              : h('button', { type: 'button', class: 'cta solo', onclick: () => goToTab('test') }, h('b', {}, 'Go to Final Test →'))
+          )
+        )
+      ];
+    }
+    const box = h('div', { class: 'stack' });
+
     const fill = rubrics => {
+      const cards = [];
+      // 1. Targeted skill practice or creative production challenges
+      if (g.PHomework && g.PHomework.buildTipsInsights) {
+        const ins = g.PHomework.buildTipsInsights({ overall: ov, checkScores: scores, hwState: hw.state, week: wkItem && wkItem.week });
+        if (ins.mode === 'support') {
+          ins.targets.forEach(t => {
+            cards.push(h('section', { class: 'glass tip' },
+              h('p', { class: 'lab' }, 'Target this skill'),
+              h('h2', { style: 'margin-top:4px;font-size:18px' }, t.title),
+              h('p', { class: 'quiet' }, t.en),
+              h('p', { class: 'ar', dir: 'rtl', lang: 'ar' }, t.ar),
+              t.words.length ? h('div', { class: 'hw-tag-row' }, t.words.map(w => h('span', { class: 'hw-tag miss' }, w))) : null,
+              h('div', { class: 'hw-row-btns' },
+                h('button', { type: 'button', class: 'btn', onclick: () => goToTab('practice', t.taskId) }, t.btnLabel)
+              )
+            ));
+          });
+        } else {
+          cards.push(h('section', { class: 'glass hw-creative' },
+            h('p', { class: 'lab' }, ins.mode === 'creative' ? '🌟 Doing great · Go further' : 'Creative extension'),
+            h('h2', { style: 'margin-top:4px;font-size:18px' }, ins.mode === 'creative' ? 'Ready to create something!' : 'Try a creative challenge together'),
+            h('p', { class: 'quiet' }, ins.mode === 'creative'
+              ? 'Strong performance this week! Try one of these creative tasks to stretch your child further.'
+              : 'Once your child finishes practice or the test, targeted tips will appear here. Meanwhile, try a fun creative task:')
+          ));
+          ins.creative.forEach(c => {
+            cards.push(h('section', { class: 'glass tip' },
+              h('p', { class: 'lab' }, 'Creative task'),
+              h('h2', { style: 'margin-top:4px;font-size:17px' }, c.title),
+              h('p', { class: 'quiet' }, c.en),
+              h('p', { class: 'ar', dir: 'rtl', lang: 'ar' }, c.ar),
+              c.words.length ? h('div', { class: 'hw-tag-row' }, c.words.map(w => h('span', { class: 'hw-tag' }, w))) : null,
+              h('div', { class: 'hw-row-btns' },
+                h('button', { type: 'button', class: 'btn sm sage', onclick: () => goToTab('practice', c.action) }, c.btnLabel)
+              )
+            ));
+          });
+        }
+      }
+
+      // 2. Existing term-part Arabic guidance from PTips
       const weak = P.weakest(scores, rubrics), input = P.tipsInput(ov, scores, g.PScore.checkPart);
-      const empty = !P.hasTipData(ov, scores);
-      box.replaceChildren(...(empty ? [h('section', { class: 'glass' }, h('p', { class: 'quiet' }, 'Tips appear after this week\'s check or the next term update.'))]
-        : g.PTips.pickTips(input, weak ? weak.name : '').map(t => {
+      if (P.hasTipData(ov, scores)) {
+        g.PTips.pickTips(input, weak ? weak.name : '').forEach(t => {
           const [a, s, b] = P.splitSkill(t.ar, weak ? weak.name : '');
           const act = t.button === 'practice'
-            ? famLink(k, t.label)
-            : h('button', { class: 'btn', type: 'button', disabled: !weekOf(k), onclick: () => handoff(k) }, t.label);
-          return h('section', { class: 'glass tip' }, h('p', { class: 'lab' }, t.subject === 'science' ? 'Science' : 'English'),
-            h('p', { class: 'ar', dir: 'rtl', lang: 'ar' }, a, s && h('bdi', { dir: 'ltr' }, s), b), act);
-        })));
+            ? h('button', { type: 'button', class: 'btn sm ghost', onclick: () => goToTab('practice') }, t.label)
+            : h('button', { class: 'btn sm ghost', type: 'button', disabled: !weekOf(k), onclick: () => handoff(k) }, t.label);
+          cards.push(h('section', { class: 'glass tip' }, h('p', { class: 'lab' }, t.subject === 'science' ? 'Science · Term note' : 'English · Term note'),
+            h('p', { class: 'ar', dir: 'rtl', lang: 'ar' }, a, s && h('bdi', { dir: 'ltr' }, s), b), act));
+        });
+      }
+
+      box.replaceChildren(...cards);
     };
     fill(null);
     if (scores) loadPack(weekOf(k)).then(r => { if (kid() === k && st.tab === 'tips') fill(r); });
@@ -169,19 +362,25 @@
 
   function main() {
     const k = kid(), many = st.data.children.length > 1;
+    const { gates, theme } = getGates(k);
+    if (document.body) document.body.dataset.theme = theme.name;
     const body = st.tab === 'home' ? homeTab(k) : st.tab === 'tips' ? tipsTab(k)
-      : st.tab === 'practice' ? [linkCard(k, 'Practice', "This week's practice is on the family page.", 'Open practice')]
-      : [linkCard(k, 'Home test', "This week's home test is on the family page.", 'Open the test')];
+      : st.tab === 'practice' ? practiceTab(k)
+      : testTab(k);
+    const lockedOf = id => (id === 'test' && !gates.testUnlocked) || (id === 'tips' && !gates.tipsUnlocked);
     return [
       h('header', { class: 'hello' }, h('div', {}, h('small', {}, fmt(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })), h('h1', {}, greeting(), ' ', h('span', { 'aria-hidden': 'true' }, '👋'))),
         h('details', { class: 'menu' }, h('summary', { 'aria-label': 'More' }, '⋯'),
           h('button', { type: 'button', onclick: () => { g.MPStore.setFamilyCode(''); st.data = null; st.view = 'code'; st.msg = ''; render(); } }, 'Change code'))),
       many && h('div', { class: 'seg', role: 'group', 'aria-label': 'Child' }, st.data.children.map((c, i) =>
-        h('button', { type: 'button', 'data-k': 'kid' + i, 'aria-pressed': String(i === st.kid), onclick: () => { st.kid = i; render(); } }, c.name, ' · Grade ', c.grade))),
+        h('button', { type: 'button', 'data-k': 'kid' + i, 'aria-pressed': String(i === st.kid), onclick: () => { st.kid = i; st.hwTask = null; render(); } }, c.name, ' · Grade ', c.grade))),
       h('main', { class: 'stack' }, body),
-      h('nav', { class: 'tabbar', 'aria-label': 'Sections' }, TABS.map(([id, ic, label]) =>
-        h('button', { type: 'button', 'data-k': 'tab' + id, 'aria-current': id === st.tab ? 'page' : false, onclick: () => { st.tab = id; render(); } },
-          h('i', { 'aria-hidden': 'true' }, ic), label))),
+      h('nav', { class: 'tabbar', 'aria-label': 'Sections' }, TABS.map(([id, ic, label]) => {
+        const isLocked = lockedOf(id);
+        return h('button', { type: 'button', class: isLocked ? 'locked' : '', 'data-k': 'tab' + id, 'aria-current': id === st.tab ? 'page' : false, onclick: () => goToTab(id) },
+          isLocked && h('span', { class: 'tlock', 'aria-hidden': 'true' }, '🔒'),
+          h('i', { 'aria-hidden': 'true' }, ic), label);
+      })),
     ];
   }
 
@@ -195,6 +394,7 @@
   }
 
   function render() {
+    if (hwUnmount) { try { hwUnmount(); } catch (e) {} hwUnmount = null; }
     const was = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-k');
     root.replaceChildren(...(st.view === 'main' ? main()
       : st.view === 'code' ? codeScreen()
