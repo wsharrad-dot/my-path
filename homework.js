@@ -41,12 +41,12 @@
     return out;
   }
 
-  // Prefer synced #play-pics data URI, else static Library/Picture-Bank extract in pics/vocab/<word>.webp.
+  // Prefer synced #play-pics data URI, else static Library/Picture-Bank extract in pics/vocab/<word>.jpg.
   function vocabPicSrc(word, playPics) {
     const w = normWord(word);
     if (!w) return '';
     if (playPics && playPics[w]) return playPics[w];
-    return 'pics/vocab/' + encodeURIComponent(w) + '.webp';
+    return 'pics/vocab/' + encodeURIComponent(w) + '.jpg';
   }
 
   // Pick preferred week key (e.g. 'g1-u2w5' or 'u2w5') if present, else newest English week.
