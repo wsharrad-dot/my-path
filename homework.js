@@ -455,7 +455,7 @@
   }
 
   // ---------- Main mount inside parent.html Practice tab ----------
-  HW.mount = function mount(host, { kid, preferredWeek, initialTask, openRefLink, onGoToTest }) {
+  HW.mount = function mount(host, { kid, preferredWeek, initialTask, openRefLink, onGoToTest, onWeekChange }) {
     let alive = true;
     let activeCleanup = null;
     let weeks = null;
@@ -548,7 +548,7 @@
 
       const wkSelect = weeks.length > 1 ? h('div', { class: 'hw-wkpick' },
         h('label', { for: 'hw-wk' }, 'Week'),
-        h('select', { id: 'hw-wk', onchange: e => { selectedKey = e.target.value; syncState = 'idle'; draw(); } },
+        h('select', { id: 'hw-wk', onchange: e => { selectedKey = e.target.value; syncState = 'idle'; if (onWeekChange) onWeekChange(selectedKey); draw(); } },
           weeks.map(x => h('option', { value: x.key, selected: x.key === item.key }, `${x.tab || x.key.toUpperCase()} · ${x.week.name || ''}`))
         )
       ) : null;

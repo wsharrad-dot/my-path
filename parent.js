@@ -55,7 +55,7 @@
 
   // ---------- DOM ----------
   const root = document.getElementById('app');
-  const st = { view: 'boot', tab: 'home', data: null, kid: 0, msg: '', packs: {}, hwTask: null, homeWeeks: null };
+  const st = { view: 'boot', tab: 'home', data: null, kid: 0, msg: '', packs: {}, hwTask: null, homeWeeks: null, weekByGrade: {} };
   let hwUnmount = null;
 
   function goToTab(tab, hwTask) {
@@ -142,7 +142,8 @@
 
   function currentWeekItem(k) {
     const list = st.homeWeeks && st.homeWeeks[String(k.grade)];
-    return list && g.PHomework ? g.PHomework.pickWeek(list, weekOf(k)) : null;
+    const pref = st.weekByGrade[k.grade] || weekOf(k);
+    return list && g.PHomework ? g.PHomework.pickWeek(list, pref) : null;
   }
 
   function getGates(k) {
@@ -165,11 +166,21 @@
     const wkTab = (wkItem && wkItem.tab) || (wkItem && wkItem.key.toUpperCase()) || 'This Week';
     const wkEq = (wkItem && wkItem.week && wkItem.week.eq) || 'See what we learned, videos, Science notes & worksheets.';
 
+    const gradeWeeks = (st.homeWeeks && st.homeWeeks[String(k.grade)]) || [];
+    const wkPicker = gradeWeeks.length > 1 ? h('select', {
+      class: 'hw-hero-select',
+      'aria-label': 'Choose week',
+      onchange: e => { st.weekByGrade[k.grade] = e.target.value; render(); }
+    }, gradeWeeks.map(x => h('option', { value: x.key, selected: wkItem && x.key === wkItem.key }, `${x.tab || x.key.toUpperCase()} · ${x.week.name || ''}`))) : null;
+
     const hero = h('section', { class: 'hw-hero' },
       theme.heroImg ? h('img', { class: 'hw-hero-img', src: theme.heroImg, alt: '' }) : null,
       h('div', { class: 'hw-hero-scrim', 'aria-hidden': 'true' }),
       h('div', { class: 'hw-hero-body' },
-        h('span', { class: 'hw-hero-badge' }, `Grade ${k.grade} · ${wkTab}`),
+        h('div', { class: 'hw-hero-toprow' },
+          h('span', { class: 'hw-hero-badge' }, `Grade ${k.grade} · ${wkTab}`),
+          wkPicker
+        ),
         h('h2', {}, wkTitle),
         h('p', {}, wkEq),
         h('div', { class: 'hw-hero-btns' },
@@ -221,10 +232,11 @@
     st.hwTask = null;
     hwUnmount = g.PHomework.mount(host, {
       kid: k,
-      preferredWeek: weekOf(k),
+      preferredWeek: st.weekByGrade[k.grade] || weekOf(k),
       initialTask,
       openRefLink: label => famLink(k, label),
       onGoToTest: () => goToTab('test'),
+      onWeekChange: key => { st.weekByGrade[k.grade] = key; },
     });
     return [host];
   }
