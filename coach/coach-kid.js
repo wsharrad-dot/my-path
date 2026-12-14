@@ -1,8 +1,11 @@
-/* Kid Practice & Read-Aloud view for GitHub Pages (zero login, zero child names).
-   Works on Android Chrome and iPad Safari with $0 Web Speech API + on-device Record & Play Back. */
+/* Kid Tablet Hub & Practice view for GitHub Pages (zero login, zero child names).
+   Landing screen: Live Lesson (teacher-synced), Homework (weekly mission), Practice (drills), Skill Enhancement (Skills).
+   Supports locked per-child tablet links (#kid-k6&room=..., #kid-k8&room=..., #kid-k10&room=...). */
 (function () {
   const KSTORE = "ec-gh-kid-v1";
-  let kStep = 0, kKey = "", rv = {}, rvOpen = {}, activeWord = 0, cleanups = [];
+  let kMode = "hub"; // "hub" | "live" | "homework" | "practice" | "skills"
+  let kStep = 0, kKey = "", rv = {}, rvOpen = {}, activeWord = 0, pracTab = "write", cleanups = [];
+  let liveState = null, liveSubbed = false;
 
   const loadKidState = () => {
     try { return JSON.parse(localStorage.getItem(KSTORE) || "{}"); } catch (e) { return {}; }
@@ -11,11 +14,21 @@
     try { localStorage.setItem(KSTORE, JSON.stringify(st)); } catch (e) {}
   };
 
-  function getKid() { return S.kidModeId || null; }
+  function getKid() {
+    const lock = window.CoachLive && CoachLive.getKidLock();
+    if (lock) {
+      if (S.kidModeId !== lock) { S.kidModeId = lock; S.sk = Object.assign({ tab: 0 }, S.sk, { kid: lock }); }
+      return lock;
+    }
+    return S.kidModeId || null;
+  }
   function setKid(id) {
     S.kidModeId = id;
     if (id) { S.sk = Object.assign({ tab: 0 }, S.sk, { kid: id, mod: "" }); }
     save();
+  }
+  function isLocked() {
+    return !!(window.CoachLive && CoachLive.getKidLock());
   }
 
   function kidLevelIdx(kidId) {
@@ -82,6 +95,17 @@
     saveKidState(st);
   }
 
+  function ensureLiveSub() {
+    if (!window.CoachLive) return;
+    const room = CoachLive.getRoom();
+    if (!room || liveSubbed) return;
+    liveSubbed = true;
+    CoachLive.subscribe(room, st => {
+      liveState = st;
+      if (S.view === "kid" && (kMode === "live" || kMode === "hub")) render();
+    });
+  }
+
   function runCleanups() {
     while (cleanups.length) { try { cleanups.pop()(); } catch (e) {} }
     if (window.CoachSpeech) CoachSpeech.stopAll();
@@ -90,6 +114,7 @@
   window.kidCleanup = runCleanups;
   window.kidAddTricky = addTricky;
   window.kidLevel = kid => kidLevelIdx(kid);
+  window.kidSetMode = m => { kMode = m || "hub"; };
   window.kidMods = kid => {
     const LEVEL_MODS = [
       ["phon", "short", "vocab", "listen", "speak"],
@@ -98,6 +123,25 @@
     ];
     return LEVEL_MODS[kidLevelIdx(kid)];
   };
+
+  function topBarHtml(k, w, kidId, showWeekSel) {
+    const locked = isLocked();
+    const opts = W.map(x => `<option value="${x.n}" ${x.n === w.n ? "selected" : ""}>Week ${x.n} · ${esc(x.theme)}</option>`).join("");
+    return `<div class="panel kidhi">
+      <div class="row" style="justify-content:space-between">
+        <div class="row">
+          ${kMode !== "hub" ? `<button class="btn ghost sm" id="kidHomeBtn">← Home</button>` : ""}
+          <h2 style="margin:0">${k.nm}</h2>
+          <span class="kstars">⭐ ${S.stars[kidId] || 0}</span>
+        </div>
+        <div class="row">
+          ${showWeekSel ? `<select id="kidWeekSel" class="kid-wsel" aria-label="Choose week">${opts}</select>` : ""}
+          ${locked ? "" : `<button class="btn ghost sm" id="switchKid">Switch kid</button><button class="btn ghost sm" id="exitKidMode">Teacher</button>`}
+        </div>
+      </div>
+      <p class="lbl" style="margin:4px 0 0">Week ${w.n} · ${esc(w.theme)}</p>
+    </div>`;
+  }
 
   window.kidView = function () {
     runCleanups();
@@ -113,6 +157,7 @@
       </div></div>`;
     }
 
+    ensureLiveSub();
     const k = KIDS.find(x => x.id === kidId) || KIDS[0];
     const lvl = kidLevelIdx(kidId);
     const w = wk(S.week);
@@ -121,7 +166,83 @@
       kStep = 0; rv = {}; rvOpen = {}; activeWord = 0;
     }
 
-    // Core words capped to 6 (Age 6) or 8 (Ages 8 & 10) for cognitive load
+    // 1. LANDING SCREEN (Hub)
+    if (kMode === "hub") {
+      const hasRoom = !!(window.CoachLive && CoachLive.getRoom());
+      const liveHint = liveState
+        ? (liveState.eyes ? "👀 Eyes on Teacher — Week " + liveState.w : "🟢 Class is live · Week " + liveState.w)
+        : (hasRoom ? "Connected · tap to follow Teacher" : "Follow Teacher's live lesson");
+      const hwTasks = ["words", "read", "sound", "speak"];
+      const hwDone = hwTasks.filter(t => isTaskDone(kidId, w.n, t)).length;
+      const trickyCnt = getTricky(kidId).length;
+
+      return `<div class="wrap" style="--kc:${k.c}">
+        ${topBarHtml(k, w, kidId, true)}
+        <div class="khub">
+          <button class="khub-card khub-live" data-kmode="live">
+            <span class="khub-ico">📡</span>
+            <b>Live Lesson</b>
+            <span class="khub-sub">${esc(liveHint)}</span>
+          </button>
+          <button class="khub-card khub-hw" data-kmode="homework">
+            <span class="khub-ico">🏠</span>
+            <b>Homework</b>
+            <span class="khub-sub">This week's mission (${hwDone}/${hwTasks.length} done)</span>
+          </button>
+          <button class="khub-card khub-prac" data-kmode="practice">
+            <span class="khub-ico">🎯</span>
+            <b>Practice</b>
+            <span class="khub-sub">Write words, read aloud${trickyCnt ? ` · ${trickyCnt} tricky` : ""}</span>
+          </button>
+          <button class="khub-card khub-sk" data-kmode="skills">
+            <span class="khub-ico">🚀</span>
+            <b>Skill Enhancement</b>
+            <span class="khub-sub">Phonics, reading, writing &amp; grammar</span>
+          </button>
+        </div>
+      </div>`;
+    }
+
+    // 2. LIVE LESSON (Teacher-synced)
+    if (kMode === "live") {
+      return `<div class="wrap" style="--kc:${k.c}">
+        ${topBarHtml(k, liveState ? wk(liveState.w) : w, kidId, false)}
+        <section class="ktask" id="kidLiveHost">
+          ${window.CoachLive ? CoachLive.renderLiveBody(liveState, kidId, lvl) : `<p class="say">Live sync did not load.</p>`}
+        </section>
+      </div>`;
+    }
+
+    // 3. SKILL ENHANCEMENT (Skills module inside child's locked view)
+    if (kMode === "skills") {
+      S.sk = Object.assign({ tab: 0 }, S.sk, { kid: kidId });
+      return `<div class="wrap" style="--kc:${k.c}">
+        ${topBarHtml(k, w, kidId, true)}
+        <div id="kidSkillsWrap">${window.skillsView ? skillsView() : `<p class="say">Skills did not load.</p>`}</div>
+      </div>`;
+    }
+
+    // 4. PRACTICE (Extra self-paced drills)
+    if (kMode === "practice") {
+      const tricky = getTricky(kidId);
+      return `<div class="wrap" style="--kc:${k.c}">
+        ${topBarHtml(k, w, kidId, true)}
+        <section class="ktask">
+          <div class="row" style="gap:8px;margin-bottom:12px">
+            <button class="btn sm ${pracTab === "write" ? "pri" : "ghost"}" data-ptab="write">✍️ Write words</button>
+            <button class="btn sm ${pracTab === "read" ? "pri" : "ghost"}" data-ptab="read">📖 Read aloud</button>
+            <button class="btn sm ${pracTab === "tricky" ? "pri" : "ghost"}" data-ptab="tricky">🔁 Tricky words (${tricky.length})</button>
+          </div>
+          ${pracTab === "write" ? `<div id="kidPracWrite"></div>` : ""}
+          ${pracTab === "read" ? `<p class="say">${lvl === 0 ? "Tap 🔊 Hear it first, then tap 🎤 Read aloud!" : "Read aloud smoothly. Words turn green as you read!"}</p><div id="kidFluency"></div>` : ""}
+          ${pracTab === "tricky" ? (tricky.length
+            ? `<p class="say">Say each word cleanly into the mic to clear it from your list!</p><div class="chips">${tricky.map(tw => `<button class="chip" data-say="${esc(tw)}" data-tricky="${esc(tw)}">🔊 ${esc(tw)}</button>`).join("")}</div><div id="kidTrickyMic" data-word="${esc(tricky[0])}"></div>`
+            : `<p class="say">No tricky words right now — awesome work! ⭐</p>`) : ""}
+        </section>
+      </div>`;
+    }
+
+    // 5. HOMEWORK (Weekly mission deck)
     const coreLimit = lvl === 0 ? 6 : 8;
     const myWords = w.words.slice(0, coreLimit).map((x, j) => [x, j]);
     const bonusWords = w.words.slice(coreLimit).map((x, j) => [x, j + coreLimit]);
@@ -135,7 +256,6 @@
     const curW = myWords[Math.min(activeWord, myWords.length - 1)] || myWords[0];
     const ex = String(w.sound[2] || "").split(/[,/]/).map(s => s.trim()).filter(Boolean);
     const tricky = getTricky(kidId);
-    const readText = (w.read && w.read[lvl]) || w.model;
 
     const revealOne = (id, items) => {
       const r = rv[id] || 0;
@@ -166,6 +286,7 @@
         ${bonusWords.length ? `<details class="notes"><summary>Bonus words (${bonusWords.length} more)</summary><div class="chips" style="margin-top:8px">${bonusWords.map(([x]) => `<button class="chip" data-say="${esc(x[0])}">${esc(x[0])}</button>`).join("")}</div></details>` : ""}
         ${lvl === 2 && w.t3 ? `<p class="say">Challenge words:</p><div class="chips">${w.t3.map(t => `<button class="chip t3" data-say="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}
       `],
+      ["writew", "✍️ Write words", `<div id="kidHwWrite"></div>`],
       ["read", "📖 Read aloud", `
         <p class="say">${lvl === 0 ? "Tap 🔊 Hear it first, then tap 🎤 Read aloud or ⏺ Record voice!" : "Read aloud smoothly. Words turn green as you read! Tap any word to hear it."}</p>
         <div id="kidFluency"></div>
@@ -196,18 +317,12 @@
         <p class="say">Say each word cleanly into the mic to clear it from your list!</p>
         <div class="chips">${tricky.map(tw => `<button class="chip" data-say="${esc(tw)}" data-tricky="${esc(tw)}">🔊 ${esc(tw)}</button>`).join("")}</div>
         <div id="kidTrickyMic" data-word="${esc(tricky[0])}"></div>
-      `] : null,
-      ["play", "🚀 Games & quizzes", `
-        <p class="say">Practice this week's phonics, words, reading, and grammar games!</p>
-        <button class="btn pri" data-kplay="1">Let's play →</button>
-      `]
+      `] : null
     ].filter(Boolean);
 
     kStep = Math.max(0, Math.min(kStep, cards.length - 1));
     const [cid, ctitle, cbody] = cards[kStep];
     const last = kStep === cards.length - 1;
-    const opts = W.map(x => `<option value="${x.n}" ${x.n === w.n ? "selected" : ""}>Week ${x.n} · ${esc(x.theme)}</option>`).join("");
-
     const wordsLocked = cid === "words" && !wordsAllSaid;
     const dot = ([id, t], j) => {
       const ok = isTaskDone(kidId, w.n, id);
@@ -216,24 +331,11 @@
     };
 
     return `<div class="wrap" style="--kc:${k.c}">
-      <div class="panel kidhi">
-        <div class="row" style="justify-content:space-between">
-          <div class="row">
-            <h2 style="margin:0">${k.nm}</h2>
-            <span class="kstars">⭐ ${S.stars[kidId] || 0}</span>
-          </div>
-          <div class="row">
-            <select id="kidWeekSel" class="kid-wsel" aria-label="Choose week">${opts}</select>
-            <button class="btn ghost sm" id="switchKid">Switch kid</button>
-            <button class="btn ghost sm" id="exitKidMode">Teacher</button>
-          </div>
-        </div>
-        <p class="lbl" style="margin:0">Week ${w.n} · ${esc(w.theme)}</p>
-      </div>
+      ${topBarHtml(k, w, kidId, true)}
       <section class="ktask">
         <div class="row" style="justify-content:space-between">
           <h3>${ctitle}</h3>
-          ${cid === "play" || cid === "tricky" ? "" : wordsLocked ? `<span class="lbl">🎤 ${saidCnt}/${myWords.length}</span>` : doneBadge(cid)}
+          ${cid === "tricky" ? "" : wordsLocked ? `<span class="lbl">🎤 ${saidCnt}/${myWords.length}</span>` : doneBadge(cid)}
         </div>
         ${cbody}
       </section>
@@ -250,29 +352,65 @@
     if (exitBtn) exitBtn.onclick = () => {
       runCleanups();
       S.view = "week";
-      if (location.hash === "#kid") history.replaceState(null, "", location.pathname + location.search);
+      if (location.hash.startsWith("#kid")) history.replaceState(null, "", location.pathname + location.search);
       save(); render();
     };
     const swBtn = $("#switchKid", v);
-    if (swBtn) swBtn.onclick = () => { runCleanups(); setKid(null); render(); };
+    if (swBtn) swBtn.onclick = () => { runCleanups(); kMode = "hub"; setKid(null); render(); };
+
+    const homeBtn = $("#kidHomeBtn", v);
+    if (homeBtn) homeBtn.onclick = () => { runCleanups(); kMode = "hub"; render(); scrollTo({ top: 0 }); };
 
     v.querySelectorAll("[data-pick-kid]").forEach(b => b.onclick = () => {
+      kMode = "hub";
       setKid(b.dataset.pickKid);
       cheer(b);
       speak("Hello! Let's practice English!");
       render();
     });
 
+    v.querySelectorAll("[data-kmode]").forEach(b => b.onclick = () => {
+      runCleanups();
+      kMode = b.dataset.kmode;
+      if (kMode === "skills") S.sk = Object.assign({ tab: 0 }, S.sk, { kid: getKid(), mod: "" });
+      render();
+      scrollTo({ top: 0 });
+    });
+
+    v.querySelectorAll("[data-ptab]").forEach(b => b.onclick = () => {
+      runCleanups();
+      pracTab = b.dataset.ptab;
+      render();
+    });
+
     const wsel = $("#kidWeekSel", v);
-    if (wsel) wsel.onchange = e => { S.week = +e.target.value; kStep = 0; save(); render(); };
+    if (wsel) wsel.onchange = e => { runCleanups(); S.week = +e.target.value; kStep = 0; save(); render(); };
 
     const kgo = j => { runCleanups(); kStep = j; render(); scrollTo({ top: 0 }); };
-    v.querySelectorAll("[data-kgo]").forEach(b => b.onclick = () => kgo(+b.dataset.kgo));
+    v.querySelectorAll("[data-kgo]").forEach(b => b.onclick = () => { if (!b.disabled) kgo(+b.dataset.kgo); });
 
     const kidId = getKid();
     if (!kidId) return;
     const lvl = kidLevelIdx(kidId);
     const w = wk(S.week);
+
+    // Live Lesson bindings
+    const liveHost = $("#kidLiveHost", v);
+    if (liveHost && window.CoachLive) {
+      CoachLive.bindLiveBody(liveHost, liveState, kidId, lvl, cleanups);
+    }
+
+    // Skill Enhancement bindings
+    const skWrap = $("#kidSkillsWrap", v);
+    if (skWrap && window.bindSkills) {
+      bindSkills(skWrap);
+    }
+
+    // Inline Vocabulary Writing Board (Homework & Practice)
+    const hwW = $("#kidHwWrite", v);
+    if (hwW && window.mountVocabWrite) window.mountVocabWrite(hwW, w);
+    const prW = $("#kidPracWrite", v);
+    if (prW && window.mountVocabWrite) window.mountVocabWrite(prW, w);
 
     // Word card selector + pronunciation mic check (sequential unlock)
     const wordMic = $("#kidWordMic", v);
@@ -340,7 +478,7 @@
       const bindTr = word => CoachSpeech.mountWordCheck(trMic, {
         word,
         relaxed: lvl === 0,
-        onPass: wd => { removeTricky(kidId, wd); setTimeout(() => render(), 800); }
+        onPass: wd => { removeTricky(kidId, wd); setTimeout(() => render(), 600); }
       });
       bindTr(trMic.dataset.word);
       v.querySelectorAll("[data-tricky]").forEach(b => b.addEventListener("click", () => bindTr(b.dataset.tricky)));
@@ -355,56 +493,44 @@
         if (recStop) { recStop(); recStop = null; recBtn.textContent = "⏺ Record my answer"; recBtn.classList.remove("mic-on"); return; }
         if (recUrl) { URL.revokeObjectURL(recUrl); recUrl = null; playBtn.hidden = true; }
         recBtn.textContent = "⏹ Stop recording"; recBtn.classList.add("mic-on");
-        recMsg.textContent = "Speak clearly… tap Stop when you finish!";
+        recMsg.textContent = "Recording… speak clearly!";
         recStop = CoachSpeech.startRecording({
           maxSec: 30,
           onReady: url => {
             recUrl = url; recStop = null;
             recBtn.textContent = "⏺ Record again"; recBtn.classList.remove("mic-on");
             playBtn.hidden = false;
-            recMsg.textContent = "Saved! Tap Play my voice to hear yourself.";
+            recMsg.textContent = "Saved! Tap Play my voice to listen.";
             markDone(kidId, w.n, "speak");
           },
           onError: why => {
             recStop = null; recBtn.textContent = "⏺ Record my answer"; recBtn.classList.remove("mic-on");
-            recMsg.textContent = why === "denied" ? "Allow microphone permission in your browser settings." : "Recording is not supported in this browser.";
-          }
+            recMsg.textContent = why === "denied" ? "Allow microphone permission to record." : "Recording not available here.";
+          },
+          onStop: () => { recStop = null; recBtn.textContent = "⏺ Record my answer"; recBtn.classList.remove("mic-on"); }
         });
       };
-      playBtn.onclick = () => { if (recUrl) { hush(); new Audio(recUrl).play().catch(() => {}); } };
+      if (playBtn) playBtn.onclick = () => {
+        if (!recUrl) return;
+        if (typeof hush === "function") hush();
+        new Audio(recUrl).play().catch(() => {});
+      };
     }
 
-    // Gap / Fix reveal one-by-one
+    // One-at-a-time reveal (gap / fix)
     v.querySelectorAll("[data-rv]").forEach(b => b.onclick = () => {
-      if (b.classList.contains("open")) return;
-      b.classList.add("open");
-      b.insertAdjacentHTML("beforeend", `<em>${esc(b.dataset.right)}</em>`);
-      cheer(b);
-      const id = b.dataset.rv, at = kKey, r = rv[id] || 0;
+      const id = b.dataset.rv, r = rv[id] || 0;
+      if (rvOpen[id] === r) return;
       rvOpen[id] = r;
-      setTimeout(() => {
-        if (S.view === "kid" && kKey === at && (rv[id] || 0) === r) {
-          rv[id] = r + 1;
-          const total = id === "gap" ? (w.gap || []).length : (w.fix || []).length;
-          if (rv[id] >= total) markDone(kidId, w.n, id);
-          render();
-        }
-      }, 1500);
+      speak(b.dataset.right); cheer(b); render();
+      setTimeout(() => { rv[id] = r + 1; delete rvOpen[id]; render(); }, 1500);
     });
 
-    // Manual "I did it" button
+    // Manual "I did it" badge
     v.querySelectorAll("[data-kdone]").forEach(b => b.onclick = () => {
       markDone(kidId, w.n, b.dataset.kdone);
       cheer(b);
-      render();
-    });
-
-    // Launch Practice games (unlocked!)
-    v.querySelectorAll("[data-kplay]").forEach(b => b.onclick = () => {
-      runCleanups();
-      S.view = "skills";
-      S.sk = Object.assign({ tab: 0 }, S.sk, { kid: kidId, mod: "" });
-      save(); render(); scrollTo({ top: 0 });
+      setTimeout(() => { kStep = Math.min(kStep + 1, 7); render(); }, 600);
     });
   };
 })();

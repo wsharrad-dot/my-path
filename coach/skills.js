@@ -927,4 +927,5 @@
 
   window.skillsView = skillsView;
   window.bindSkills = bindSkills;
+  window.mountVocabWrite = (host, w) => { css(); if (!host) return; host.innerHTML = `<div id="sk-vw"></div>`; vocabWriteBind(host, w || WK()); };
 })();

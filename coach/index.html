@@ -317,6 +317,29 @@ textarea.msg { min-height: 220px; }
 }
 @media (max-width: 560px) { .kids { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* Kid Hub Landing Screen & Live Tablet Sync */
+.khub { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 14px; }
+@media (max-width: 600px) { .khub { grid-template-columns: 1fr; } }
+.khub-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 20px; border: 2px solid var(--line); border-radius: 18px; background: var(--card); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--read); min-height: 136px; transition: transform .12s, border-color .12s; }
+.khub-card:hover { transform: translateY(-2px); border-color: var(--kc, var(--pri)); }
+.khub-card b { font: 700 22px var(--display); }
+.khub-ico { font-size: 38px; line-height: 1; }
+.khub-sub { color: var(--muted); font-size: 15px; }
+.khub-live { border-color: #2563EB; background: #EFF6FF; }
+.khub-hw { border-color: #16A34A; background: #F0FDF4; }
+.khub-prac { border-color: #D97706; background: #FFFBEB; }
+.khub-sk { border-color: #9333EA; background: #FAF5FF; }
+.live-eyes { text-align: center; padding: 12px 6px; }
+.live-icon { font-size: 56px; margin-bottom: 6px; }
+.live-pill { display: inline-block; padding: 6px 16px; border-radius: 999px; background: #FEF3C7; color: #92400E; border: 2px solid #F59E0B; font: 700 16px var(--display); margin-bottom: 10px; }
+.live-pill.practice { background: #DCFCE7; color: #166534; }
+.live-card { border: 2px solid var(--line); border-radius: 14px; background: var(--paper); padding: 14px; margin: 10px auto; max-width: 560px; text-align: left; }
+.live-ro .wcard { cursor: default; pointer-events: none; }
+.lm-links { display: flex; flex-direction: column; gap: 8px; }
+.lm-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.lm-tag { font: 700 14px var(--read); padding: 4px 10px; border: 2px solid var(--line); border-radius: 999px; min-width: 130px; text-align: center; }
+.lm-in { flex: 1; min-width: 180px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 10px; font: 500 13px monospace; background: var(--paper); }
+.btn.eyes-on { background: #DC2626; color: #fff; border-color: #DC2626; }
 </style>
 </head>
 <body>
@@ -337,6 +360,7 @@ textarea.msg { min-height: 220px; }
 <script src="speech.js"></script>
 <script src="coach-speech.js"></script>
 <script src="skills.js"></script>
+<script src="coach-live.js"></script>
 <script src="coach-kid.js"></script>
 <script>
 const W = window.WEEKS, B = window.BLOCKS;
@@ -505,12 +529,25 @@ function soundCheck() {
   };
 }
 
-/* ---------- Hash routing (#kid, #w5, #checks, #progress, etc.) ---------- */
+/* ---------- Hash routing (#kid, #kid-k6&room=..., #w5, #checks, etc.) ---------- */
 function fromHash() {
-  const h = location.hash.slice(1);
+  const raw = location.hash.slice(1);
+  const [h, ...rest] = raw.split("&");
+  const params = new URLSearchParams(rest.join("&") || location.search);
+  const rm = params.get("room");
+  if (rm && window.CoachLive) CoachLive.setRoom(rm);
+  const km = /^kid-(k6|k8|k10)$/.exec(h);
+  if (km) {
+    if (window.CoachLive) CoachLive.setKidLock(km[1]);
+    S.kidModeId = km[1];
+    S.view = "kid";
+    if (window.kidSetMode) kidSetMode("hub");
+    return;
+  }
   const m = /^w(\d{1,2})$/.exec(h);
   if (m && +m[1] >= 1 && +m[1] <= 24) { S.week = +m[1]; S.view = "week"; S.sess = "M"; S.step = 0; }
   else if (["kid", "week", "skills", "checks", "progress", "notes", "placement", "curric", "home"].includes(h)) S.view = h;
+  else if (window.CoachLive && CoachLive.getKidLock()) { S.kidModeId = CoachLive.getKidLock(); S.view = "kid"; }
 }
 fromHash();
 addEventListener("hashchange", () => { fromHash(); save(); render(); });
@@ -522,6 +559,7 @@ function renderViews() {
   if (isChild()) { $("#views").innerHTML = ""; return; }
   const isProg = S.view === "checks" || S.view === "progress";
   const isMore = ["notes", "curric", "placement", "home"].includes(S.view);
+  const liveOn = !!(window.CoachLive && CoachLive.isLiveOn());
   $("#views").innerHTML = `
     <div class="seg">
       <button aria-pressed="${S.view === "week"}" data-v="week">📚 Teach</button>
@@ -529,6 +567,8 @@ function renderViews() {
       <button aria-pressed="${S.view === "skills"}" data-v="skills">🚀 Skills</button>
       <button aria-pressed="${isProg}" data-v="checks">📊 Checks</button>
     </div>
+    <button class="btn sm ${liveOn ? "pri" : "ghost"}" data-action="tablets">${liveOn ? "🟢 Tablets" : "📡 Tablets"}</button>
+    ${liveOn ? `<button class="btn sm ${S.liveEyes ? "eyes-on" : "ghost"}" data-action="eyes">${S.liveEyes ? "👀 Eyes ON" : "👀 Eyes on me"}</button>` : ""}
     <div class="more-wrap">
       <button class="btn ghost sm" id="moreBtn" aria-expanded="${moreOpen}">${isMore ? "More ✓ ▾" : "More ▾"}</button>
       <div class="more-menu" id="moreMenu" ${moreOpen ? "" : "hidden"}>
@@ -546,9 +586,23 @@ function renderViews() {
     if (!b) return;
     moreOpen = false;
     if (b.dataset.action === "sound") { soundCheck(); return; }
+    if (b.dataset.action === "tablets" && window.CoachLive) {
+      CoachLive.openTeacherModal(on => {
+        if (on) CoachLive.pushState({ w: S.week, s: S.sess, i: S.step, eyes: !!S.liveEyes }, true);
+        renderViews();
+      });
+      return;
+    }
+    if (b.dataset.action === "eyes" && window.CoachLive) {
+      S.liveEyes = !S.liveEyes;
+      save();
+      CoachLive.pushState({ w: S.week, s: S.sess, i: S.step, eyes: !!S.liveEyes }, true);
+      renderViews();
+      return;
+    }
     S.view = b.dataset.v;
     if (S.view === "kid") location.hash = "kid";
-    else if (location.hash === "#kid") history.replaceState(null, "", location.pathname + location.search);
+    else if (location.hash.startsWith("#kid")) history.replaceState(null, "", location.pathname + location.search);
     save(); render();
   };
 }
@@ -589,6 +643,9 @@ function render() {
   else if (S.view === "curric") v.innerHTML = curricView();
   else v.innerHTML = weekView();
   bindView(v);
+  if (S.view === "week" && window.CoachLive && CoachLive.isLiveOn()) {
+    CoachLive.pushState({ w: S.week, s: S.sess, i: S.step, eyes: !!S.liveEyes });
+  }
 }
 
 /* ---------- Home listening ---------- */
