@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vowel Quest — Interactive Phonics Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./assets/index-Cchj-aQZ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BUnxN-GP.css">
+</head>
+<body>
+  <!-- Calm Sky & Hills Backdrop -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="sun-orb"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <svg class="hills-layer" viewBox="0 0 1440 220" preserveAspectRatio="none">
+      <path d="M0,165 Q340,105 720,165 T1440,145 L1440,220 L0,220 Z" fill="#6ee7b7" opacity="0.65"></path>
+      <path d="M0,192 Q420,145 860,190 T1440,170 L1440,220 L0,220 Z" fill="#34d399" opacity="0.85"></path>
+    </svg>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Minimal Top Bar with Collapsible Teacher Controls -->
+  <header class="teacher-bar">
+    <div class="bar-group">
+      <a id="btnBackParent" class="btn-3d btn-white btn-sm" href="../parent.html" hidden style="display:none; text-decoration:none;">← Progress Card</a>
+      <button class="brand-badge" onclick="goHome()" title="Back to 5-Step Adventure Map">
+        <span>🦉</span>
+        <span>Vowel Quest</span>
+      </button>
+      <button class="btn-3d btn-white btn-sm" onclick="openHub('matrix')" title="Open Phonics & Blending Table">🧩 Blending Table</button>
+    </div>
+
+    <div class="bar-group">
+      <div class="star-pill" title="Spendable Stars"><span>⭐</span><span id="topStars">0</span></div>
+      <button class="btn-3d btn-gold btn-sm" onclick="openScreen('trophy')">🏆 Trophy</button>
+      <button id="btnSfx" class="ctrl-toggle on" onclick="toggleSfx()" title="Toggle Sound Effects">🔊</button>
+
+      <!-- Collapsible Teacher Controls Popover -->
+      <div class="teacher-menu-wrap">
+        <button id="btnTeacherMenu" class="ctrl-toggle" onclick="toggleTeacherMenu(event)" title="Teacher Controls">
+          ⚙️ Teacher
+        </button>
+
+        <div id="teacherPopover" class="teacher-popover" onclick="event.stopPropagation()">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-family:var(--font-display); font-size:1.05rem; color:#0f172a;">⚙️ Teacher Controls</strong>
+            <button class="ctrl-pill" onclick="closeTeacherMenu()">✕</button>
+          </div>
+
+          <div class="pop-row">
+            <span class="pop-label">Grade Level</span>
+            <div class="ctrl-pill-group" role="group" aria-label="Grade Level">
+              <button id="btnGrade1" class="ctrl-pill active" onclick="setGrade(1)">1st Grade</button>
+              <button id="btnGrade2" class="ctrl-pill" onclick="setGrade(2)">2nd Grade</button>
+            </div>
+          </div>
+
+          <div class="pop-row">
+            <span class="pop-label">Vowel Filter (Games &amp; Table)</span>
+            <div class="ctrl-pill-group" role="group" aria-label="Vowel Filter">
+              <button id="vf-ALL" class="ctrl-pill active" onclick="setVowelFilter('ALL')">All</button>
+              <button id="vf-A" class="ctrl-pill v-A" onclick="setVowelFilter('A')">A</button>
+              <button id="vf-E" class="ctrl-pill v-E" onclick="setVowelFilter('E')">E</button>
+              <button id="vf-I" class="ctrl-pill v-I" onclick="setVowelFilter('I')">I</button>
+              <button id="vf-O" class="ctrl-pill v-O" onclick="setVowelFilter('O')">O</button>
+              <button id="vf-U" class="ctrl-pill v-U" onclick="setVowelFilter('U')">U</button>
+            </div>
+          </div>
+
+          <div class="pop-row">
+            <span class="pop-label">Classroom Options</span>
+            <div class="pop-actions">
+              <button id="btnShowWords" class="ctrl-toggle on" onclick="toggleShowWords()">📖 Words: ON</button>
+              <button id="btnUnlockAll" class="ctrl-toggle" onclick="toggleUnlockAll()">🔓 Unlock All: OFF</button>
+            </div>
+          </div>
+
+          <div class="pop-row">
+            <span class="pop-label">English Voice</span>
+            <select id="voiceSelect" class="voice-select" style="max-width:100%; width:100%;" onchange="setSelectedVoice(this.value)" aria-label="Select English Voice">
+              <option value="">🎙️ Auto Voice</option>
+            </select>
+          </div>
+
+          <div class="pop-row">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="pop-label">Speech Speed (Default: Slow)</span>
+              <span id="speedValBadge" class="speed-val-badge">0.65x</span>
+            </div>
+            <div class="ctrl-pill-group" style="width:100%; justify-content:space-between;" role="group" aria-label="Speech Speed Presets">
+              <button id="spd-0.55" class="ctrl-pill" onclick="setSpeechRate(0.55, true)">🐢 Very Slow</button>
+              <button id="spd-0.65" class="ctrl-pill active" onclick="setSpeechRate(0.65, true)">🐢 Slow</button>
+              <button id="spd-0.8" class="ctrl-pill" onclick="setSpeechRate(0.8, true)">🚶 Med</button>
+              <button id="spd-0.95" class="ctrl-pill" onclick="setSpeechRate(0.95, true)">🐇 Normal</button>
+            </div>
+            <div class="speed-slider-row">
+              <span style="font-size:0.8rem;">🐢</span>
+              <input id="speedSlider" class="speed-slider" type="range" min="0.45" max="1.15" step="0.05" value="0.65" oninput="setSpeechRate(parseFloat(this.value), false)" onchange="setSpeechRate(parseFloat(this.value), true)" aria-label="Speech Speed Slider" />
+              <span style="font-size:0.8rem;">🐇</span>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid #e2e8f0;">
+            <span style="font-size:0.8rem; font-weight:700; color:#64748b;">Best Streak: <strong id="topStreak">0</strong> 🔥</span>
+            <button class="ctrl-toggle off" onclick="closeTeacherMenu(); openResetModal()">↺ Reset Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Shell -->
+  <main class="app-shell">
+
+    <!-- =====================================================
+         SCREEN 1: 5-STEP LINEAR ADVENTURE MAP
+         ===================================================== -->
+    <section id="screen-home" class="screen active">
+      <div class="home-hero">
+        <div>
+          <h1 class="hero-title">Vowel Quest Adventure!</h1>
+          <p class="hero-subtitle">Complete each island step-by-step to unlock the next quest, collect stickers, and dress up Ollie!</p>
+          <div class="rank-card">
+            <div class="rank-card-top">
+              <span id="homeRankLabel">🌱 Seedling</span>
+              <span id="homeRankStars">0 / 20 ⭐ to next rank</span>
+            </div>
+            <div class="rank-track"><div id="homeRankFill" class="rank-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="owl-wrap">
+          <div id="homeSpeech" class="speech-bubble">Hoo-ray! Start with Step 1: Blending Table Lab to unlock Sound Island!</div>
+          <div id="homeOwlMount"></div>
+        </div>
+      </div>
+
+      <div class="quest-path-wrap">
+        <div class="quest-path-header">
+          <div class="quest-path-title">🗺️ 5-Step Adventure Path</div>
+          <div id="pathProgressBadge" style="font-family:var(--font-display); font-weight:700; color:#0284c7;">
+            Steps Completed: 0 / 5
+          </div>
+        </div>
+        <div id="stepPathRow" class="step-path-row"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCREEN 2: PHONICS & BLENDING TABLE HUB (4 TABS)
+         ===================================================== -->
+    <section id="screen-chart" class="screen">
+      <div class="panel-card">
+        <div class="screen-header">
+          <div class="screen-title">🧩 Phonics &amp; Blending Lab</div>
+          <div class="bar-group">
+            <div id="step1HeaderGoal"></div>
+            <button class="btn-3d btn-white btn-sm" onclick="goHome()">🗺️ Map</button>
+          </div>
+        </div>
+
+        <div class="tab-row" role="tablist">
+          <button id="chartTab-matrix" class="tab-btn active" onclick="switchChartTab('matrix')">🧩 Blending Table</button>
+          <button id="chartTab-alpha" class="tab-btn" onclick="switchChartTab('alpha')">🔤 A–Z</button>
+          <button id="chartTab-short" class="tab-btn" onclick="switchChartTab('short')">👏 Short Vowels</button>
+          <button id="chartTab-long" class="tab-btn" onclick="switchChartTab('long')">👐 Long Vowels</button>
+        </div>
+
+        <div id="chartContent"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCREEN 3: INTERACTIVE GAME STAGE (STEPS 2–5)
+         ===================================================== -->
+    <section id="screen-game" class="screen">
+      <div class="game-hud">
+        <div class="bar-group">
+          <button class="btn-3d btn-white btn-sm" onclick="goHome()">🗺️ Map</button>
+          <div id="gameModeTitle" style="font-family:var(--font-display); font-size:1.15rem; font-weight:700; color:#0f172a;">
+            Sound Island
+          </div>
+        </div>
+        <div id="progressTrack" class="progress-track"></div>
+        <div id="streakPill" class="streak-pill">
+          <span>🔥</span><span id="streakText">Streak: 0</span>
+        </div>
+      </div>
+
+      <div class="game-layout">
+        <aside class="mascot-sidebar">
+          <div id="gameSpeech" class="speech-bubble">Listen closely and pick the answer!</div>
+          <div id="gameOwlMount"></div>
+        </aside>
+        <div id="gameStage" class="game-stage"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCREEN 4: TROPHY ROOM (STICKERS & OLLIE DRESS-UP)
+         ===================================================== -->
+    <section id="screen-trophy" class="screen">
+      <div class="panel-card">
+        <div class="screen-header">
+          <div class="screen-title">🏆 Explorer Trophy Room</div>
+          <button class="btn-3d btn-white btn-sm" onclick="goHome()">🗺️ Back to Map</button>
+        </div>
+
+        <div class="tab-row">
+          <button id="trophyTab-stickers" class="tab-btn active" onclick="switchTrophyTab('stickers')">🌟 Sticker Album</button>
+          <button id="trophyTab-dressup" class="tab-btn" onclick="switchTrophyTab('dressup')">🦉 Dress Up Ollie</button>
+        </div>
+
+        <div id="trophyContent"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- End-of-Round Treasure Chest Modal -->
+  <div id="chestModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Treasure Chest Reward">
+    <div class="modal-box" id="chestModalBody"></div>
+  </div>
+
+  <!-- Live Speech Recognition Feedback Toast -->
+  <div id="micToast" class="mic-toast" role="status" aria-live="polite">
+    <span id="micToastIcon">🎤</span>
+    <span id="micToastText">Listening...</span>
+  </div>
+
+  <!-- Custom Reset Progress Confirmation Modal -->
+  <div id="resetModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Reset Progress">
+    <div class="modal-box">
+      <div style="font-size:3rem; margin-bottom:6px;">↺</div>
+      <h2 style="font-family:var(--font-display); font-size:1.6rem; color:#0f172a; margin-bottom:8px;">Reset All Progress?</h2>
+      <p style="font-weight:700; color:#475569; margin-bottom:18px;">
+        This clears stars, unlocked steps, filled blends, stickers, and Ollie's hats.
+      </p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button class="btn-3d btn-white" onclick="closeResetModal()">Cancel</button>
+        <button class="btn-3d btn-coral" onclick="confirmResetProgress()">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

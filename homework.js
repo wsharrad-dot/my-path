@@ -593,12 +593,27 @@
         ) : null
       ) : null;
 
+      const vqHref = `vowelquest/?grade=${kid && kid.grade === 2 ? 2 : 1}&back=1`;
+      const vowelQuestCard = h('section', { class: 'glass' },
+        h('p', { class: 'lab' }, 'Bonus Reading Practice'),
+        h('div', { class: 'hw-list', style: 'margin-top:8px' },
+          h('a', { class: 'hw-item', href: vqHref, style: 'text-decoration:none;color:inherit' },
+            h('span', { class: 'hw-ic', 'aria-hidden': 'true' }, '🦉'),
+            h('span', { class: 'hw-info' },
+              h('b', {}, 'Vowel Quest · Reading & Blending'),
+              h('small', {}, 'Short & long vowels, read aloud, and record your voice')
+            ),
+            h('span', { class: 'hw-pill' }, 'Play →')
+          )
+        )
+      );
+
       const refCard = openRefLink ? h('section', { class: 'glass hw-ref' },
         h('p', {}, 'Need this week\'s summary, videos, or worksheets?'),
         openRefLink('Week summary')
       ) : null;
 
-      host.replaceChildren(...[topCard, listCard, nextTestCard, refCard].filter(Boolean));
+      host.replaceChildren(...[topCard, listCard, nextTestCard, vowelQuestCard, refCard].filter(Boolean));
     }
 
     // ---------- Runner 1: Phonics & Practice (3D Blocks w/ recorded clips -> Practice checks) ----------
