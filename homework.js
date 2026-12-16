@@ -354,6 +354,7 @@
     clipTimers = [];
     for (const a of clipCache.values()) { try { a.pause(); a.currentTime = 0; } catch (e) {} }
   }
+  HW.playPhonicsClip = playPhonicsClip;
   function playPhonicsClip(part) {
     stopClips();
     const ids = clipIdsForPart(part);
@@ -374,7 +375,7 @@
     if (!dataPromise) {
       dataPromise = fetch('home.html')
         .then(r => (r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status))))
-        .then(html => ({ weeks: extractWeeks(html), playPics: extractPlayPics(html) }))
+        .then(html => ({ weeks: extractWeeks(html), sciWeeks: g.PInfographic ? g.PInfographic.extractScienceWeeks(html) : { 1: [], 2: [] }, playPics: extractPlayPics(html) }))
         .catch(() => null);
     }
     return dataPromise;

@@ -55,7 +55,7 @@
 
   // ---------- DOM ----------
   const root = document.getElementById('app');
-  const st = { view: 'boot', tab: 'home', data: null, kid: 0, msg: '', packs: {}, hwTask: null, homeWeeks: null, weekByGrade: {} };
+  const st = { view: 'boot', tab: 'home', data: null, kid: 0, msg: '', packs: {}, hwTask: null, homeWeeks: null, sciWeeks: null, playPics: {}, weekByGrade: {}, sciByGrade: {}, igSub: 'english' };
   let hwUnmount = null;
 
   function goToTab(tab, hwTask) {
@@ -136,7 +136,7 @@
   function ensureHomeWeeks() {
     if (st.homeWeeks || !g.PHomework || !g.PHomework.loadHomeData) return;
     g.PHomework.loadHomeData().then(res => {
-      if (res && res.weeks) { st.homeWeeks = res.weeks; if (st.view === 'main' && (st.tab === 'home' || st.tab === 'tips')) render(); }
+      if (res && res.weeks) { st.homeWeeks = res.weeks; st.sciWeeks = res.sciWeeks || { 1: [], 2: [] }; st.playPics = res.playPics || {}; if (st.view === 'main' && (st.tab === 'home' || st.tab === 'tips')) render(); }
     });
   }
 
@@ -193,6 +193,17 @@
 
     const out = [
       hero,
+      g.PInfographic && g.PInfographic.renderCard ? g.PInfographic.renderCard({
+        grade: k.grade,
+        enItem: wkItem,
+        enIndex: wkItem ? Math.max(0, gradeWeeks.findIndex(x => x.key === wkItem.key)) : 0,
+        sciList: (st.sciWeeks && st.sciWeeks[String(k.grade)]) || [],
+        sciKey: st.sciByGrade[k.grade] || null,
+        subject: st.igSub,
+        playPics: st.playPics,
+        onSubjectChange: sub => { st.igSub = sub; render(); },
+        onSciWeekChange: key => { st.sciByGrade[k.grade] = key; render(); },
+      }) : null,
       h('section', { class: 'glass', 'aria-labelledby': 'ts' }, h('h2', { class: 'lab', id: 'ts' }, k.name, ' · term so far'),
         h('div', { class: 'rings' }, ring('English', ov && ov.english ? ov.english.pct : null, 'eng', 'ge'), ring('Science', ov && ov.science ? ov.science.pct : null, 'sci', 'gs')),
         (upd => upd && h('p', { class: 'upd' }, upd))(ov ? P.updated(ov.at, fmt) : "Shows after your teacher's next update.")),

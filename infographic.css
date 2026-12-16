@@ -1,0 +1,532 @@
+/* Weekly Bilingual Visual Infographic for parent.html (Home tab) */
+
+.ig-wrap {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ig-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ig-head-txt {
+  min-width: 0;
+}
+
+.ig-head-ar {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+  margin-top: 2px;
+  line-height: 1.45;
+}
+
+.ig-sub-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 14px;
+  background: rgba(118, 118, 128, .14);
+  gap: 2px;
+}
+
+.ig-sub-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+  color: #46423d;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .16s ease, color .16s ease, box-shadow .16s ease;
+}
+
+.ig-sub-btn[aria-pressed="true"] {
+  background: #fff;
+  color: var(--bronze);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 0 0 .5px rgba(0, 0, 0, .05);
+}
+
+.ig-mode-sci .ig-sub-btn[aria-pressed="true"] {
+  color: var(--sage);
+}
+
+.ig-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Bilingual tile header */
+.ig-tile-hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ig-lbl-en {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--bronze);
+}
+
+.ig-lbl-ar {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* Big Question Banner */
+.ig-banner {
+  border-radius: 16px;
+  padding: 13px 14px;
+  background: linear-gradient(135deg, rgba(184, 119, 63, .14), rgba(255, 244, 230, .82));
+  border: 1px solid rgba(184, 119, 63, .22);
+}
+
+.ig-banner-sci {
+  background: linear-gradient(135deg, rgba(47, 122, 79, .14), rgba(235, 248, 240, .86));
+  border-color: rgba(47, 122, 79, .24);
+}
+
+.ig-banner-sci .ig-lbl-en,
+.ig-mode-sci .ig-lbl-en {
+  color: var(--sage);
+}
+
+.ig-sci-title {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -.015em;
+  color: var(--ink);
+}
+
+.ig-eq {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--ink);
+}
+
+/* 2-col Bento row for Phonics + Sight Words */
+.ig-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 440px) {
+  .ig-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Base Tile */
+.ig-tile {
+  border-radius: 16px;
+  padding: 12px 13px;
+  background: rgba(255, 255, 255, .76);
+  border: 1px solid rgba(255, 255, 255, .92);
+  box-shadow: 0 4px 14px -8px rgba(60, 40, 20, .2);
+}
+
+.ig-phonics {
+  background: linear-gradient(180deg, rgba(255, 250, 242, .92), rgba(255, 255, 255, .78));
+  border-color: rgba(184, 119, 63, .2);
+}
+
+.ig-hfw {
+  background: linear-gradient(180deg, rgba(242, 250, 245, .92), rgba(255, 255, 255, .78));
+  border-color: rgba(47, 122, 79, .2);
+}
+
+.ig-hfw .ig-lbl-en {
+  color: var(--sage);
+}
+
+/* Phonics Sound Badges */
+.ig-sound-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 7px;
+}
+
+.ig-sound-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 0 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(138, 84, 40, .28);
+  background: linear-gradient(135deg, #8A5428, #B8773F);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 10px -4px rgba(138, 84, 40, .55);
+}
+
+.ig-sound-pill i {
+  font-style: normal;
+  font-size: 12px;
+  opacity: .9;
+}
+
+.ig-sound-desc {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+/* Word Chips */
+.ig-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ig-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 11px;
+  border: 1px solid rgba(138, 84, 40, .22);
+  background: rgba(255, 255, 255, .95);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .12s ease, background .12s ease;
+}
+
+.ig-chip:active,
+.ig-sound-pill:active,
+.ig-v-card:active,
+.ig-gram-ex:active {
+  transform: scale(.96);
+}
+
+.ig-chip i {
+  font-style: normal;
+  font-size: 12px;
+  opacity: .9;
+}
+
+.ig-chip-sage {
+  border-color: rgba(47, 122, 79, .26);
+  background: rgba(244, 252, 247, .96);
+  color: #1c4c30;
+}
+
+/* Picture Vocabulary Grid */
+.ig-vocab-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 420px) {
+  .ig-vocab-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ig-v-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(138, 84, 40, .14);
+  background: rgba(255, 255, 255, .92);
+  text-align: left;
+  cursor: pointer;
+  transition: transform .12s ease, border-color .15s ease;
+}
+
+.ig-mode-sci .ig-v-card {
+  border-color: rgba(47, 122, 79, .18);
+}
+
+.ig-v-thumb {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #FFF3E2, #F4E6D3);
+  display: grid;
+  place-items: center;
+}
+
+.ig-mode-sci .ig-v-thumb {
+  background: linear-gradient(135deg, #E3F4EA, #D2EBDC);
+}
+
+.ig-v-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ig-v-fb {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--bronze);
+}
+
+.ig-mode-sci .ig-v-fb {
+  color: var(--sage);
+}
+
+.ig-v-txt {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ig-v-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ig-v-word {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+  text-transform: capitalize;
+}
+
+.ig-v-sp {
+  font-size: 13px;
+  opacity: .9;
+}
+
+.ig-v-ar {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--bronze);
+  line-height: 1.45;
+  text-align: right;
+}
+
+.ig-mode-sci .ig-v-ar {
+  color: var(--sage);
+}
+
+.ig-v-en {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+/* Grammar Tile */
+.ig-grammar {
+  background: linear-gradient(180deg, rgba(248, 246, 255, .9), rgba(255, 255, 255, .82));
+  border-color: rgba(88, 76, 152, .18);
+}
+
+.ig-grammar .ig-lbl-en {
+  color: #494284;
+}
+
+.ig-gram-title {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.ig-gram-desc {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 3px;
+  line-height: 1.4;
+}
+
+.ig-gram-ex {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(73, 66, 132, .22);
+  background: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2f2a57;
+  cursor: pointer;
+}
+
+.ig-gram-ex i {
+  font-style: normal;
+  font-size: 13px;
+  opacity: .9;
+}
+
+/* Science Picker Bar */
+.ig-sci-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ig-sci-lbl {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sage);
+}
+
+.ig-sci-select {
+  flex: 1;
+  min-width: 180px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(47, 122, 79, .28);
+  background: rgba(255, 255, 255, .92);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* Science Facts List */
+.ig-fact-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ig-fact-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(242, 250, 245, .86);
+  border: 1px solid rgba(47, 122, 79, .14);
+}
+
+.ig-fact-num {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--sage);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.ig-fact-txt {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--ink);
+}
+
+.ig-fact-sp {
+  min-width: 36px;
+  min-height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .9);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* Home Tip / Family Activity */
+.ig-home-tip {
+  background: linear-gradient(135deg, rgba(255, 246, 232, .94), rgba(255, 255, 255, .84));
+  border-color: rgba(184, 119, 63, .22);
+}
+
+.ig-home-sci {
+  background: linear-gradient(135deg, rgba(238, 249, 242, .94), rgba(255, 255, 255, .84));
+  border-color: rgba(47, 122, 79, .22);
+}
+
+.ig-ar-body {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink);
+  text-align: right;
+}
+
+.ig-task-box {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(138, 84, 40, .2);
+}
+
+.ig-home-sci .ig-task-box {
+  border-top-color: rgba(47, 122, 79, .22);
+}
+
+.ig-task-en {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.ig-task-ar {
+  font-size: 14px;
+  color: #3f3b36;
+}
+
+/* Tap-to-hear pulse feedback */
+.ig-pulse {
+  animation: ig-pop .28s ease-out;
+}
+
+@keyframes ig-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(.94); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ig-pulse { animation: none; }
+  .ig-chip:active, .ig-sound-pill:active, .ig-v-card:active, .ig-gram-ex:active { transform: none; }
+}
