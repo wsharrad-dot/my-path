@@ -495,7 +495,9 @@
       if (micHost && micOn) {
         CoachSpeech.mountWordCheck(micHost, {
           word: cur.raw,
+          vocab: list.map(it => it.word),
           relaxed: AGE() === 0,
+          softUnlockAfter: 3,
           onPass: () => {
             VW_SAID[sKey(cur)] = true;
             const nxt = list.findIndex(it => !VW_SAID[sKey(it)]);
@@ -621,7 +623,9 @@
         if (micHost && micOn) {
           CoachSpeech.mountWordCheck(micHost, {
             word: curItem.word,
+            vocab: list.map(it => it.word),
             relaxed: AGE() === 0,
+            softUnlockAfter: 3,
             onPass: () => {
               saidOk = true;
               VW_SAID[doneKey(curItem)] = true;

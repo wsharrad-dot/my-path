@@ -416,11 +416,14 @@
     const wordMic = $("#kidWordMic", v);
     const coreLimit = lvl === 0 ? 6 : 8;
     const coreWords = w.words.slice(0, coreLimit).map(x => x[0]);
+    const weekVocab = w.words.map(x => x[0]);
     const mountW = word => {
       if (!wordMic || !window.CoachSpeech) return;
       CoachSpeech.mountWordCheck(wordMic, {
         word,
+        vocab: weekVocab,
         relaxed: lvl === 0,
+        softUnlockAfter: 3,
         onPass: () => {
           markWordSaid(kidId, w.n, word);
           const sm = getSaidWords(kidId, w.n);
@@ -445,9 +448,12 @@
     // Sound of the week mic check
     const sndMic = $("#kidSoundMic", v);
     if (sndMic && window.CoachSpeech && sndMic.dataset.word) {
+      const sndVocab = [...[...v.querySelectorAll("[data-sndpick]")].map(b => b.dataset.sndpick), ...weekVocab];
       const bindSnd = word => CoachSpeech.mountWordCheck(sndMic, {
         word,
+        vocab: sndVocab,
         relaxed: lvl === 0,
+        softUnlockAfter: 3,
         onPass: () => { markDone(kidId, w.n, "sound"); },
         onMiss: wd => addTricky(kidId, wd)
       });
@@ -475,8 +481,10 @@
     // Tricky words mic check
     const trMic = $("#kidTrickyMic", v);
     if (trMic && window.CoachSpeech && trMic.dataset.word) {
+      const trVocab = [...[...v.querySelectorAll("[data-tricky]")].map(b => b.dataset.tricky), ...weekVocab];
       const bindTr = word => CoachSpeech.mountWordCheck(trMic, {
         word,
+        vocab: trVocab,
         relaxed: lvl === 0,
         onPass: wd => { removeTricky(kidId, wd); setTimeout(() => render(), 600); }
       });

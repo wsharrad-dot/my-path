@@ -33,24 +33,46 @@
     return d + (a.length - i) + (b.length - j) <= 1;
   }
 
-  function oralMatch(heard, word, relaxed, strict) {
+  function buildGrammar(items) {
+    const out = [];
+    const seen = new Set();
+    const add = tok => {
+      if (tok && !seen.has(tok)) { seen.add(tok); out.push(tok); }
+    };
+    (Array.isArray(items) ? items : [items]).forEach(raw => {
+      const cleaned = String(raw || "").replace(/ → .*/, "").toLowerCase().replace(/[’']/g, "'");
+      const words = cleaned.split(/\s+/).map(w => w.replace(/[^a-z0-9'-]/g, "").replace(/^['-]+|['-]+$/g, "")).filter(Boolean);
+      words.forEach(w => {
+        add(w);
+        const norm = oralNorm(w);
+        if (norm && norm !== w) add(norm);
+      });
+      if (words.length > 1) add(words.join(" "));
+    });
+    if (!out.length) return null;
+    out.push("[unk]");
+    return out;
+  }
+
+  function oralMatch(heard, word, relaxed, strict, avoid) {
     const h = oralNorm(heard), w = oralNorm(word);
     if (!h || !w) return false;
     if (h === w || ORAL_SAME.some(g => g.includes(h) && g.includes(w))) return true;
     if (strict) return false;
+    if (avoid && avoid.has(h)) return false;
     const minLen = relaxed ? 4 : 5;
-    return Math.max(h.length, w.length) >= minLen && oralNear(h, w);
+    return w.length >= minLen && oralNear(h, w);
   }
 
-  function matchPhrase(heardText, targetPhrase, relaxed, strict) {
+  function matchPhrase(heardText, targetPhrase, relaxed, strict, avoid) {
     const targetWords = String(targetPhrase || "").replace(/ → .*/, "").split(/\s+/).map(oralNorm).filter(Boolean);
     const heardWords = String(heardText || "").split(/\s+/).map(oralNorm).filter(t => t && !ORAL_FILL.has(t));
     if (!targetWords.length || !heardWords.length) return false;
-    if (targetWords.length === 1) return heardWords.some(h => oralMatch(h, targetWords[0], relaxed, strict));
+    if (targetWords.length === 1) return heardWords.some(h => oralMatch(h, targetWords[0], relaxed, strict, avoid));
     // Multi-word phrase (e.g. "wake up", "wash hands"): every target word matched in order
     let ti = 0;
     for (const h of heardWords) {
-      if (oralMatch(h, targetWords[ti], relaxed, strict)) ti++;
+      if (oralMatch(h, targetWords[ti], relaxed, strict, avoid)) ti++;
       if (ti >= targetWords.length) return true;
     }
     return false;
@@ -254,8 +276,10 @@
           }
           return best;
         };
+        const grammar = buildGrammar(words);
         stopFn = listen({
           maxAlternatives: 5,
+          grammar,
           onStatus: s => {
             if (!running) return;
             status = s;
@@ -336,34 +360,54 @@
   }
 
   // Mount a single-word Pronunciation Mic Check button inside a card/panel.
-  function mountWordCheck(host, { word, relaxed = false, onPass, onMiss }) {
+  function mountWordCheck(host, { word, vocab = null, relaxed = false, softUnlockAfter = 0, onPass, onMiss }) {
     if (!host) return;
-    let listening = false, ready = false, heard = "", msg = "", passed = false;
+    let listening = false, ready = false, heard = "", msg = "", passed = false, misses = 0;
     const clean = String(word || "").replace(/ → .*/, "");
+    const vocabList = Array.isArray(vocab) ? vocab : [];
+    const grammar = buildGrammar([clean, ...vocabList]);
+    const targetNorms = new Set(clean.split(/\s+/).map(oralNorm).filter(Boolean));
+    const avoid = new Set();
+    vocabList.forEach(item => {
+      String(item || "").replace(/ → .*/, "").split(/\s+/).map(oralNorm).filter(Boolean).forEach(tok => {
+        const isTarget = targetNorms.has(tok) || [...targetNorms].some(tw => ORAL_SAME.some(g => g.includes(tok) && g.includes(tw)));
+        if (!isTarget) avoid.add(tok);
+      });
+    });
+    const canSoftUnlock = () => softUnlockAfter > 0 && !passed && misses >= softUnlockAfter;
     const btnLabel = () => listening ? (ready ? "🔴 Speak now!" : "⏳ Starting mic…") : passed ? "✓ Said it!" : "🎤 Say it";
     const syncUI = () => {
       if (!host.isConnected) return;
       const btn = host.querySelector('[data-wc="mic"]');
+      const skipBtn = host.querySelector('[data-wc="skip"]');
       const hEl = host.querySelector(".wc-heard");
       const mEl = host.querySelector(".wc-msg");
       if (btn) {
         btn.className = `btn sm ${listening ? "mic-on" : passed ? "pri" : "ghost"}`;
         btn.textContent = btnLabel();
       }
+      if (skipBtn) skipBtn.hidden = !canSoftUnlock();
       if (hEl) { hEl.textContent = heard ? `“${heard}”` : ""; hEl.hidden = !heard; }
       if (mEl) { mEl.textContent = msg || ""; mEl.hidden = !msg; }
     };
     const checkHit = (t, alts) => {
       const list = alts && alts.length ? alts : (t ? [t] : []);
-      return list.some(x => matchPhrase(x, clean, relaxed, true));
+      return list.some(x => matchPhrase(x, clean, true, false, avoid));
     };
     const draw = () => {
       if (!host.isConnected) return;
       host.innerHTML = `<div class="wc-bar">
         ${hasMicAPI() ? `<button type="button" class="btn sm ${listening ? "mic-on" : passed ? "pri" : "ghost"}" data-wc="mic">${btnLabel()}</button>` : ""}
+        ${softUnlockAfter > 0 ? `<button type="button" class="btn sm ghost" data-wc="skip"${canSoftUnlock() ? "" : " hidden"}>Continue anyway →</button>` : ""}
         <span class="wc-heard"${heard ? "" : " hidden"}>${heard ? `“${escHtml(heard)}”` : ""}</span>
         <span class="wc-msg"${msg ? "" : " hidden"}>${escHtml(msg)}</span>
       </div>`;
+      const skipBtn = host.querySelector('[data-wc="skip"]');
+      if (skipBtn) skipBtn.onclick = () => {
+        stopAll(); passed = true; listening = false; ready = false; msg = "Moved on — we'll practice this again!";
+        syncUI();
+        if (onPass) onPass(clean, { soft: true });
+      };
       const btn = host.querySelector('[data-wc="mic"]');
       if (btn) btn.onclick = () => {
         if (listening) { stopAll(); listening = false; ready = false; syncUI(); return; }
@@ -372,6 +416,7 @@
         const stop = listen({
           single: true,
           maxAlternatives: 5,
+          grammar,
           onStatus: s => {
             if (!listening) return;
             msg = s;
@@ -395,18 +440,21 @@
             if (!toks.length) return;
             heard = t;
             if (checkHit(t, alts)) {
-              passed = true; listening = false; ready = false; msg = "Great! ⭐"; stopAll();
+              passed = true; misses = 0; listening = false; ready = false; msg = "Great! ⭐"; stopAll();
               if (typeof globalThis.cheer === "function") globalThis.cheer(btn);
               syncUI();
-              if (onPass) onPass(clean);
+              if (onPass) onPass(clean, { soft: false });
             } else {
+              misses++;
               // Keep mic live in local Vosk mode so child can immediately say it again without re-tapping!
               if (globalThis.MPSpeech && globalThis.MPSpeech.isLocalReady && globalThis.MPSpeech.isLocalReady()) {
-                msg = "Almost! Try saying it again…";
+                msg = canSoftUnlock() ? "Still tricky? Try again or tap Continue anyway →" : "Almost! Try saying it again…";
                 syncUI();
                 if (onMiss) onMiss(clean);
               } else {
-                listening = false; ready = false; msg = "Almost! Tap 🔊 and try again."; stopAll();
+                listening = false; ready = false;
+                msg = canSoftUnlock() ? "Still tricky? Tap 🔊, try again, or Continue anyway →" : "Almost! Tap 🔊 and try again.";
+                stopAll();
                 syncUI();
                 if (onMiss) onMiss(clean);
               }
@@ -429,7 +477,7 @@
   const escHtml = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   globalThis.CoachSpeech = {
-    oralNorm, oralMatch, matchPhrase, oralHear, oralSkip, readScore,
+    oralNorm, buildGrammar, oralMatch, matchPhrase, oralHear, oralSkip, readScore,
     hasMicAPI, hasRecorderAPI, listen, stopAll, startRecording,
     mountFluency, mountWordCheck
   };

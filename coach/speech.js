@@ -194,6 +194,9 @@
 
       const gram = Array.isArray(h.grammar) && h.grammar.length ? JSON.stringify(h.grammar) : undefined;
       rec = gram ? new model.KaldiRecognizer(ctx.sampleRate, gram) : new model.KaldiRecognizer(ctx.sampleRate);
+      if (h.maxAlternatives && typeof rec.setMaxAlternatives === "function") {
+        try { rec.setMaxAlternatives(h.maxAlternatives); } catch (e) {}
+      }
 
       rec.on("partialresult", msg => {
         if (over) return;
@@ -202,8 +205,17 @@
       });
       rec.on("result", msg => {
         if (over) return;
-        const t = (msg && msg.result && msg.result.text || "").replace(/\[unk\]/g, "").trim();
-        if (t && h.onFinal) h.onFinal(t, [t]);
+        const res = msg && msg.result;
+        const alts = [];
+        if (res && Array.isArray(res.alternatives)) {
+          res.alternatives.forEach(a => {
+            const tx = String(a && a.text || "").replace(/\[unk\]/g, "").trim();
+            if (tx && !alts.includes(tx)) alts.push(tx);
+          });
+        }
+        const t = (res && res.text || "").replace(/\[unk\]/g, "").trim() || alts[0] || "";
+        if (t && !alts.includes(t)) alts.unshift(t);
+        if (t && h.onFinal) h.onFinal(t, alts.length ? alts : [t]);
       });
 
       src = ctx.createMediaStreamSource(stream);
