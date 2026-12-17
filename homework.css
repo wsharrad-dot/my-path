@@ -78,10 +78,10 @@
 .fl-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 .fl-stat { font-size: 13px; font-weight: 700; color: var(--bronze); }
 .fl-words { display: flex; flex-wrap: wrap; gap: 6px 8px; padding: 14px; border-radius: 16px; background: rgba(255, 255, 255, .86); border: 1px solid rgba(138, 84, 40, .18); line-height: 1.7; font-size: 20px; font-weight: 600; }
-.fl-w { padding: 2px 6px; border-radius: 8px; cursor: pointer; transition: background .15s ease; }
-.fl-w.cur { background: #FFE6B8; outline: 2px solid var(--bronze-2); }
-.fl-w.hit { background: #D7F2E1; color: #1E5F38; }
-.fl-w.skip, .fl-w.miss { background: #FFF0C2; color: #7C5200; }
+.rw, .fl-w { padding: 2px 7px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; transition: background .15s ease, color .15s ease; }
+.rw.cur, .fl-w.cur { background: #FFE6B8; outline: 2px solid var(--bronze-2); }
+.rw.ok, .fl-w.hit { background: #DFF5E7; color: #1D5A36; }
+.rw.miss, .fl-w.skip, .fl-w.miss { background: #FDE8E5; color: var(--err); }
 .fl-bar { display: flex; flex-wrap: wrap; gap: 8px; }
 .fl-msg { font-size: 14px; font-weight: 600; color: var(--muted); }
 .fl-fallback { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(0, 0, 0, .08); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }

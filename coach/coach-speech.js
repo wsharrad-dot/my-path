@@ -109,7 +109,7 @@
   const oralSkip = st => ({ ...st, late: [...st.late, st.at], at: st.at + 1 });
 
   function readScore(words, st, secs, showWpm) {
-    const miss = new Set([...(st.late || []), ...(st.skipped || [])]);
+    const miss = new Set([...(st.late || []), ...(st.lost || [])]);
     const of = words.length;
     let right = 0;
     for (let i = 0; i < Math.min(st.at, of); i++) if (!miss.has(i)) right++;
@@ -217,7 +217,7 @@
     const draw = () => {
       if (!host.isConnected) return cleanup();
       const finished = view.at >= words.length;
-      const missSet = new Set(view.late || []);
+      const missSet = new Set([...(view.late || []), ...(view.lost || [])]);
       const spans = words.map((w, i) => {
         let cls = "rw";
         if (i < view.at) cls += missSet.has(i) ? " miss" : " ok";
@@ -349,7 +349,7 @@
       stopAll(); running = false; stopFn = null;
       const secs = t0 ? (Date.now() - t0) / 1000 : 0;
       const sc = readScore(words, view, secs, showWpm);
-      status = sc.pct >= 80 ? "Awesome reading! 🌟" : "Great effort! Tap any yellow word to hear it, then try again.";
+      status = sc.pct >= 80 ? "Awesome reading! 🌟" : "Great effort! Tap any red word to hear it, then try again.";
       if (typeof globalThis.cheer === "function") globalThis.cheer(host.querySelector(".fl-words"));
       if (onDone) onDone(sc);
       draw();

@@ -967,7 +967,7 @@
         activeCleanup = g.CoachSpeech.mountFluency(flHost, {
           text, relaxed: true, showWpm: true,
           onDone: sc => {
-            const missed = (sc && Array.isArray(sc.missed)) ? sc.missed : [];
+            const missed = (sc && Array.isArray(sc.missedWords)) ? sc.missedWords : [];
             const doneBtn = h('button', {
               type: 'button', class: 'cta solo',
               onclick: () => completeTask(item, 'reading', missed)
