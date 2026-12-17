@@ -1,96 +1,193 @@
-// On-device offline speech recognition for English Coach (Vosk WASM + Cache API),
-// with automatic fallback to browser SpeechRecognition if WASM/model is unavailable.
+// On-device browser speech recognition for English Coach (Whisper tiny.en via Transformers.js),
+// with automatic fallback to browser SpeechRecognition if Whisper/WASM is unavailable.
 // MPSpeech.start({ single, maxAlternatives, grammar, onStatus, onReady, onPartial, onFinal, onEnd }) -> stop() | null.
 (function () {
-  const VOSK_SCRIPT = "https://cdn.jsdelivr.net/npm/vosk-browser@0.0.8/dist/vosk.js";
-  const MODEL_URL = "https://ccoreilly.github.io/vosk-browser/models/vosk-model-small-en-us-0.15.tar.gz";
-  const CACHE_NAME = "ec-vosk-model-v1";
+  const TRANSFORMERS_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3";
+  const MODEL_ID = "Xenova/whisper-tiny.en";
 
-  let scriptPromise = null;
-  let modelPromise = null;
-  let cachedModel = null;
+  let enginePromise = null;
+  let cachedEngine = null;
 
-  function loadVoskScript() {
-    if (globalThis.Vosk && globalThis.Vosk.createModel) return Promise.resolve(globalThis.Vosk);
-    if (scriptPromise) return scriptPromise;
-    scriptPromise = new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = VOSK_SCRIPT;
-      s.async = true;
-      s.onload = () => (globalThis.Vosk && globalThis.Vosk.createModel ? resolve(globalThis.Vosk) : reject(new Error("Vosk global missing")));
-      s.onerror = () => { scriptPromise = null; reject(new Error("Failed to load vosk.js")); };
-      document.head.appendChild(s);
-    });
-    return scriptPromise;
+  function makeWorker() {
+    if (typeof Worker !== "function" || typeof Blob !== "function") return null;
+    const code = `
+      let transcriber = null;
+      let loadedBytes = {};
+      self.onmessage = async (e) => {
+        const { id, type, audio } = e.data || {};
+        try {
+          if (type === "init") {
+            if (!transcriber) {
+              const { pipeline } = await import(${JSON.stringify(TRANSFORMERS_CDN)});
+              transcriber = await pipeline("automatic-speech-recognition", ${JSON.stringify(MODEL_ID)}, {
+                progress_callback: (info) => {
+                  if (!info || !info.file) return;
+                  if (typeof info.loaded === "number" && typeof info.total === "number" && info.total > 0) {
+                    loadedBytes[info.file] = { loaded: info.loaded, total: info.total };
+                    let got = 0, tot = 0;
+                    for (const k in loadedBytes) { got += loadedBytes[k].loaded; tot += loadedBytes[k].total; }
+                    if (tot > 0) self.postMessage({ type: "progress", pct: Math.min(99, Math.round((got / tot) * 100)) });
+                  } else if (typeof info.progress === "number") {
+                    self.postMessage({ type: "progress", pct: Math.min(99, Math.round(info.progress)) });
+                  }
+                }
+              });
+            }
+            self.postMessage({ id, type: "ready" });
+            return;
+          }
+          if (type === "transcribe") {
+            if (!transcriber) throw new Error("Whisper not ready");
+            const out = await transcriber(audio, { return_timestamps: false });
+            self.postMessage({ id, type: "result", text: (out && out.text) || "" });
+          }
+        } catch (err) {
+          self.postMessage({ id, type: "error", message: (err && err.message) || String(err) });
+        }
+      };
+    `;
+    try {
+      const url = URL.createObjectURL(new Blob([code], { type: "application/javascript" }));
+      const w = new Worker(url, { type: "module" });
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 10000);
+      return w;
+    } catch (e) {
+      return null;
+    }
   }
 
-  async function fetchModelBlob(onStatus) {
-    // 1. Check Cache API first (instant on repeat visits & offline)
-    try {
-      if (globalThis.caches) {
-        const cache = await caches.open(CACHE_NAME);
-        const hit = await cache.match(MODEL_URL);
-        if (hit) return await hit.blob();
-      }
-    } catch (e) {}
+  function createWorkerEngine(onStatus) {
+    const w = makeWorker();
+    if (!w) return Promise.reject(new Error("Worker unavailable"));
+    return new Promise((resolve, reject) => {
+      let nextId = 1;
+      const pending = new Map();
+      let lastPct = -1;
+      let readyDone = false;
 
-    // 2. First-time download (~41 MB) with live progress percentage
-    if (onStatus) onStatus("⏳ Downloading offline voice model… 0%");
-    const res = await fetch(MODEL_URL);
-    if (!res.ok) throw new Error("Model HTTP " + res.status);
-    const total = +(res.headers.get("Content-Length") || 0);
-    let blob;
-    if (res.body && res.body.getReader) {
-      const reader = res.body.getReader();
-      const chunks = [];
-      let got = 0, lastPct = -1;
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value);
-        got += value.byteLength;
-        if (total > 0 && onStatus) {
-          const pct = Math.min(99, Math.round((got / total) * 100));
-          if (pct !== lastPct) { lastPct = pct; onStatus(`⏳ Downloading offline voice… ${pct}%`); }
+      w.onmessage = ev => {
+        const d = ev.data || {};
+        if (d.type === "progress") {
+          if (onStatus && typeof d.pct === "number" && d.pct !== lastPct) {
+            lastPct = d.pct;
+            onStatus(`⏳ Downloading Whisper voice… ${d.pct}%`);
+          }
+          return;
+        }
+        const cb = pending.get(d.id);
+        if (!cb) return;
+        pending.delete(d.id);
+        if (d.type === "error") cb.reject(new Error(d.message || "Whisper error"));
+        else cb.resolve(d);
+      };
+      w.onerror = err => {
+        const e = new Error((err && err.message) || "Whisper worker error");
+        if (!readyDone) { try { w.terminate(); } catch (_) {} reject(e); }
+        pending.forEach(cb => cb.reject(e));
+        pending.clear();
+      };
+
+      const call = (msg, transfer) => new Promise((res, rej) => {
+        const id = nextId++;
+        pending.set(id, { resolve: res, reject: rej });
+        w.postMessage({ ...msg, id }, transfer || []);
+      });
+
+      call({ type: "init" }).then(() => {
+        readyDone = true;
+        resolve({
+          transcribe: async float32 => {
+            const copy = new Float32Array(float32);
+            const res = await call({ type: "transcribe", audio: copy }, [copy.buffer]);
+            return res.text || "";
+          }
+        });
+      }).catch(err => {
+        try { w.terminate(); } catch (_) {}
+        reject(err);
+      });
+    });
+  }
+
+  async function createMainEngine(onStatus) {
+    const { pipeline } = await import(TRANSFORMERS_CDN);
+    let lastPct = -1;
+    const loadedBytes = {};
+    const transcriber = await pipeline("automatic-speech-recognition", MODEL_ID, {
+      progress_callback: info => {
+        if (!info || !info.file || !onStatus) return;
+        let pct = null;
+        if (typeof info.loaded === "number" && typeof info.total === "number" && info.total > 0) {
+          loadedBytes[info.file] = { loaded: info.loaded, total: info.total };
+          let got = 0, tot = 0;
+          for (const k in loadedBytes) { got += loadedBytes[k].loaded; tot += loadedBytes[k].total; }
+          if (tot > 0) pct = Math.min(99, Math.round((got / tot) * 100));
+        } else if (typeof info.progress === "number") {
+          pct = Math.min(99, Math.round(info.progress));
+        }
+        if (pct !== null && pct !== lastPct) {
+          lastPct = pct;
+          onStatus(`⏳ Downloading Whisper voice… ${pct}%`);
         }
       }
-      blob = new Blob(chunks, { type: "application/gzip" });
-    } else {
-      blob = await res.blob();
-    }
-
-    // Save to Cache API for future visits
-    try {
-      if (globalThis.caches) {
-        const cache = await caches.open(CACHE_NAME);
-        await cache.put(MODEL_URL, new Response(blob, { headers: { "Content-Type": "application/gzip" } }));
+    });
+    return {
+      transcribe: async float32 => {
+        const out = await transcriber(float32, { return_timestamps: false });
+        return (out && out.text) || "";
       }
-    } catch (e) {}
-    return blob;
+    };
   }
 
-  function ensureModel(onStatus) {
-    if (cachedModel) return Promise.resolve(cachedModel);
-    if (modelPromise) return modelPromise;
-    modelPromise = (async () => {
-      if (onStatus) onStatus("⏳ Loading offline voice engine…");
-      const Vosk = await loadVoskScript();
-      const blob = await fetchModelBlob(onStatus);
-      if (onStatus) onStatus("⏳ Starting offline voice…");
-      const blobUrl = URL.createObjectURL(blob);
-      try {
-        const model = await Vosk.createModel(blobUrl);
-        if (model.setLogLevel) model.setLogLevel(-1);
-        cachedModel = model;
-        return model;
-      } finally {
-        setTimeout(() => { try { URL.revokeObjectURL(blobUrl); } catch (e) {} }, 5000);
-      }
-    })().catch(err => {
-      modelPromise = null;
-      throw err;
-    });
-    return modelPromise;
+  function ensureEngine(onStatus) {
+    if (cachedEngine) return Promise.resolve(cachedEngine);
+    if (enginePromise) return enginePromise;
+    if (onStatus) onStatus("⏳ Loading Whisper voice…");
+    enginePromise = createWorkerEngine(onStatus)
+      .catch(() => createMainEngine(onStatus))
+      .then(eng => {
+        cachedEngine = eng;
+        return eng;
+      })
+      .catch(err => {
+        enginePromise = null;
+        throw err;
+      });
+    return enginePromise;
+  }
+
+  function cleanTranscript(raw) {
+    return String(raw || "")
+      .replace(/\[[^\]]*\]|\([^)]*\)|\*[^*]*\*/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function downsample16k(input, srcRate) {
+    if (srcRate === 16000) return new Float32Array(input);
+    const ratio = srcRate / 16000;
+    const outLen = Math.max(1, Math.round(input.length / ratio));
+    const out = new Float32Array(outLen);
+    for (let i = 0; i < outLen; i++) {
+      const pos = i * ratio;
+      const i0 = Math.floor(pos);
+      const i1 = Math.min(input.length - 1, i0 + 1);
+      const frac = pos - i0;
+      out[i] = input[i0] * (1 - frac) + input[i1] * frac;
+    }
+    return out;
+  }
+
+  function concatFloat32(chunks) {
+    let total = 0;
+    for (let i = 0; i < chunks.length; i++) total += chunks[i].length;
+    const out = new Float32Array(total);
+    let offset = 0;
+    for (let i = 0; i < chunks.length; i++) {
+      out.set(chunks[i], offset);
+      offset += chunks[i].length;
+    }
+    return out;
   }
 
   // Fallback: browser Web Speech API
@@ -162,8 +259,10 @@
     return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (globalThis.AudioContext || globalThis.webkitAudioContext));
   }
 
-  function startVosk(h) {
-    let over = false, stream = null, ctx = null, src = null, proc = null, gain = null, rec = null, fallbackStop = null;
+  function startWhisper(h) {
+    let over = false, stream = null, ctx = null, src = null, proc = null, gain = null, fallbackStop = null;
+    const single = !!h.single;
+
     const end = reason => {
       if (over) return;
       over = true;
@@ -171,61 +270,117 @@
       try { if (proc) { proc.onaudioprocess = null; proc.disconnect(); } } catch (e) {}
       try { if (src) src.disconnect(); } catch (e) {}
       try { if (gain) gain.disconnect(); } catch (e) {}
-      try { if (rec && rec.remove) rec.remove(); } catch (e) {}
       try { if (ctx && ctx.state !== "closed") ctx.close(); } catch (e) {}
       try { if (stream) stream.getTracks().forEach(t => t.stop()); } catch (e) {}
-      proc = src = gain = rec = ctx = stream = null;
+      proc = src = gain = ctx = stream = null;
       if (h.onEnd) h.onEnd(reason);
     };
 
-    // Start mic capture + model load in parallel (must call getUserMedia inside user tap for Safari/Chrome)
+    // Start mic capture + Whisper model load in parallel (must call getUserMedia inside user tap for iPad Safari)
     const micP = navigator.mediaDevices.getUserMedia({
       video: false,
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
     });
-    const modP = ensureModel(h.onStatus);
+    const engP = ensureEngine(h.onStatus);
 
-    Promise.all([micP, modP]).then(([st, model]) => {
+    Promise.all([micP, engP]).then(([st, engine]) => {
       if (over) { st.getTracks().forEach(t => t.stop()); return; }
       stream = st;
       const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
       try { ctx = new AC({ sampleRate: 16000 }); } catch (e) { ctx = new AC(); }
       if (ctx.state === "suspended") ctx.resume().catch(() => {});
 
-      const gram = Array.isArray(h.grammar) && h.grammar.length ? JSON.stringify(h.grammar) : undefined;
-      rec = gram ? new model.KaldiRecognizer(ctx.sampleRate, gram) : new model.KaldiRecognizer(ctx.sampleRate);
-      if (h.maxAlternatives && typeof rec.setMaxAlternatives === "function") {
-        try { rec.setMaxAlternatives(h.maxAlternatives); } catch (e) {}
-      }
+      const preRoll = [];
+      let preSamples = 0;
+      let segChunks = [];
+      let segSamples = 0;
+      let speechSamples = 0;
+      let silentMs = 0;
+      let speaking = false;
+      let noiseFloor = 0.006;
+      const maxSegMs = single ? 4200 : 3800;
+      const silenceCutMs = single ? 750 : 850;
+      const preRollLimit = 16000 * 0.25; // 250 ms pre-roll so initial consonants aren't clipped
 
-      rec.on("partialresult", msg => {
-        if (over) return;
-        const p = (msg && msg.result && msg.result.partial || "").replace(/\[unk\]/g, "").trim();
-        if (p && h.onPartial) h.onPartial(p, [p]);
-      });
-      rec.on("result", msg => {
-        if (over) return;
-        const res = msg && msg.result;
-        const alts = [];
-        if (res && Array.isArray(res.alternatives)) {
-          res.alternatives.forEach(a => {
-            const tx = String(a && a.text || "").replace(/\[unk\]/g, "").trim();
-            if (tx && !alts.includes(tx)) alts.push(tx);
-          });
-        }
-        const t = (res && res.text || "").replace(/\[unk\]/g, "").trim() || alts[0] || "";
-        if (t && !alts.includes(t)) alts.unshift(t);
-        if (t && h.onFinal) h.onFinal(t, alts.length ? alts : [t]);
-      });
+      let queue = Promise.resolve();
+      let pendingCount = 0;
+
+      const submitSegment = rawAudio => {
+        if (over || rawAudio.length < 2400) return; // skip <150 ms blips
+        pendingCount++;
+        if (h.onStatus) h.onStatus("⏳ Checking…");
+        queue = queue.then(async () => {
+          if (over) return;
+          const text = cleanTranscript(await engine.transcribe(rawAudio));
+          if (over) return;
+          pendingCount--;
+          if (pendingCount === 0 && h.onReady) h.onReady();
+          if (text && h.onFinal) h.onFinal(text, [text]);
+        }).catch(() => {
+          pendingCount = Math.max(0, pendingCount - 1);
+          if (!over && pendingCount === 0 && h.onReady) h.onReady();
+        });
+      };
 
       src = ctx.createMediaStreamSource(stream);
       proc = ctx.createScriptProcessor(2048, 1, 1);
       gain = ctx.createGain();
       gain.gain.value = 0; // silent sink so onaudioprocess runs without mic echo
+
       proc.onaudioprocess = ev => {
-        if (over || !rec) return;
-        try { rec.acceptWaveform(ev.inputBuffer); } catch (e) {}
+        if (over) return;
+        const raw = ev.inputBuffer.getChannelData(0);
+        const pcm = downsample16k(raw, ctx.sampleRate);
+        const frameMs = (pcm.length / 16000) * 1000;
+
+        let sumSq = 0;
+        for (let i = 0; i < pcm.length; i++) sumSq += pcm[i] * pcm[i];
+        const rms = Math.sqrt(sumSq / pcm.length);
+        const thresh = Math.max(0.012, noiseFloor * 2.6);
+
+        if (!speaking) {
+          if (rms <= thresh) {
+            noiseFloor = noiseFloor * 0.92 + rms * 0.08;
+            preRoll.push(pcm);
+            preSamples += pcm.length;
+            while (preSamples > preRollLimit && preRoll.length > 1) {
+              preSamples -= preRoll.shift().length;
+            }
+          } else {
+            speaking = true;
+            segChunks = preRoll.splice(0, preRoll.length);
+            segSamples = preSamples;
+            preSamples = 0;
+            segChunks.push(pcm);
+            segSamples += pcm.length;
+            speechSamples = pcm.length;
+            silentMs = 0;
+          }
+          return;
+        }
+
+        segChunks.push(pcm);
+        segSamples += pcm.length;
+        if (rms > thresh * 0.8) {
+          speechSamples += pcm.length;
+          silentMs = 0;
+        } else {
+          silentMs += frameMs;
+        }
+
+        const totalMs = (segSamples / 16000) * 1000;
+        if (silentMs >= silenceCutMs || totalMs >= maxSegMs) {
+          const hadSpeech = speechSamples >= 2200;
+          const clip = hadSpeech ? concatFloat32(segChunks) : null;
+          segChunks = [];
+          segSamples = 0;
+          speechSamples = 0;
+          silentMs = 0;
+          speaking = false;
+          if (clip) submitSegment(clip);
+        }
       };
+
       src.connect(proc);
       proc.connect(gain);
       gain.connect(ctx.destination);
@@ -237,7 +392,7 @@
         end("denied");
         return;
       }
-      // Graceful fallback to native SpeechRecognition if Vosk/model failed
+      // Graceful fallback to native SpeechRecognition if Whisper failed
       if (h.onStatus) h.onStatus("Using browser mic…");
       fallbackStop = startNative(h);
       if (!fallbackStop) end("error");
@@ -247,11 +402,11 @@
   }
 
   globalThis.MPSpeech = {
-    isLocalReady: () => !!cachedModel,
+    isLocalReady: () => !!cachedEngine,
     hasSupport: () => hasLocalAudio() || !!(globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition),
-    preload: onStatus => ensureModel(onStatus).catch(() => null),
+    preload: onStatus => ensureEngine(onStatus).catch(() => null),
     start(h) {
-      if (hasLocalAudio()) return startVosk(h);
+      if (hasLocalAudio()) return startWhisper(h);
       return startNative(h);
     }
   };

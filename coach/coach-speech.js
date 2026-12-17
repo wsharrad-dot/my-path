@@ -392,7 +392,7 @@
     };
     const checkHit = (t, alts) => {
       const list = alts && alts.length ? alts : (t ? [t] : []);
-      return list.some(x => matchPhrase(x, clean, true, false, avoid));
+      return list.some(x => matchPhrase(x, clean, relaxed, false, avoid));
     };
     const draw = () => {
       if (!host.isConnected) return;
