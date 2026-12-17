@@ -357,6 +357,7 @@ textarea.msg { min-height: 220px; }
 <script src="data.js"></script>
 <script src="curriculum.js"></script>
 <script src="blocks3d.js"></script>
+<script src="tts.js"></script>
 <script src="speech.js"></script>
 <script src="coach-speech.js"></script>
 <script src="skills.js"></script>
@@ -470,10 +471,23 @@ const isChild = () => S.view === "kid";
 let usVoice = null, sayU = null, sayId = 0, hushAt = -1e9, noVoiceShown = false;
 const sayLog = [];
 const ttsLog = s => { sayLog.push((performance.now() / 1000).toFixed(1) + "s " + s); if (sayLog.length > 30) sayLog.shift(); const l = $("#tts-log"); if (l) l.textContent = sayLog.join("\n"); };
-function pickVoice() { try { const vs = speechSynthesis.getVoices(); usVoice = vs.find(v => v.lang === "en-US" && /Samantha|Google US|Aria|Jenny|Zira|Ava/i.test(v.name)) || vs.find(v => /^en[-_]US$/i.test(v.lang)) || null; } catch (e) {} }
+function pickVoice() {
+  try {
+    const vs = speechSynthesis.getVoices().filter(v => /^en[-_]US$/i.test(v.lang));
+    usVoice = vs.find(v => /(Natural|Online|Enhanced|Premium|Siri)/i.test(v.name) && !/Zira|David|Mark/i.test(v.name))
+      || vs.find(v => /Google US|Samantha|Aria|Jenny|Ava|Andrew|Emma|Guy/i.test(v.name))
+      || vs.find(v => !/Zira|David|Mark/i.test(v.name))
+      || vs[0]
+      || null;
+  } catch (e) {}
+}
 try { pickVoice(); speechSynthesis.addEventListener("voiceschanged", pickVoice); } catch (e) {}
 const tapped = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
-function hush() { try { speechSynthesis.cancel(); } catch (e) {} hushAt = performance.now(); }
+function hush() {
+  if (window.CoachTTS) CoachTTS.stop();
+  try { speechSynthesis.cancel(); } catch (e) {}
+  hushAt = performance.now();
+}
 window.hush = hush;
 function noVoice(why) {
   if (noVoiceShown) return; noVoiceShown = true;
@@ -486,23 +500,39 @@ function speak(t, done, rate = .85) {
   if (window.CoachSpeech) CoachSpeech.stopAll(); // never overlap mic and TTS on iPad Safari
   (window.__said = window.__said || []).push(t);
   let fin = false; const end = () => { if (!fin) { fin = true; if (done) done(); } };
-  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { if (tapped()) noVoice("api"); setTimeout(end, 1500); return; }
-  try {
-    const ss = speechSynthesis, u = new SpeechSynthesisUtterance(String(t).replace("→", ",")), id = ++sayId; let started = false;
-    u.lang = "en-US"; if (usVoice) u.voice = usVoice; u.rate = rate; sayU = u;
-    u.onstart = () => { ttsLog("start: " + String(t).slice(0, 28)); started = true; };
-    u.onend = () => { ttsLog("end"); end(); };
-    u.onerror = e => { ttsLog("err: " + e.error); if (/interrupted|canceled/.test(e.error)) return; if (/language-unavailable|voice-unavailable/.test(e.error)) noVoice("voice"); end(); };
-    const go = () => {
-      if (id !== sayId) return;
-      try { ss.resume(); ss.speak(u); } catch (e) { setTimeout(end, 1500); return; }
-      setTimeout(() => { if (!started && !fin && id === sayId) end(); }, 2500);
-    };
-    if (ss.speaking || ss.pending) hush();
-    if (performance.now() - hushAt < 100) setTimeout(go, 80); else go();
-  } catch (e) { setTimeout(end, 1500); }
+  const speakBrowser = () => {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { if (tapped()) noVoice("api"); setTimeout(end, 1500); return; }
+    try {
+      const ss = speechSynthesis, u = new SpeechSynthesisUtterance(String(t).replace("→", ",")), id = ++sayId; let started = false;
+      u.lang = "en-US"; if (usVoice) u.voice = usVoice; u.rate = rate; sayU = u;
+      u.onstart = () => { ttsLog("start: " + String(t).slice(0, 28)); started = true; };
+      u.onend = () => { ttsLog("end"); end(); };
+      u.onerror = e => { ttsLog("err: " + e.error); if (/interrupted|canceled/.test(e.error)) return; if (/language-unavailable|voice-unavailable/.test(e.error)) noVoice("voice"); end(); };
+      const go = () => {
+        if (id !== sayId) return;
+        try { ss.resume(); ss.speak(u); } catch (e) { setTimeout(end, 1500); return; }
+        setTimeout(() => { if (!started && !fin && id === sayId) end(); }, 2500);
+      };
+      if (ss.speaking || ss.pending) hush();
+      if (performance.now() - hushAt < 100) setTimeout(go, 80); else go();
+    } catch (e) { setTimeout(end, 1500); }
+  };
+  if (window.CoachTTS) {
+    if (window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) {
+      try { speechSynthesis.cancel(); } catch (e) {}
+    }
+    const usedNeural = CoachTTS.speak(t, {
+      rate: Math.max(0.88, rate),
+      onStart: () => ttsLog("neural: " + String(t).slice(0, 28)),
+      onEnd: () => { ttsLog("neural end"); end(); },
+      onFallback: speakBrowser
+    });
+    if (usedNeural) return;
+  }
+  speakBrowser();
 }
 window.speak = speak;
+setTimeout(() => { if (window.CoachTTS) CoachTTS.preload().catch(() => {}); }, 1200);
 
 function soundCheck() {
   const old = $("#tts-check"); if (old) old.remove();
@@ -510,7 +540,8 @@ function soundCheck() {
   const d = document.createElement("div"); d.id = "tts-check"; d.className = "ttscheck"; d.setAttribute("role", "dialog");
   d.innerHTML = `<h2>🔧 Sound & Mic Check</h2>
     <ul>
-      <li>Text-to-Speech: <b>${ss ? "Yes (" + vs.length + " voices)" : "Not available"}</b></li>
+      <li>US Neural Voice (Piper): <b id="tts-neural-st">${esc((window.CoachTTS && CoachTTS.status()) || "Idle")}</b></li>
+      <li>Browser fallback voice: <b>${ss ? esc((usVoice && usVoice.name) || vs.length + " voices") : "Not available"}</b></li>
       <li>Speech Recognition (free mic): <b>${window.CoachSpeech && CoachSpeech.hasMicAPI() ? "Yes ✓" : "Not available in this browser"}</b></li>
       <li>Voice Recorder (on-device): <b>${window.CoachSpeech && CoachSpeech.hasRecorderAPI() ? "Yes ✓" : "Not available"}</b></li>
     </ul>
@@ -521,9 +552,10 @@ function soundCheck() {
     </div>
     <pre id="tts-log">${esc(sayLog.join("\n"))}</pre>`;
   document.body.appendChild(d);
+  const unsub = window.CoachTTS ? CoachTTS.onStatus(st => { const el = $("#tts-neural-st"); if (el) el.textContent = st || "Idle"; }) : null;
   d.onclick = e => {
     const k = e.target.dataset && e.target.dataset.t; if (!k) return;
-    if (k === "x") { d.remove(); return; }
+    if (k === "x") { if (unsub) unsub(); d.remove(); return; }
     if (k === "v") speak("Hello! Let's practice English!");
     if (k === "w") fetch("phonics-sounds.json").then(r => r.json()).then(j => new Audio(j.a).play()).catch(err => ttsLog("clip err: " + err.message));
   };
