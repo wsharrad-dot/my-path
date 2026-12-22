@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="../coach/tts.js"></script>
+  <script src="../coach/speech.js"></script>
   <script type="module" crossorigin src="./assets/index-Cchj-aQZ.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-BUnxN-GP.css">
 </head>
@@ -82,10 +84,29 @@
           </div>
 
           <div class="pop-row">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="pop-label">Letter Spacing</span>
+              <span id="spaceValBadge" class="speed-val-badge">0%</span>
+            </div>
+            <div class="speed-slider-row">
+              <span style="font-size:0.78rem; font-weight:800; color:#64748b;">ab</span>
+              <input id="spaceSlider" class="speed-slider" type="range" min="0" max="100" step="5" value="0" oninput="setLetterSpacing(parseInt(this.value, 10))" aria-label="Letter Spacing Slider" />
+              <span style="font-size:0.78rem; font-weight:800; color:#64748b; letter-spacing:0.25em;">a b</span>
+            </div>
+            <span class="pop-label" style="margin-top:4px;">Text Size</span>
+            <div class="ctrl-pill-group" role="group" aria-label="Text Size">
+              <button id="ts-normal" class="ctrl-pill active" onclick="setTextSize('normal')">Aa Normal</button>
+              <button id="ts-large" class="ctrl-pill" onclick="setTextSize('large')">Aa+ Large</button>
+              <button id="ts-xl" class="ctrl-pill" onclick="setTextSize('xl')">AA XL</button>
+            </div>
+          </div>
+
+          <div class="pop-row">
             <span class="pop-label">English Voice</span>
             <select id="voiceSelect" class="voice-select" style="max-width:100%; width:100%;" onchange="setSelectedVoice(this.value)" aria-label="Select English Voice">
-              <option value="">🎙️ Auto Voice</option>
+              <option value="__piper_us__">🇺🇸 US Natural Voice (Piper)</option>
             </select>
+            <span id="ttsStatusLine" style="font-size:0.74rem; font-weight:700; color:#64748b;">🇺🇸 US Natural Voice ready on tap (Whisper mic enabled)</span>
           </div>
 
           <div class="pop-row">
@@ -148,6 +169,7 @@
           </div>
         </div>
         <div id="stepPathRow" class="step-path-row"></div>
+        <div id="homeVowelBadges" class="home-vowel-badges"></div>
       </div>
     </section>
 
