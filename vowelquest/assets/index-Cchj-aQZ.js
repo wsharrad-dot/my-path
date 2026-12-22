@@ -248,12 +248,13 @@ function renderLongVowelMindMap(e,t=!1){let i=VQ_MAPS[e]||[],a=VQ_BADGES[e],o=n.
       </div>
     </div>
   </div>`}
-function jumpToPatternFromMap(e,t){let n=v.findIndex(t=>t.vowel===e);if(n===-1)return;if(!_t(n)){_(),S(`Finish ${v[n-1].name} first to unlock ${v[n].name}!`,!1);return}let i=VQ_MAPS[e]||[],a=i.findIndex(e=>e.id===t);if(a!==-1&&!isPatternUnlocked(e,a)){_(),S(`Finish ${i[a-1].label} first to unlock ${i[a].label}!`,!1);return}h(),q=n,J=2,activePatternByVowel[e]=t,K=`matrix`,[`matrix`,`alpha`,`short`,`long`].forEach(e=>{let t=document.getElementById(`chartTab-${e}`);t&&t.classList.toggle(`active`,e===`matrix`)}),St(),Q()}
+function jumpToPatternFromMap(e,t){let n=v.findIndex(t=>t.vowel===e);if(n===-1)return;if(!_t(n)){_(),S(`Finish ${v[n-1].name} first to unlock ${v[n].name}!`,!1);return}let i=VQ_MAPS[e]||[],a=i.findIndex(e=>e.id===t);if(a!==-1&&!isPatternUnlocked(e,a)){_(),S(`Finish ${i[a-1].label} first to unlock ${i[a].label}!`,!1);return}h(),q=n,J=2,activePatternByVowel[e]=t,ht(`long`),St(),Q()}
 var exState={mode:`detective`,vowel:`A`,items:[],index:0,foundIdx:[],solved:!1,roundStars:0,finished:!1};
 function getLongVowelIndices(word,vowel,pattern){let low=word.toLowerCase(),v=vowel.toLowerCase();if(pattern===`-y`||pattern===`ey`||pattern===`iy`)return low.endsWith(`y`)?[word.length-1]:[];if(pattern&&pattern.includes(`_`)){let re=new RegExp(`(${v})([^aeiou]{1,2})(e)(s?)$`,`i`),m=word.match(re);if(m)return[m.index,m.index+1+m[2].length];let i1=low.indexOf(v);if(i1!==-1&&low.endsWith(`e`))return[i1,word.length-1]}if(pattern){let idx=low.indexOf(pattern.toLowerCase());if(idx!==-1)return Array.from({length:pattern.length},(_,k)=>idx+k)}let i0=low.indexOf(v);return i0===-1?[]:[i0]}
 function buildExtractionBank(vk,mode=`detective`){let out=[],seen=new Set;(VQ_MAPS[vk]||[]).forEach(p=>{if(mode===`bridge`&&!p.id.includes(`_`))return;let list=p.matrixId?Z(p.matrixId).map(row=>({word:row.cells[p.matrixId][0],emoji:row.cells[p.matrixId][1]})):p.words;list.forEach(w=>{let k=`${vk}:${p.id}:${w.word.toLowerCase()}`;if(seen.has(k))return;let idx=getLongVowelIndices(w.word,vk,p.id);if(!idx.length)return;seen.add(k),out.push({word:w.word,emoji:w.emoji,vowel:vk,pattern:p.id,patternLabel:p.label,indices:idx})})});return out}
 function initExtractRound(mode=exState.mode,vk=v[q].vowel){exState.mode=mode,exState.vowel=vk;let bank=buildExtractionBank(vk,mode),picked=z(bank);exState.items=Array.from({length:6},(_,idx)=>picked[idx%picked.length]);exState.index=0,exState.foundIdx=[],exState.solved=!1,exState.roundStars=0,exState.finished=!1}
-function openExtractForVowel(vk,mode=`detective`){let idx=v.findIndex(e=>e.vowel===vk);if(idx===-1)return;if(!_t(idx)){_(),S(`Finish ${v[idx-1].name} first to unlock ${v[idx].name}!`,!1);return}if(!r.unlockAll&&vt(vk)<3&&!areAllPatternsDone(vk)){_(),S(`Complete all Long ${vk} forms first to unlock Extract ${vk}!`,!1);return}h(),q=idx,J=3,K=`matrix`,[`matrix`,`alpha`,`short`,`long`].forEach(e=>{let t=document.getElementById(`chartTab-${e}`);t&&t.classList.toggle(`active`,e===`matrix`)}),initExtractRound(mode,vk),Q()}
+function openExtractForVowel(vk,mode=`detective`){let idx=v.findIndex(e=>e.vowel===vk);if(idx===-1)return;if(!_t(idx)){_(),S(`Finish ${v[idx-1].name} first to unlock ${v[idx].name}!`,!1);return}if(!r.unlockAll&&vt(vk)<3&&!areAllPatternsDone(vk)){_(),S(`Complete all Long ${vk} forms first to unlock Extract ${vk}!`,!1);return}h(),q=idx,J=3,initExtractRound(mode,vk),ht(`long`)}
+function openLongForCurrentVowel(){let a=v[q];if(!r.unlockAll&&vt(a.vowel)<2){_(),S(`Fill 4 ${a.shortLabel} blends first to unlock Long ${a.vowel}!`,!1);return}h(),J=Math.max(2,Math.min(vt(a.vowel),5)),K=`long`,[`alpha`,`short`,`long`].forEach(t=>{let el=document.getElementById(`chartTab-${t}`);el&&el.classList.toggle(`active`,t===`long`)}),St(),Q()}
 function setExtractMode(mode){h(),initExtractRound(mode,v[q].vowel),Q()}
 function nextExtractQuestion(){h();let vk=v[q].vowel;if(exState.index+1>=exState.items.length){exState.finished=!0;let key=`${vk}:${exState.mode}`;n.completedExtracts.includes(key)||n.completedExtracts.push(key),(n.vowelStageUnlocked[vk]||1)<4&&(n.vowelStageUnlocked[vk]=4),re(),E(80),s(),Q()}else exState.index++,exState.foundIdx=[],exState.solved=!1,Q()}
 function tapDetectiveLetter(idx){if(exState.solved)return;let item=exState.items[exState.index],fb=document.getElementById(`exFeedback`);if(item.indices.includes(idx)){if(!exState.foundIdx.includes(idx)){exState.foundIdx.push(idx),h()}if(item.indices.every(i=>exState.foundIdx.includes(i))){exState.solved=!0,exState.roundStars++,n.lifetimeStars++,n.spendableStars++,g(),E(30),s(),Q(),S(item.word,!1)}else Q()}else{_();let tile=document.getElementById(`exTile-${idx}`);tile&&(tile.classList.remove(`tile-wrong`),tile.offsetWidth,tile.classList.add(`tile-wrong`)),fb&&(fb.className=`feedback-pill err`,fb.textContent=`Oops! "${item.word[idx]}" is not the long vowel — try another letter!`)}}
@@ -350,32 +351,138 @@ function renderVowelExtractStage(a,o){let vk=a.vowel;(exState.vowel!==vk||!exSta
       <span class="goal-pill">🔍 Long ${vk} Exercises Done: ${doneModes} / 4</span>
       <button class="btn-3d ${canAdvance?`btn-emerald`:`btn-white`}" ${canAdvance?``:`style="opacity:0.55"`} onclick="selectVowelStage(4)">Next: Read Sentences ➡️</button>
     </div>`}
-var K=`matrix`,q=0,J=1,Y={c:`B`,v:`a`,word:`bat`,emoji:`🦇`},mt=4;function ht(e=`matrix`){K=e,[`matrix`,`alpha`,`short`,`long`].forEach(t=>{let n=document.getElementById(`chartTab-${t}`);n&&n.classList.toggle(`active`,t===e)}),V(`chart`)}function gt(e){h(),K=e,[`matrix`,`alpha`,`short`,`long`].forEach(t=>{let n=document.getElementById(`chartTab-${t}`);n&&n.classList.toggle(`active`,t===e)}),Q()}function _t(e){return r.unlockAll||e<=(n.unlockedVowelIdx||0)}function vt(e){return r.unlockAll?5:n.vowelStageUnlocked&&n.vowelStageUnlocked[e]||1}function yt(e){if(!_t(e)){_(),S(`Finish ${v[e-1].name} first to unlock ${v[e].name}!`,!1);return}h(),q!==e&&(n.highlightStage=1),q=e;let t=v[e];J=Math.min(vt(t.vowel),5),J===3&&initExtractRound(exState.mode,t.vowel),St(),Q()}function bt(e){let t=v[q];!r.unlockAll&&e>vt(t.vowel)?(_(),S(`Complete the current step first!`,!1)):(h(),J=e,(e===1||e===2)&&St(),e===3&&initExtractRound(exState.mode,t.vowel),Q())}function X(){let e=v[q];if(J===1)return e.shortCol;let t=getActivePattern(e.vowel);return t&&t.matrixId?t.matrixId:e.longCol}function Z(e){return ue.filter(t=>{if(r.grade!==2&&t.grade!==1)return!1;let n=t.cells[e];return Array.isArray(n)})}function xt(e){return Z(e).filter(t=>n.filledCells.includes(`${t.c}-${e}`)).length}function St(){let e=v[q];if(J===2){let t=getActivePattern(e.vowel);if(t&&!t.matrixId){let n=t.words.find(n=>filledPatternHas(e.vowel,t.id,n.word))||t.words[0];n&&(Y={c:n.onset||n.word[0],v:t.label,word:n.word,emoji:n.emoji});return}}let t=X(),r=Z(t);if(!r.length)return;let i=r.find(e=>n.filledCells.includes(`${e.c}-${t}`))||r[0],[a,o]=i.cells[t];Y={c:i.c,v:t,word:a,emoji:o}}
+var K=`alpha`,q=0,J=1,Y={c:`B`,v:`a`,word:`bat`,emoji:`🦇`},mt=4;function ht(e=`alpha`){let tab=e===`matrix`?`short`:e;K=tab,tab===`short`&&(J=1),tab===`long`&&J<2&&(J=Math.max(2,Math.min(vt(v[q].vowel),5))),[`alpha`,`short`,`long`].forEach(t=>{let n=document.getElementById(`chartTab-${t}`);n&&n.classList.toggle(`active`,t===tab)}),St(),V(`chart`)}function gt(e){let tab=e===`matrix`?`short`:e;if(tab===`long`&&!r.unlockAll&&vt(v[q].vowel)<2){_(),S(`Fill 4 ${v[q].shortLabel} blends first to unlock Long ${v[q].vowel}!`,!1);return}h(),K=tab,tab===`short`&&(J=1),tab===`long`&&J<2&&(J=Math.max(2,Math.min(vt(v[q].vowel),5))),[`alpha`,`short`,`long`].forEach(t=>{let n=document.getElementById(`chartTab-${t}`);n&&n.classList.toggle(`active`,t===tab)}),St(),Q()}function _t(e){return r.unlockAll||e<=(n.unlockedVowelIdx||0)}function vt(e){return r.unlockAll?5:n.vowelStageUnlocked&&n.vowelStageUnlocked[e]||1}function yt(e){if(!_t(e)){_(),S(`Finish ${v[e-1].name} first to unlock ${v[e].name}!`,!1);return}h(),q!==e&&(n.highlightStage=1),q=e;let t=v[e];K===`short`?(J=1):K===`long`&&(J=Math.max(2,Math.min(vt(t.vowel),5)),J===3&&initExtractRound(exState.mode,t.vowel)),St(),Q()}function bt(e){let t=v[q];if(e===1){gt(`short`);return}!r.unlockAll&&e>vt(t.vowel)?(_(),S(`Complete the current step first!`,!1)):(h(),J=e,(e===1||e===2)&&St(),e===3&&initExtractRound(exState.mode,t.vowel),Q())}function X(){let e=v[q];if(J===1)return e.shortCol;let t=getActivePattern(e.vowel);return t&&t.matrixId?t.matrixId:e.longCol}function Z(e){return ue.filter(t=>{if(r.grade!==2&&t.grade!==1)return!1;let n=t.cells[e];return Array.isArray(n)})}function xt(e){return Z(e).filter(t=>n.filledCells.includes(`${t.c}-${e}`)).length}function St(){let e=v[q];if(J===2){let t=getActivePattern(e.vowel);if(t&&!t.matrixId){let n=t.words.find(n=>filledPatternHas(e.vowel,t.id,n.word))||t.words[0];n&&(Y={c:n.onset||n.word[0],v:t.label,word:n.word,emoji:n.emoji});return}}let t=X(),r=Z(t);if(!r.length)return;let i=r.find(e=>n.filledCells.includes(`${e.c}-${t}`))||r[0],[a,o]=i.cells[t];Y={c:i.c,v:t,word:a,emoji:o}}
 function filledPatternHas(e,t,r){return n.filledPatternWords.includes(`${e}:${t}:${r}`)}
-function Ct(){let e=X(),t=Z(e);for(let r of t){let t=`${r.c}-${e}`;if(!n.filledCells.includes(t))return t}return null}function wt(e){let t=v[q],r=xt(e),i=vt(t.vowel);if(J===1&&r>=mt&&i<2)n.vowelStageUnlocked[t.vowel]=2,g(),E(30),s();else if(J===2){let n=getActivePattern(t.vowel);n&&n.matrixId===e&&checkPatternCompletion(t.vowel,n)}}function Tt(e,t,r=!0){let i=ue.find(t=>t.c===e);if(!i||!Array.isArray(i.cells[t]))return;let[a,o]=i.cells[t],c=`${e}-${t}`;Y={c:e,v:t,word:a,emoji:o},n.filledCells.includes(c)?r&&h():(n.filledCells.push(c),n.lifetimeStars++,n.spendableStars++,te(),E(16),s(),wt(t)),Q(c),r&&be(e,t,a,!1)}function Et(){let e=v[q];if(J===2){let t=getActivePattern(e.vowel);if(t&&!t.matrixId){let n=t.words.find(n=>!filledPatternHas(e.vowel,t.id,n.word));if(!n){g(),S(`You practiced all words for ${t.label}! Great job!`,!1);return}revealPatternWord(e.vowel,t.id,n.word,!0);return}}let t=Ct();if(!t){g(),S(`You filled this whole table! Great job!`,!1);return}let[n,r]=t.split(`-`);Tt(n,r,!0)}function Dt(){let e=v[q];if(J===2){let t=getActivePattern(e.vowel);if(t&&!t.matrixId){let r=0;t.words.forEach(i=>{let a=`${e.vowel}:${t.id}:${i.word}`;n.filledPatternWords.includes(a)||(n.filledPatternWords.push(a),r++)}),r>0?(n.lifetimeStars+=Math.min(r,4),n.spendableStars+=Math.min(r,4),te(),E(30),s(),checkPatternCompletion(e.vowel,t)):h(),Q();return}}let t=X(),r=Z(t),i=0;r.forEach(e=>{let r=`${e.c}-${t}`;n.filledCells.includes(r)||(n.filledCells.push(r),i++)}),i>0?(n.lifetimeStars+=Math.min(i,4),n.spendableStars+=Math.min(i,4),te(),E(30),s(),wt(t)):h(),Q()}function Ot(){h();let e=v[q];if(J===2){let t=getActivePattern(e.vowel);if(t&&!t.matrixId){n.filledPatternWords=n.filledPatternWords.filter(n=>!n.startsWith(`${e.vowel}:${t.id}:`)),s(),Q();return}}let t=X();n.filledCells=n.filledCells.filter(e=>!e.endsWith(`-${t}`)),s(),Q()}function kt(e,t=[],r=[],i=`A`){let a=new Set(t.map(e=>e.toLowerCase())),o=new Set(r.map(e=>e.toLowerCase())),s=n.highlightStage||1;return e.split(` `).map(e=>{let t=e.match(/^([^a-zA-Z]*)([a-zA-Z]+)([^a-zA-Z]*)$/);if(!t)return e;let[,n,r,c]=t,l=r.toLowerCase(),u=a.has(l),d=o.has(l);if(!u&&!d)return e;if(s===1)return`<span class="word-tap ${u?`short-w`:`long-w`}" onclick="playClick(); speakText('${l}', false)">${e}</span>`;if(s===2)return`<span class="word-tap word-tap-focus" onclick="playClick(); speakText('${l}', false)">${n}${highlightVowelOnly(r,i,u)}${c}</span>`;return`<span class="word-tap word-tap-natural" onclick="playClick(); speakText('${l}', false)">${e}</span>`}).join(` `)}function At(e,t){let r=`${e}-${t}`,i=!!n.readSentences[r];n.readSentences[r]=!i,i?h():(n.lifetimeStars++,n.spendableStars++,g(),E(18));let a=[0,1,2].every(t=>n.readSentences[`${e}-${t}`]);a&&(n.vowelStageUnlocked[e]||1)<5&&(n.vowelStageUnlocked[e]=5,E(35)),!i&&a&&n.autoFade&&(n.highlightStage||1)<3&&(n.highlightStage=(n.highlightStage||1)+1,N(`✨`,n.highlightStage===2?`Stage 2: Vowel Focus! Look at just the vowel letters!`:`Stage 3: Natural Reading! Read cleanly without highlights!`,`success`,3600)),s(),Q()}function practiceStorySpeech(e,t,r){ze(t,`story`,r,()=>{n.autoFade&&(n.highlightStage||1)<3&&(n.highlightStage=(n.highlightStage||1)+1,s(),N(`✨`,n.highlightStage===2?`Stage 2: Vowel Focus unlocked!`:`Stage 3: Natural Reading unlocked!`,`success`,3600),Q())})}function jt(e){let t=v[e];n.completedVowels.includes(t.vowel)||(n.completedVowels.push(t.vowel),n.lifetimeStars+=4,n.spendableStars+=4),e+1<v.length&&(n.unlockedVowelIdx||0)<e+1&&(n.unlockedVowelIdx=e+1),re(),E(90),s(),n.completedSteps.includes(1)?e+1<v.length?(q=e+1,J=1,St(),Q(),S(`Amazing! Now let's explore ${v[e+1].name}!`,!1)):(Q(),S(`Hooray! You finished all five vowels!`,!1)):ut(1,5,0)}function Mt(e,t,n=!1){h(),document.querySelectorAll(`.speaking-card`).forEach(e=>e.classList.remove(`speaking-card`)),e&&e.classList.add(`speaking-card`),S(t,n,null,()=>{e&&e.classList.remove(`speaking-card`)})}function Q(e=null){let t=document.getElementById(`chartContent`),i=document.getElementById(`step1HeaderGoal`);if(K===`matrix`){if(r.vowelFilter!==`ALL`){let e=v.findIndex(e=>e.vowel===r.vowelFilter);e!==-1&&_t(e)&&(q=e)}let a=v[q],o=vt(a.vowel),s=n.completedSteps.includes(1);i&&(i.innerHTML=s?`<button class="btn-3d btn-emerald btn-sm" onclick="startGame('listen', 2)">✅ Step 2 Unlocked ➡️</button>`:`<span class="goal-pill">🎯 Finish Vowel A to unlock Step 2</span>`);let c=`
+function Ct(){let e=X(),t=Z(e);for(let r of t){let t=`${r.c}-${e}`;if(!n.filledCells.includes(t))return t}return null}function wt(e){let t=v[q],r=xt(e),i=vt(t.vowel);if(J===1&&r>=mt&&i<2)n.vowelStageUnlocked[t.vowel]=2,g(),E(30),s();else if(J===2){let n=getActivePattern(t.vowel);n&&n.matrixId===e&&checkPatternCompletion(t.vowel,n)}}function Tt(e,t,r=!0){let i=ue.find(t=>t.c===e);if(!i||!Array.isArray(i.cells[t]))return;let[a,o]=i.cells[t],c=`${e}-${t}`;Y={c:e,v:t,word:a,emoji:o},n.filledCells.includes(c)?r&&h():(n.filledCells.push(c),n.lifetimeStars++,n.spendableStars++,te(),E(16),s(),wt(t)),Q(c),r&&be(e,t,a,!1)}function Et(){let e=v[q];if(J===2){let t=getActivePattern(e.vowel);if(t&&!t.matrixId){let n=t.words.find(n=>!filledPatternHas(e.vowel,t.id,n.word));if(!n){g(),S(`You practiced all words for ${t.label}! Great job!`,!1);return}revealPatternWord(e.vowel,t.id,n.word,!0);return}}let t=Ct();if(!t){g(),S(`You filled this whole table! Great job!`,!1);return}let[n,r]=t.split(`-`);Tt(n,r,!0)}function Dt(){let e=v[q];if(J===2){let t=getActivePattern(e.vowel);if(t&&!t.matrixId){let r=0;t.words.forEach(i=>{let a=`${e.vowel}:${t.id}:${i.word}`;n.filledPatternWords.includes(a)||(n.filledPatternWords.push(a),r++)}),r>0?(n.lifetimeStars+=Math.min(r,4),n.spendableStars+=Math.min(r,4),te(),E(30),s(),checkPatternCompletion(e.vowel,t)):h(),Q();return}}let t=X(),r=Z(t),i=0;r.forEach(e=>{let r=`${e.c}-${t}`;n.filledCells.includes(r)||(n.filledCells.push(r),i++)}),i>0?(n.lifetimeStars+=Math.min(i,4),n.spendableStars+=Math.min(i,4),te(),E(30),s(),wt(t)):h(),Q()}function Ot(){h();let e=v[q];if(J===2){let t=getActivePattern(e.vowel);if(t&&!t.matrixId){n.filledPatternWords=n.filledPatternWords.filter(n=>!n.startsWith(`${e.vowel}:${t.id}:`)),s(),Q();return}}let t=X();n.filledCells=n.filledCells.filter(e=>!e.endsWith(`-${t}`)),s(),Q()}function kt(e,t=[],r=[],i=`A`){let a=new Set(t.map(e=>e.toLowerCase())),o=new Set(r.map(e=>e.toLowerCase())),s=n.highlightStage||1;return e.split(` `).map(e=>{let t=e.match(/^([^a-zA-Z]*)([a-zA-Z]+)([^a-zA-Z]*)$/);if(!t)return e;let[,n,r,c]=t,l=r.toLowerCase(),u=a.has(l),d=o.has(l);if(!u&&!d)return e;if(s===1)return`<span class="word-tap ${u?`short-w`:`long-w`}" onclick="playClick(); speakText('${l}', false)">${e}</span>`;if(s===2)return`<span class="word-tap word-tap-focus" onclick="playClick(); speakText('${l}', false)">${n}${highlightVowelOnly(r,i,u)}${c}</span>`;return`<span class="word-tap word-tap-natural" onclick="playClick(); speakText('${l}', false)">${e}</span>`}).join(` `)}function At(e,t){let r=`${e}-${t}`,i=!!n.readSentences[r];n.readSentences[r]=!i,i?h():(n.lifetimeStars++,n.spendableStars++,g(),E(18));let a=[0,1,2].every(t=>n.readSentences[`${e}-${t}`]);a&&(n.vowelStageUnlocked[e]||1)<5&&(n.vowelStageUnlocked[e]=5,E(35)),!i&&a&&n.autoFade&&(n.highlightStage||1)<3&&(n.highlightStage=(n.highlightStage||1)+1,N(`✨`,n.highlightStage===2?`Stage 2: Vowel Focus! Look at just the vowel letters!`:`Stage 3: Natural Reading! Read cleanly without highlights!`,`success`,3600)),s(),Q()}function practiceStorySpeech(e,t,r){ze(t,`story`,r,()=>{n.autoFade&&(n.highlightStage||1)<3&&(n.highlightStage=(n.highlightStage||1)+1,s(),N(`✨`,n.highlightStage===2?`Stage 2: Vowel Focus unlocked!`:`Stage 3: Natural Reading unlocked!`,`success`,3600),Q())})}function jt(e){let t=v[e];n.completedVowels.includes(t.vowel)||(n.completedVowels.push(t.vowel),n.lifetimeStars+=4,n.spendableStars+=4),e+1<v.length&&(n.unlockedVowelIdx||0)<e+1&&(n.unlockedVowelIdx=e+1),re(),E(90),s(),n.completedSteps.includes(1)?e+1<v.length?(q=e+1,K=`short`,J=1,[`alpha`,`short`,`long`].forEach(x=>{let el=document.getElementById(`chartTab-${x}`);el&&el.classList.toggle(`active`,x===`short`)}),St(),Q(),S(`Amazing! Now let's explore ${v[e+1].name}!`,!1)):(Q(),S(`Hooray! You finished all five vowels!`,!1)):ut(1,5,0)}function Mt(e,t,n=!1){h(),document.querySelectorAll(`.speaking-card`).forEach(e=>e.classList.remove(`speaking-card`)),e&&e.classList.add(`speaking-card`),S(t,n,null,()=>{e&&e.classList.remove(`speaking-card`)})}function Q(e=null){let t=document.getElementById(`chartContent`),i=document.getElementById(`step1HeaderGoal`);let step1Done=n.completedSteps.includes(1);i&&(i.innerHTML=step1Done?`<button class="btn-3d btn-emerald btn-sm" onclick="startGame('listen', 2)">✅ Step 2 Unlocked ➡️</button>`:`<span class="goal-pill">🎯 Step 1: Alphabet → Short Blending → Long Vowels</span>`);if(K===`alpha`){t.innerHTML=`
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+          <div style="font-family:var(--font-display); font-size:1.12rem; font-weight:700; color:#0f172a;">
+            🔤 Start with the Alphabet (A–Z) — Tap any letter to hear its sound!
+          </div>
+          <div class="bar-group">${renderClarityControls()}</div>
+        </div>
+        <div class="alpha-grid">
+          ${de.map(e=>`
+            <div class="phonics-card ${e.vowel?`is-vowel`:``}" onclick="speakChartCard(this, '${e.speak}', false)">
+              ${e.vowel?`<span class="vowel-badge">Vowel</span>`:``}
+              <button class="card-slow-btn" title="Slow Turtle Speed" onclick="event.stopPropagation(); speakChartCard(this.parentElement, '${e.word}', true)">🐢</button>
+              <div class="alpha-letters">${e.l}${e.l.toLowerCase()}</div>
+              <div style="font-size:0.78rem; font-weight:800; color:#0284c7;">"${e.sound}"</div>
+              <div class="phonics-emoji">${e.emoji}</div>
+              <div class="phonics-word">${e.word}</div>
+            </div>`).join(``)}
+        </div>
+        <div class="stage-footer">
+          <span class="goal-pill">✨ Spot the 5 Vowels: A, E, I, O, U!</span>
+          <button class="btn-3d btn-emerald" onclick="switchChartTab('short')">Next: Short Vowels &amp; Blending ➡️</button>
+        </div>`;return}
+  if(r.vowelFilter!==`ALL`){let e=v.findIndex(e=>e.vowel===r.vowelFilter);e!==-1&&_t(e)&&(q=e)}
+  let a=v[q],o=vt(a.vowel);
+  let unitNav=`
       <div class="unit-nav-row">
         <div class="unit-pills">
           ${v.map((e,t)=>{let r=_t(t),i=n.completedVowels.includes(e.vowel);return`
               <button class="unit-pill ${t===q?`active`:``} ${i?`done`:``} ${r?``:`locked`}"
                       onclick="selectVowelUnit(${t})">
                 <span>${i?`✅`:r?`✨`:`🔒`}</span>
-                <span>${e.name}</span>
+                <span>${K===`short`?e.shortLabel:`Long ${e.vowel}`}</span>
               </button>`}).join(``)}
         </div>
         <span style="font-family:var(--font-display); font-size:0.86rem; font-weight:700; color:#64748b;">
           ${n.completedVowels.length} / 5 Vowels Completed
         </span>
-      </div>
-    `,l=`
-      <div class="stage-stepper">
-        ${[{num:1,label:`1. ${a.shortLabel}`},{num:2,label:`2. ${a.longLabel}`},{num:3,label:`3. Extract ${a.vowel}`},{num:4,label:`4. Sentences`},{num:5,label:`5. Mini Story`}].map(e=>{let t=r.unlockAll||e.num<=o,i=e.num<o||n.completedVowels.includes(a.vowel);return`
+      </div>`;
+  if(K===`short`){J=1;let shCard=fe.find(x=>x.vowel===a.vowel)||fe[0],col=X(),ci=le.find(x=>x.id===col)||le[0],rows=Z(col);Y.v!==col&&St();let filledCnt=xt(col),nextCell=Ct(),blendPre=Y.c.toLowerCase()+col,rem=Y.word.slice(blendPre.length),readyLong=r.unlockAll||o>=2;t.innerHTML=`${unitNav}
+        <div class="short-cue-strip">
+          <span class="cue-badge cue-clap">👏 ${shCard.label} — Clap Quick!</span>
+          <div class="short-cue-words">
+            ${shCard.words.map(w=>`<button class="short-cue-pill" onclick="speakText('short ${a.vowel.toLowerCase()}, ${w.word}', false)"><span>${w.emoji}</span><span>${R(w.word,a.vowel,w.hl,!0)}</span></button>`).join(``)}
+          </div>
+        </div>
+        <div class="blend-spotlight">
+          <div class="blend-equation">
+            <span id="spotTileC" class="b-tile b-tile-c">${Y.c}</span>
+            <span class="b-op">+</span>
+            <span id="spotTileV" class="b-tile b-tile-v">${ci.label}</span>
+            <span class="b-op">=</span>
+            <span id="spotTileR" class="b-tile b-tile-res">${blendPre}</span>
+            <span class="b-op">→</span>
+            <span id="spotTileW" class="b-word-showcase">
+              <span>${Y.emoji}</span>
+              <span><strong style="color:#ca8a04;">${blendPre}</strong>${rem}</span>
+            </span>
+            <span class="spot-tip-inline">${ci.mark}</span>
+          </div>
+          <div class="audio-controls">
+            <button class="btn-speak" style="padding:8px 16px; font-size:0.95rem;" onclick="playBlendSequence('${Y.c}', '${col}', '${Y.word}', false)">
+              <span>🔊 Hear</span>
+              <span class="soundwave"><span></span><span></span><span></span></span>
+            </button>
+            <button class="btn-turtle" style="padding:8px 13px; font-size:0.92rem;" onclick="playBlendSequence('${Y.c}', '${col}', '${Y.word}', true)">🐢 Slower</button>
+            <button class="btn-mic" onclick="startSpeechCheck('${Y.word}', 'word', this)">🎤 Say It!</button>
+            <button class="btn-rec" data-stop-label="⏹ Stop" onclick="toggleVoiceRecord('spot-${col}-${Y.word}', this, 'playSpotVoice')">⏺ Record</button>
+            <button id="playSpotVoice" class="btn-play-me" ${Ie(`spot-${col}-${Y.word}`)?``:`hidden`} onclick="playRecordedVoice('spot-${col}-${Y.word}', this)">▶ Hear Me</button>
+          </div>
+        </div>
+        <div class="matrix-control-strip">
+          <span class="rule-tip-pill">💡 ${ci.tip}</span>
+          <div class="bar-group">
+            ${renderClarityControls()}
+            <button class="btn-3d btn-gold btn-sm" onclick="fillNextMatrixCell()">✨ Fill Next</button>
+            <button class="btn-3d btn-white btn-sm" onclick="revealAllMatrix()">👀 Reveal All</button>
+            <button class="btn-3d btn-white btn-sm" onclick="clearMatrixTable()">🧹 Clear</button>
+          </div>
+        </div>
+        <div class="matrix-scroll" style="max-height:44vh;">
+          <table class="blend-table" style="min-width:340px; width:max-content; max-width:100%;">
+            <thead>
+              <tr>
+                <th class="corner-th">Letter</th>
+                <th class="vh-short" style="cursor:pointer;" onclick="speakText('${se[col]}', false)">
+                  <div>${ci.label} &nbsp;<span style="font-size:0.82rem; opacity:0.92;">(${ci.mark})</span></div>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(rw=>{let[wd,em]=rw.cells[col],ck=`${rw.c}-${col}`,has=n.filledCells.includes(ck);return`
+                  <tr>
+                    <td class="row-header" onclick="fillMatrixCell('${rw.c}', '${col}', true)" title="Tap to blend ${rw.c} + ${ci.label}">${rw.c}</td>
+                    ${has?`<td class="m-cell m-cell-filled ${e===ck?`just-filled`:``}" onclick="fillMatrixCell('${rw.c}', '${col}', true)">
+                           <div style="display:flex; align-items:center; justify-content:center; gap:14px;">
+                             <span class="cell-blend" style="font-size:1.25rem;"><span class="c-part">${rw.c.toLowerCase()}</span><span class="v-part">${col}</span></span>
+                             <span style="color:#94a3b8; font-weight:900;">→</span>
+                             <span class="cell-emoji" style="font-size:1.95rem;">${em}</span>
+                             <span class="cell-word" style="font-size:1.15rem;">${wd}</span>
+                           </div>
+                         </td>`:`<td class="m-cell m-cell-empty ${nextCell===ck?`m-cell-next`:``}" onclick="fillMatrixCell('${rw.c}', '${col}', true)">?</td>`}
+                  </tr>`}).join(``)}
+            </tbody>
+          </table>
+        </div>
+        <div class="stage-footer">
+          <button class="btn-3d btn-white btn-sm" onclick="switchChartTab('alpha')">⬅️ Back to Alphabet</button>
+          <span class="goal-pill">
+            ${readyLong?`✅ ${a.shortLabel} Ready!`:`🎯 Fill ${Math.min(mt,filledCnt)} / ${mt} blends to unlock Long ${a.vowel}`}
+          </span>
+          <button class="btn-3d ${readyLong?`btn-emerald`:`btn-white`}" ${readyLong?``:`style="opacity:0.55"`} onclick="openLongForCurrentVowel()">
+            Next: Long ${a.vowel} Mind Map ➡️
+          </button>
+        </div>`;return}
+  J<2&&(J=2);
+  let badgeStrip=`
+      <div class="long-overview-badges" style="margin-bottom:10px; padding:7px 12px;">
+        <span style="font-family:var(--font-display); font-weight:700; font-size:0.85rem; color:#0f172a;">🏅 Long Vowel Badges (${n.vowelAchievements.length} / 5):</span>
+        ${[`A`,`E`,`I`,`O`,`U`].map(vk=>{let b=VQ_BADGES[vk],earned=n.vowelAchievements.includes(vk);return`<span class="mini-badge-pill ${earned?`earned`:``}" style="--v-col:${ie[vk]}">${b.icon} Long ${vk} ${earned?`✅`:`🔒`}</span>`}).join(``)}
+      </div>`;
+  let c=badgeStrip+unitNav,l=`
+      <div class="stage-stepper stage-stepper-4">
+        ${[{num:2,label:`1. ${a.longLabel}`},{num:3,label:`2. Extract ${a.vowel}`},{num:4,label:`3. Sentences`},{num:5,label:`4. Mini Story`}].map(e=>{let t=r.unlockAll||e.num<=o,i=e.num<o||n.completedVowels.includes(a.vowel);return`
             <button class="stage-step-btn ${e.num===J?`active`:``} ${i?`done`:``} ${t?``:`locked`}"
                     onclick="selectVowelStage(${e.num})">
               <span>${i?`✅`:t?`▶`:`🔒`}</span>
               <span>${e.label}</span>
             </button>`}).join(``)}
       </div>
-    `,u=``;if(J===1||J===2){let pat=J===2?getActivePattern(a.vowel):null,useMatrix=J===1||(pat&&pat.matrixId),mmHtml=J===2?renderLongVowelMindMap(a.vowel,!1):``;if(useMatrix){let t=X(),i=le.find(e=>e.id===t)||le[0],s=Z(t);Y.v!==t&&St();let c=xt(t),l=Ct(),d=t===`i_e`?`${Y.c.toLowerCase()}i_e`:Y.c.toLowerCase()+t,f=t===`i_e`?``:Y.word.slice(d.length),p=J===1?(r.unlockAll||o>=2):(r.unlockAll||o>=3||areAllPatternsDone(a.vowel)),ee=J===1?`Next: Long ${a.vowel} Mind Map ➡️`:`Next: Extract Long ${a.vowel} ➡️`,allMaps=VQ_MAPS[a.vowel]||[],doneForms=allMaps.filter(e=>isPatternDone(a.vowel,e)).length,nextForm=J===2&&pat?allMaps[allMaps.findIndex(e=>e.id===pat.id)+1]:null,nextUnlocked=nextForm&&isPatternDone(a.vowel,pat);u=`${mmHtml}
+    `,u=``;if(J===2){let pat=getActivePattern(a.vowel),useMatrix=!!(pat&&pat.matrixId),mmHtml=renderLongVowelMindMap(a.vowel,!1);if(useMatrix){let t=X(),i=le.find(e=>e.id===t)||le[0],s=Z(t);Y.v!==t&&St();let c=xt(t),l=Ct(),d=t===`i_e`?`${Y.c.toLowerCase()}i_e`:Y.c.toLowerCase()+t,f=t===`i_e`?``:Y.word.slice(d.length),p=r.unlockAll||o>=3||areAllPatternsDone(a.vowel),ee=`Next: Extract Long ${a.vowel} ➡️`,allMaps=VQ_MAPS[a.vowel]||[],doneForms=allMaps.filter(e=>isPatternDone(a.vowel,e)).length,nextForm=pat?allMaps[allMaps.findIndex(e=>e.id===pat.id)+1]:null,nextUnlocked=nextForm&&isPatternDone(a.vowel,pat);u=`${mmHtml}
         <div class="blend-spotlight">
           <div class="blend-equation">
             <span id="spotTileC" class="b-tile b-tile-c">${Y.c}</span>
@@ -440,14 +547,15 @@ function Ct(){let e=X(),t=Z(e);for(let r of t){let t=`${r.c}-${e}`;if(!n.filledC
         </div>
 
         <div class="stage-footer">
+          <button class="btn-3d btn-white btn-sm" onclick="switchChartTab('short')">⬅️ Back to Short ${a.vowel}</button>
           <span class="goal-pill">
-            ${J===1?(p?`✅ Table Ready!`:`🎯 Fill ${Math.min(mt,c)} / ${mt} blends to unlock Long ${a.vowel}`):(p?`🏅 All ${allMaps.length} Long ${a.vowel} forms complete!`:`🎯 ${pat.label}: ${Math.min(mt,c)} / ${mt} words · Map: ${doneForms} / ${allMaps.length} forms`)}
+            ${p?`🏅 All ${allMaps.length} Long ${a.vowel} forms complete!`:`🎯 ${pat.label}: ${Math.min(mt,c)} / ${mt} words · Map: ${doneForms} / ${allMaps.length} forms`}
           </span>
           <div class="bar-group">
             ${nextUnlocked?`<button class="btn-3d btn-purple btn-sm" onclick="selectLongPattern('${a.vowel}', '${nextForm.id}')">Next Form: ${nextForm.label} ➡️</button>`:``}
             <button class="btn-3d ${p?`btn-emerald`:`btn-white`}"
                     ${p?``:`style="opacity:0.55"`}
-                    onclick="selectVowelStage(${J+1})">
+                    onclick="selectVowelStage(3)">
               ${ee}
             </button>
           </div>
@@ -499,6 +607,7 @@ function Ct(){let e=X(),t=Z(e);for(let r of t){let t=`${r.c}-${e}`;if(!n.filledC
         </div>
 
         <div class="stage-footer">
+          <button class="btn-3d btn-white btn-sm" onclick="switchChartTab('short')">⬅️ Back to Short ${a.vowel}</button>
           <span class="goal-pill">
             ${pReady?`🏅 All ${allMaps.length} Long ${a.vowel} forms complete!`:`🎯 ${pat.label}: ${Math.min(pGoal,pCount)} / ${pGoal} words · Map: ${doneForms} / ${allMaps.length} forms`}
           </span>
@@ -629,37 +738,7 @@ function Ct(){let e=X(),t=Z(e);for(let r of t){let t=`${r.c}-${e}`;if(!n.filledC
             ${s?`🎉 Finish ${a.name} & Unlock ${c} ➡️`:`👑 Finish ${a.name}!`}
           </button>
         </div>
-      `}t.innerHTML=c+l+u}else i&&(i.innerHTML=``),t.innerHTML=K===`alpha`?`
-        <div class="alpha-grid">
-          ${de.map(e=>`
-            <div class="phonics-card ${e.vowel?`is-vowel`:``}" onclick="speakChartCard(this, '${e.speak}', false)">
-              ${e.vowel?`<span class="vowel-badge">Vowel</span>`:``}
-              <button class="card-slow-btn" title="Slow Turtle Speed" onclick="event.stopPropagation(); speakChartCard(this.parentElement, '${e.word}', true)">🐢</button>
-              <div class="alpha-letters">${e.l}${e.l.toLowerCase()}</div>
-              <div style="font-size:0.78rem; font-weight:800; color:#0284c7;">"${e.sound}"</div>
-              <div class="phonics-emoji">${e.emoji}</div>
-              <div class="phonics-word">${e.word}</div>
-            </div>`).join(``)}
-        </div>`:K===`short`?fe.map(e=>`
-        <div class="vowel-section">
-          <div class="vowel-section-head">
-            <div class="vowel-section-title">${e.label}</div>
-            <span class="cue-badge cue-clap">👏 Clap — Short Sound!</span>
-          </div>
-          <div class="vowel-cards-row">
-            ${e.words.map(t=>`
-              <div class="phonics-card" onclick="speakChartCard(this, 'short ${e.vowel.toLowerCase()}, ${t.word}', false)">
-                <button class="card-slow-btn" onclick="event.stopPropagation(); speakChartCard(this.parentElement, '${t.word}', true)">🐢</button>
-                <div class="phonics-emoji">${t.emoji}</div>
-                <div class="phonics-word">${R(t.word,e.vowel,t.hl,!0)}</div>
-              </div>`).join(``)}
-          </div>
-        </div>`).join(``):`
-        <div class="long-overview-badges">
-          <span style="font-family:var(--font-display); font-weight:700; color:#0f172a;">🏅 Long Vowel Badges (${n.vowelAchievements.length} / 5):</span>
-          ${[`A`,`E`,`I`,`O`,`U`].map(vk=>{let b=VQ_BADGES[vk],earned=n.vowelAchievements.includes(vk);return`<span class="mini-badge-pill ${earned?`earned`:``}" style="--v-col:${ie[vk]}">${b.icon} ${b.title} ${earned?`✅`:`🔒`}</span>`}).join(``)}
-        </div>
-        ${[`A`,`E`,`I`,`O`,`U`].map(vk=>renderLongVowelMindMap(vk,!0)).join(``)}`}function Nt(e,t,r,i){ze(r,`sentence`,i,()=>{let r=`${e}-${t}`;n.readSentences[r]||At(e,t)})}function Pt(e){let t=Ue[0];for(let n of Ue)e>=n.min&&(t=n);if(!t.next)return{...t,pct:100,label:`${e} ⭐ MAX RANK!`};let n=Math.min(100,Math.round((e-t.min)/(t.next-t.min)*100));return{...t,pct:n,label:`${e} / ${t.next} ⭐ to next rank`}}function Ft(e){return r.unlockAll||e<=n.unlockedStep}function It(){let e=Pt(n.lifetimeStars);document.getElementById(`homeRankLabel`).textContent=`${e.icon} ${e.name}`,document.getElementById(`homeRankStars`).textContent=e.label,document.getElementById(`homeRankFill`).style.width=`${e.pct}%`,document.getElementById(`pathProgressBadge`).textContent=`Steps Completed: ${n.completedSteps.length} / 5`;let t=document.getElementById(`stepPathRow`);t.innerHTML=ae.map((e,t)=>{let r=Ft(e.step),i=n.completedSteps.includes(e.step),a=r&&!i&&e.step===n.unlockedStep,o=i?`⭐ Completed!`:r?`▶ Start Quest`:`🔒 Finish Step ${e.step-1}`;e.step===1&&!i&&(o=`🧩 ${n.completedVowels.length} / 5 Vowels`);let s=t<ae.length-1?`<div class="path-connector"><div class="path-dots ${i?`lit`:``}"></div></div>`:``;return`
+      `}t.innerHTML=c+l+u}function Nt(e,t,r,i){ze(r,`sentence`,i,()=>{let r=`${e}-${t}`;n.readSentences[r]||At(e,t)})}function Pt(e){let t=Ue[0];for(let n of Ue)e>=n.min&&(t=n);if(!t.next)return{...t,pct:100,label:`${e} ⭐ MAX RANK!`};let n=Math.min(100,Math.round((e-t.min)/(t.next-t.min)*100));return{...t,pct:n,label:`${e} / ${t.next} ⭐ to next rank`}}function Ft(e){return r.unlockAll||e<=n.unlockedStep}function It(){let e=Pt(n.lifetimeStars);document.getElementById(`homeRankLabel`).textContent=`${e.icon} ${e.name}`,document.getElementById(`homeRankStars`).textContent=e.label,document.getElementById(`homeRankFill`).style.width=`${e.pct}%`,document.getElementById(`pathProgressBadge`).textContent=`Steps Completed: ${n.completedSteps.length} / 5`;let t=document.getElementById(`stepPathRow`);t.innerHTML=ae.map((e,t)=>{let r=Ft(e.step),i=n.completedSteps.includes(e.step),a=r&&!i&&e.step===n.unlockedStep,o=i?`⭐ Completed!`:r?`▶ Start Quest`:`🔒 Finish Step ${e.step-1}`;e.step===1&&!i&&(o=`🧩 ${n.completedVowels.length} / 5 Vowels`);let s=t<ae.length-1?`<div class="path-connector"><div class="path-dots ${i?`lit`:``}"></div></div>`:``;return`
       <div class="step-card ${i?`completed`:``} ${a?`current-step`:``} ${r?``:`locked`}"
            id="stepCard-${e.step}" onclick="handleStepClick(${e.step})">
         <span class="step-num-badge">${i?`✅`:r?`✨`:`🔒`} Step ${e.step}</span>
@@ -672,4 +751,4 @@ function Ct(){let e=X(),t=Z(e);for(let r of t){let t=`${r.c}-${e}`;if(!n.filledC
         <span class="step-status-pill">${o}</span>
       </div>
       ${s}
-    `}).join(``);let hb=document.getElementById(`homeVowelBadges`);hb&&(hb.innerHTML=`<span class="hvb-label">🏅 Long Vowel Badges (${n.vowelAchievements.length} / 5):</span>`+[`A`,`E`,`I`,`O`,`U`].map(vk=>{let b=VQ_BADGES[vk],earned=n.vowelAchievements.includes(vk);return`<button class="mini-badge-pill ${earned?`earned`:``}" style="--v-col:${ie[vk]}" onclick="jumpToPatternFromMap('${vk}','${(VQ_MAPS[vk][0]||{}).id||``}')">${b.icon} Long ${vk} ${earned?`✅`:`🔒`}</button>`}).join(``))}function Lt(e){if(Ft(e))e===1?ht(`matrix`):e===2?H(`listen`,2):e===3?H(`magic`,3):e===4?H(`train`,4):e===5&&H(`clap`,5);else{_();let t=document.getElementById(`stepCard-${e}`);t&&(t.classList.remove(`shake-lock`),t.offsetWidth,t.classList.add(`shake-lock`));let n=`Complete Step ${e-1} first to unlock this island!`;document.getElementById(`homeSpeech`).textContent=n;let r=document.getElementById(`homeOwlMount`);r&&(r.innerHTML=F(`encourage`)),S(n,!1)}}function Rt(){let e=document.getElementById(`topStars`);e&&(e.textContent=n.spendableStars);let t=document.getElementById(`topStreak`);t&&(t.textContent=n.bestStreak),$()}function zt(e){e&&e.stopPropagation(),h(),document.getElementById(`teacherPopover`).classList.toggle(`open`)}function Bt(){let e=document.getElementById(`teacherPopover`);e&&e.classList.remove(`open`)}document.addEventListener(`click`,()=>Bt());function $(){let e=document.getElementById(`btnTeacherMenu`);if(!e)return;let t=[];r.grade===2&&t.push(`2nd`),r.vowelFilter!==`ALL`&&t.push(r.vowelFilter),r.showWords||t.push(`No Words`),r.unlockAll&&t.push(`Unlocked`),e.textContent=t.length?`⚙️ Teacher (${t.join(` · `)})`:`⚙️ Teacher`,e.classList.toggle(`unlock-on`,t.length>0)}function Vt(e){h(),r.grade=e,document.getElementById(`btnGrade1`).classList.toggle(`active`,e===1),document.getElementById(`btnGrade2`).classList.toggle(`active`,e===2),$(),i===`chart`&&Q(),i===`game`&&a.mode&&H(a.mode,a.step)}function Ht(e){h(),r.vowelFilter=e,[`ALL`,`A`,`E`,`I`,`O`,`U`].forEach(t=>document.getElementById(`vf-${t}`).classList.toggle(`active`,t===e)),$(),i===`chart`&&Q(),i===`game`&&a.mode&&H(a.mode,a.step)}function Ut(){h(),r.showWords=!r.showWords;let e=document.getElementById(`btnShowWords`);e.textContent=r.showWords?`📖 Words: ON`:`📖 Words: OFF`,e.classList.toggle(`on`,r.showWords),e.classList.toggle(`off`,!r.showWords),$(),i===`game`&&a.mode&&a.index<a.questions.length&&et(!1)}function Wt(){h(),r.unlockAll=!r.unlockAll;let e=document.getElementById(`btnUnlockAll`);e.textContent=r.unlockAll?`🔓 Unlock All: ON`:`🔓 Unlock All: OFF`,e.classList.toggle(`unlock-on`,r.unlockAll),$(),It(),i===`chart`&&Q()}function Gt(){r.sfx=!r.sfx;let e=document.getElementById(`btnSfx`);e.textContent=r.sfx?`🔊`:`🔇`,e.classList.toggle(`on`,r.sfx),e.classList.toggle(`off`,!r.sfx),r.sfx&&h()}function Kt(){h(),document.getElementById(`resetModal`).classList.add(`open`)}function qt(){h(),document.getElementById(`resetModal`).classList.remove(`open`)}function Jt(){u(),applyTextDisplayPrefs(),s(),qt(),i===`chart`&&Q(),i===`trophy`&&B()}l(()=>{Rt(),It(),He()}),Object.assign(window,{buyAccessory:Je,checkClapAnswer:lt,checkListenAnswer:nt,checkTrainSort:st,clearMatrixTable:Ot,closeChestAndGo:pt,closeChestAndStart:ft,closeResetModal:qt,closeTeacherMenu:Bt,completeVowelUnit:jt,confirmResetProgress:Jt,fillMatrixCell:Tt,fillNextMatrixCell:Et,goHome:Xe,handleStepClick:Lt,openHub:ht,openModalTreasureChest:dt,openResetModal:Kt,openScreen:V,playBlendSequence:be,playClick:h,playRecordedVoice:Ve,practiceSentenceSpeech:Nt,revealAllMatrix:Dt,selectVowelStage:bt,selectVowelUnit:yt,setGrade:Vt,setSelectedVoice:_e,setSpeechRate:ve,setVowelFilter:Ht,speakChartCard:Mt,speakText:S,startGame:H,startSpeechCheck:ze,switchChartTab:gt,switchTrophyTab:qe,toggleEquip:Ye,toggleSentenceRead:At,toggleSfx:Gt,toggleShowWords:Ut,toggleTeacherMenu:zt,toggleUnlockAll:Wt,toggleVoiceRecord:Be,triggerMagicWand:it,verifyMagicChoice:at,selectLongPattern:selectLongPattern,revealPatternWord:revealPatternWord,jumpToPatternFromMap:jumpToPatternFromMap,setHighlightStage:setHighlightStage,toggleAutoFade:toggleAutoFade,practiceStorySpeech:practiceStorySpeech,setLetterSpacing:setLetterSpacing,setTextSize:setTextSize,cycleTextSize:cycleTextSize,openExtractForVowel:openExtractForVowel,setExtractMode:setExtractMode,nextExtractQuestion:nextExtractQuestion,tapDetectiveLetter:tapDetectiveLetter,tapBridgeLetter:tapBridgeLetter,tapSortBranch:tapSortBranch,tapBuilderChip:tapBuilderChip}),window.onload=function(){let e=new URLSearchParams(window.location.search),t=parseInt(e.get(`grade`),10);if((t===1||t===2)&&Vt(t),e.get(`back`)===`1`){let e=document.getElementById(`btnBackParent`);e&&(e.hidden=!1,e.style.display=`inline-flex`)}applyTextDisplayPrefs(),ye(),Rt(),It(),He(`idle`)};
+    `}).join(``);let hb=document.getElementById(`homeVowelBadges`);hb&&(hb.innerHTML=`<span class="hvb-label">🏅 Long Vowel Badges (${n.vowelAchievements.length} / 5):</span>`+[`A`,`E`,`I`,`O`,`U`].map(vk=>{let b=VQ_BADGES[vk],earned=n.vowelAchievements.includes(vk);return`<button class="mini-badge-pill ${earned?`earned`:``}" style="--v-col:${ie[vk]}" onclick="jumpToPatternFromMap('${vk}','${(VQ_MAPS[vk][0]||{}).id||``}')">${b.icon} Long ${vk} ${earned?`✅`:`🔒`}</button>`}).join(``))}function Lt(e){if(Ft(e))e===1?ht(`alpha`):e===2?H(`listen`,2):e===3?H(`magic`,3):e===4?H(`train`,4):e===5&&H(`clap`,5);else{_();let t=document.getElementById(`stepCard-${e}`);t&&(t.classList.remove(`shake-lock`),t.offsetWidth,t.classList.add(`shake-lock`));let n=`Complete Step ${e-1} first to unlock this island!`;document.getElementById(`homeSpeech`).textContent=n;let r=document.getElementById(`homeOwlMount`);r&&(r.innerHTML=F(`encourage`)),S(n,!1)}}function Rt(){let e=document.getElementById(`topStars`);e&&(e.textContent=n.spendableStars);let t=document.getElementById(`topStreak`);t&&(t.textContent=n.bestStreak),$()}function zt(e){e&&e.stopPropagation(),h(),document.getElementById(`teacherPopover`).classList.toggle(`open`)}function Bt(){let e=document.getElementById(`teacherPopover`);e&&e.classList.remove(`open`)}document.addEventListener(`click`,()=>Bt());function $(){let e=document.getElementById(`btnTeacherMenu`);if(!e)return;let t=[];r.grade===2&&t.push(`2nd`),r.vowelFilter!==`ALL`&&t.push(r.vowelFilter),r.showWords||t.push(`No Words`),r.unlockAll&&t.push(`Unlocked`),e.textContent=t.length?`⚙️ Teacher (${t.join(` · `)})`:`⚙️ Teacher`,e.classList.toggle(`unlock-on`,t.length>0)}function Vt(e){h(),r.grade=e,document.getElementById(`btnGrade1`).classList.toggle(`active`,e===1),document.getElementById(`btnGrade2`).classList.toggle(`active`,e===2),$(),i===`chart`&&Q(),i===`game`&&a.mode&&H(a.mode,a.step)}function Ht(e){h(),r.vowelFilter=e,[`ALL`,`A`,`E`,`I`,`O`,`U`].forEach(t=>document.getElementById(`vf-${t}`).classList.toggle(`active`,t===e)),$(),i===`chart`&&Q(),i===`game`&&a.mode&&H(a.mode,a.step)}function Ut(){h(),r.showWords=!r.showWords;let e=document.getElementById(`btnShowWords`);e.textContent=r.showWords?`📖 Words: ON`:`📖 Words: OFF`,e.classList.toggle(`on`,r.showWords),e.classList.toggle(`off`,!r.showWords),$(),i===`game`&&a.mode&&a.index<a.questions.length&&et(!1)}function Wt(){h(),r.unlockAll=!r.unlockAll;let e=document.getElementById(`btnUnlockAll`);e.textContent=r.unlockAll?`🔓 Unlock All: ON`:`🔓 Unlock All: OFF`,e.classList.toggle(`unlock-on`,r.unlockAll),$(),It(),i===`chart`&&Q()}function Gt(){r.sfx=!r.sfx;let e=document.getElementById(`btnSfx`);e.textContent=r.sfx?`🔊`:`🔇`,e.classList.toggle(`on`,r.sfx),e.classList.toggle(`off`,!r.sfx),r.sfx&&h()}function Kt(){h(),document.getElementById(`resetModal`).classList.add(`open`)}function qt(){h(),document.getElementById(`resetModal`).classList.remove(`open`)}function Jt(){u(),applyTextDisplayPrefs(),s(),qt(),i===`chart`&&Q(),i===`trophy`&&B()}l(()=>{Rt(),It(),He()}),Object.assign(window,{buyAccessory:Je,checkClapAnswer:lt,checkListenAnswer:nt,checkTrainSort:st,clearMatrixTable:Ot,closeChestAndGo:pt,closeChestAndStart:ft,closeResetModal:qt,closeTeacherMenu:Bt,completeVowelUnit:jt,confirmResetProgress:Jt,fillMatrixCell:Tt,fillNextMatrixCell:Et,goHome:Xe,handleStepClick:Lt,openHub:ht,openModalTreasureChest:dt,openResetModal:Kt,openScreen:V,playBlendSequence:be,playClick:h,playRecordedVoice:Ve,practiceSentenceSpeech:Nt,revealAllMatrix:Dt,selectVowelStage:bt,selectVowelUnit:yt,setGrade:Vt,setSelectedVoice:_e,setSpeechRate:ve,setVowelFilter:Ht,speakChartCard:Mt,speakText:S,startGame:H,startSpeechCheck:ze,switchChartTab:gt,switchTrophyTab:qe,toggleEquip:Ye,toggleSentenceRead:At,toggleSfx:Gt,toggleShowWords:Ut,toggleTeacherMenu:zt,toggleUnlockAll:Wt,toggleVoiceRecord:Be,triggerMagicWand:it,verifyMagicChoice:at,selectLongPattern:selectLongPattern,revealPatternWord:revealPatternWord,jumpToPatternFromMap:jumpToPatternFromMap,setHighlightStage:setHighlightStage,toggleAutoFade:toggleAutoFade,practiceStorySpeech:practiceStorySpeech,setLetterSpacing:setLetterSpacing,setTextSize:setTextSize,cycleTextSize:cycleTextSize,openExtractForVowel:openExtractForVowel,openLongForCurrentVowel:openLongForCurrentVowel,setExtractMode:setExtractMode,nextExtractQuestion:nextExtractQuestion,tapDetectiveLetter:tapDetectiveLetter,tapBridgeLetter:tapBridgeLetter,tapSortBranch:tapSortBranch,tapBuilderChip:tapBuilderChip}),window.onload=function(){let e=new URLSearchParams(window.location.search),t=parseInt(e.get(`grade`),10);if((t===1||t===2)&&Vt(t),e.get(`back`)===`1`){let e=document.getElementById(`btnBackParent`);e&&(e.hidden=!1,e.style.display=`inline-flex`)}applyTextDisplayPrefs(),ye(),Rt(),It(),He(`idle`)};

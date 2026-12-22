@@ -162,5 +162,9 @@ body.vq-text-lg .ex-letter-tile{min-width:74px;height:80px;font-size:2.75rem}
 body.vq-text-lg .ex-word-plain,body.vq-text-lg .ex-word-frame{font-size:3rem}
 body.vq-text-xl .ex-letter-tile{min-width:86px;height:92px;font-size:3.25rem}
 body.vq-text-xl .ex-word-plain,body.vq-text-xl .ex-word-frame{font-size:3.45rem}
-.stage-stepper{grid-template-columns:repeat(5,1fr)}
+.stage-stepper{grid-template-columns:repeat(4,1fr)}
+.short-cue-strip{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:#fffbeb;border:2px solid #fde68a;border-radius:16px;padding:8px 14px;margin-bottom:10px}
+.short-cue-words{display:flex;flex-wrap:wrap;gap:8px}
+.short-cue-pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid #fcd34d;border-radius:999px;padding:4px 12px;font-family:var(--font-display);font-size:1.05rem;font-weight:700;color:#0f172a;transition:transform .12s}
+.short-cue-pill:hover{transform:translateY(-2px);border-color:#f59e0b}
 @media (width<=720px){.stage-stepper{grid-template-columns:repeat(2,1fr)}}
