@@ -1,4203 +1,665 @@
-// 24-week English coaching plan (cleaned US English + tiered read-aloud fluency texts).
+/* Family and Friends (British 2nd Edition) — Phase 1: Starter + Units 1–3
+   Tracks:
+     - ffs: Family and Friends Starter (Age 6 / k6)
+     - ff3: Family and Friends 3 (Ages 8 & 10 / k8, k10)
+   Each unit splits into Part A (Lessons 1–3) and Part B (Lessons 4–6) to match 2 × 90 min/week.
+   Includes interactive workbook exercises, phonics drills, reading checks, sentence builders,
+   writing mechanics, listening Q&A, and role-plays so children solve everything on their tablets.
+   No children's names anywhere. British English spelling throughout. */
 
-window.WEEKS = [
- {
-  "n": 1,
-  "theme": "Hello, me, numbers and colors",
-  "gram": "I am, you are, my name is",
-  "rule": "Every sentence needs a doing word. No action? Use am, is or are.",
-  "trap": "\"He seven.\" Arabic has no \"is\" in present sentences.",
-  "trick": "Is-Bear: a toy bear sits between the two words. No bear, no sentence.",
-  "words": [
-   [
-    "red",
-    "🔴"
-   ],
-   [
-    "blue",
-    "🔵"
-   ],
-   [
-    "yellow",
-    "🟡"
-   ],
-   [
-    "green",
-    "🟢"
-   ],
-   [
-    "orange",
-    "🟠"
-   ],
-   [
-    "purple",
-    "🟣"
-   ],
-   [
-    "black",
-    "⚫"
-   ],
-   [
-    "white",
-    "⚪"
-   ],
-   [
-    "brown",
-    "🟤"
-   ],
-   [
-    "boy",
-    "👦"
-   ],
-   [
-    "girl",
-    "👧"
-   ],
-   [
-    "hello",
-    "👋"
-   ]
-  ],
-  "t3": [
-   "favorite",
-   "years old",
-   "nice to meet you",
-   "friend",
-   "too"
-  ],
-  "clip": "Super Simple Songs: \"Hello!\" with actions",
-  "speak": [
-   "Tell the puppet your name and age.",
-   "Say your name, age and favorite color.",
-   "Introduce yourself and a friend: He is... She is..."
-  ],
-  "write": [
-   "Trace \"I am\" and your name.",
-   "Fill the gaps with am, is, are.",
-   "Write 3 sentences about you and 2 about a friend."
-  ],
-  "model": "My name is Omar. I am ten years old. My favorite color is green. This is my friend Yusuf. He is nine.",
-  "gap": [
-   [
-    "I ___ 8.",
-    "am",
-    [
-     "am",
-     "is",
-     "are"
-    ]
-   ],
-   [
-    "You ___ my friend.",
-    "are",
-    [
-     "am",
-     "is",
-     "are"
-    ]
-   ],
-   [
-    "She ___ my sister.",
-    "is",
-    [
-     "am",
-     "is",
-     "are"
-    ]
-   ],
-   [
-    "My bag ___ blue.",
-    "is",
-    [
-     "am",
-     "is",
-     "are"
-    ]
-   ],
-   [
-    "We ___ in class.",
-    "are",
-    [
-     "am",
-     "is",
-     "are"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "i am Sara.",
-    "I am Sara."
-   ],
-   [
-    "He seven.",
-    "He is seven."
-   ],
-   [
-    "a ball red",
-    "a red ball"
-   ],
-   [
-    "My name Ali.",
-    "My name is Ali."
-   ]
-  ],
-  "sound": [
-   "p and b",
-   "Hold a tissue in front of your mouth. p makes it jump, b does not.",
-   "pen / ben, pig / big, pear / bear"
-  ],
-  "goal": "Says name, age and favorite color in a full sentence; counts to 20.",
-  "read": [
-   "Hi! I am Sam. I am six. My bag is red. My hat is blue.",
-   "Hello! My name is Omar. I am eight years old. My favorite color is blue. This is my friend Ali. He is nice.",
-   "Hello! My name is Omar, and I am ten years old. My favorite color is green, and my bag is green too. This is my friend Yusuf. He is nine years old. Nice to meet you!"
-  ]
- },
- {
-  "n": 2,
-  "theme": "My family",
-  "gram": "This is my...; he is, she is; Ali's",
-  "rule": "Use he for a boy or man, she for a girl or woman. Add 's to show whose it is.",
-  "trap": "\"the bag of Ali\" and mixing he and she.",
-  "trick": "'s is a little hook: Ali's bag hangs on Ali.",
-  "words": [
-   [
-    "mom",
-    "👩"
-   ],
-   [
-    "dad",
-    "👨"
-   ],
-   [
-    "brother",
-    "👦"
-   ],
-   [
-    "sister",
-    "👧"
-   ],
-   [
-    "baby",
-    "👶"
-   ],
-   [
-    "grandma",
-    "👵"
-   ],
-   [
-    "grandpa",
-    "👴"
-   ],
-   [
-    "family",
-    "👪"
-   ],
-   [
-    "house",
-    "🏠"
-   ],
-   [
-    "love",
-    "❤️"
-   ],
-   [
-    "big",
-    "🐘"
-   ],
-   [
-    "small",
-    "🐭"
-   ]
-  ],
-  "t3": [
-   "cousin",
-   "aunt",
-   "uncle",
-   "parents",
-   "only child"
-  ],
-  "clip": "Super Simple Songs: \"Finger Family\"",
-  "speak": [
-   "Point at a photo: This is my mom.",
-   "Show a family photo and say 4 sentences.",
-   "Show a photo and describe each person: name, age, one thing they like."
-  ],
-  "write": [
-   "Draw your family and copy the names.",
-   "Write \"This is my...\" for 4 people.",
-   "Write 4 sentences: My family."
-  ],
-  "model": "There are five people in my family. My dad is a teacher. My sister is six. My grandma's house is big.",
-  "gap": [
-   [
-    "This ___ my dad.",
-    "is",
-    [
-     "is",
-     "are",
-     "am"
-    ]
-   ],
-   [
-    "___ is my sister.",
-    "She",
-    [
-     "She",
-     "He",
-     "It"
-    ]
-   ],
-   [
-    "That is Ali___ bag.",
-    "'s",
-    [
-     "'s",
-     "s",
-     "is"
-    ]
-   ],
-   [
-    "My grandma ___ kind.",
-    "is",
-    [
-     "is",
-     "are",
-     "am"
-    ]
-   ],
-   [
-    "___ is my brother.",
-    "He",
-    [
-     "She",
-     "He",
-     "It"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "This my mom.",
-    "This is my mom."
-   ],
-   [
-    "He is my sister.",
-    "She is my sister."
-   ],
-   [
-    "the bag of Ali",
-    "Ali's bag"
-   ],
-   [
-    "My father teacher.",
-    "My father is a teacher."
-   ]
-  ],
-  "sound": [
-   "v and f",
-   "Top teeth on the bottom lip. Hum for v, blow for f.",
-   "van / fan, vest / fest, very / ferry"
-  ],
-  "goal": "Names 6 family members and uses he and she correctly.",
-  "read": [
-   "This is my mom. This is my dad. My cat is big. My dog is small.",
-   "This is my family. My mom is kind. My dad is a teacher. This is my sister. That is Ali's big blue bag.",
-   "There are five people in my family, and we live in a big house. My dad is a teacher, and my mom loves to cook. My little sister is six years old. On Fridays, we visit my grandma's house together."
-  ]
- },
- {
-  "n": 3,
-  "theme": "Body and clothes",
-  "gram": "have, has; plurals",
-  "rule": "I, you, we, they have. He, she, it has. More than one gets -s.",
-  "trap": "\"two hand\", \"He have a hat\"",
-  "trick": "Snake rule: two or more, the snake (s) comes out.",
-  "words": [
-   [
-    "head",
-    "🙂"
-   ],
-   [
-    "eyes",
-    "👀"
-   ],
-   [
-    "ears",
-    "👂"
-   ],
-   [
-    "nose",
-    "👃"
-   ],
-   [
-    "mouth",
-    "👄"
-   ],
-   [
-    "hand",
-    "✋"
-   ],
-   [
-    "feet",
-    "🦶"
-   ],
-   [
-    "teeth",
-    "🦷"
-   ],
-   [
-    "shirt",
-    "👕"
-   ],
-   [
-    "shoes",
-    "👟"
-   ],
-   [
-    "hat",
-    "🧢"
-   ],
-   [
-    "dress",
-    "👗"
-   ]
-  ],
-  "t3": [
-   "shoulder",
-   "knee",
-   "jacket",
-   "uniform",
-   "socks"
-  ],
-  "clip": "Super Simple Songs: \"Head Shoulders Knees & Toes\"",
-  "speak": [
-   "Touch and say: my nose, my ears.",
-   "Describe a monster so your partner can draw it.",
-   "Describe a monster with 6 sentences using has."
-  ],
-  "write": [
-   "Label a body picture.",
-   "Write 3 sentences about a monster.",
-   "Describe your monster in 5 sentences."
-  ],
-  "model": "My monster has three eyes. It has two big feet and a red hat. It does not have a nose.",
-  "gap": [
-   [
-    "I ___ two eyes.",
-    "have",
-    [
-     "have",
-     "has",
-     "am"
-    ]
-   ],
-   [
-    "He ___ a red hat.",
-    "has",
-    [
-     "have",
-     "has",
-     "is"
-    ]
-   ],
-   [
-    "I have two ___.",
-    "feet",
-    [
-     "foot",
-     "feet",
-     "foots"
-    ]
-   ],
-   [
-    "I have ten ___.",
-    "fingers",
-    [
-     "finger",
-     "fingers",
-     "fingeres"
-    ]
-   ],
-   [
-    "A monster ___ three heads.",
-    "has",
-    [
-     "have",
-     "has",
-     "are"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "He have a hat.",
-    "He has a hat."
-   ],
-   [
-    "two hand",
-    "two hands"
-   ],
-   [
-    "I have eyes blue.",
-    "I have blue eyes."
-   ],
-   [
-    "My shoes is new.",
-    "My shoes are new."
-   ]
-  ],
-  "sound": [
-   "short i and e",
-   "Smile for i. Open your mouth a bit more for e.",
-   "pin / pen, sit / set, bit / bet"
-  ],
-  "goal": "Uses have and has in a sentence and adds -s for plurals.",
-  "read": [
-   "I have two hands. I have two feet. My hat is red. My big dog has a hat!",
-   "My monster has three big eyes and two small ears. It has a red hat and blue shoes. It does not have a nose!",
-   "Look at my funny monster! It has three bright green eyes, two long ears, and a very big mouth. It has a blue jacket and red shoes, and it wears funny socks. It does not have a nose, so it cannot smell pizza!"
-  ]
- },
- {
-  "n": 4,
-  "theme": "Classroom and toys",
-  "gram": "there is, there are; in, on, under",
-  "rule": "There is for one thing. There are for two or more.",
-  "trap": "\"Is a book on the table.\" (missing There)",
-  "trick": "Hand flat on the table = on. Hand in the box = in. Hand below = under.",
-  "words": [
-   [
-    "book",
-    "📕"
-   ],
-   [
-    "pencil",
-    "✏️"
-   ],
-   [
-    "bag",
-    "🎒"
-   ],
-   [
-    "chair",
-    "🪑"
-   ],
-   [
-    "ball",
-    "⚽"
-   ],
-   [
-    "doll",
-    "🪆"
-   ],
-   [
-    "car",
-    "🚗"
-   ],
-   [
-    "teddy",
-    "🧸"
-   ],
-   [
-    "box",
-    "📦"
-   ],
-   [
-    "window",
-    "🪟"
-   ],
-   [
-    "door",
-    "🚪"
-   ],
-   [
-    "ruler",
-    "📏"
-   ]
-  ],
-  "t3": [
-   "cupboard",
-   "shelf",
-   "next to",
-   "behind",
-   "between"
-  ],
-  "clip": "Super Simple Songs: a song about where things are (in, on, under)",
-  "speak": [
-   "Hide-and-find: Where is the ball? Under the chair!",
-   "Hide 3 things, then say where they are.",
-   "Describe your room so your partner can draw it."
-  ],
-  "write": [
-   "Draw a ball in, on or under the box.",
-   "Write 3 sentences: There is... There are...",
-   "Write 5 sentences: My room."
-  ],
-  "model": "There is a bed in my room. There are two books on the desk. My teddy is under the bed.",
-  "gap": [
-   [
-    "There ___ a ball under the bed.",
-    "is",
-    [
-     "is",
-     "are",
-     "am"
-    ]
-   ],
-   [
-    "There ___ three books.",
-    "are",
-    [
-     "is",
-     "are",
-     "am"
-    ]
-   ],
-   [
-    "The cat is ___ the box. (inside)",
-    "in",
-    [
-     "in",
-     "on",
-     "under"
-    ]
-   ],
-   [
-    "There ___ two chairs.",
-    "are",
-    [
-     "is",
-     "are",
-     "am"
-    ]
-   ],
-   [
-    "The pencil is ___ the desk. (on top)",
-    "on",
-    [
-     "in",
-     "on",
-     "under"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "Is a book on the table.",
-    "There is a book on the table."
-   ],
-   [
-    "There is two cars.",
-    "There are two cars."
-   ],
-   [
-    "three pencil",
-    "three pencils"
-   ],
-   [
-    "The ball is in under the bed.",
-    "The ball is under the bed."
-   ]
-  ],
-  "sound": [
-   "sp, st, sk",
-   "Start with a long hiss, then add the rest: sss-poon.",
-   "spoon, star, school, sky, stop"
-  ],
-  "goal": "Says where things are with in, on, under.",
-  "read": [
-   "The ball is in the box. The cat is on the bed. The dog is under the chair.",
-   "There is a red ball under the chair. There are three books on the desk. My blue pencil is in my bag.",
-   "Welcome to my room! There is a big bed next to the window, and my teddy is on the bed. There are three books on the shelf and two toy cars under the desk. My school bag is right behind the door."
-  ]
- },
- {
-  "n": 5,
-  "theme": "My day",
-  "gram": "present simple: I, you, we, he, she + -s; does, doesn't; at 7 o'clock",
-  "rule": "Things we do every day use the plain verb: I wake up, we go. He and she add -s: she works. Questions use Does.",
-  "trap": "\"I am wake up at 6.\" (extra am); \"She work in a school.\"",
-  "trick": "Every day = no am. Just the action word.",
-  "words": [
-   [
-    "wake up",
-    "⏰"
-   ],
-   [
-    "wash",
-    "🧼"
-   ],
-   [
-    "breakfast",
-    "🥣"
-   ],
-   [
-    "school",
-    "🏫"
-   ],
-   [
-    "lunch",
-    "🍱"
-   ],
-   [
-    "play",
-    "🧩"
-   ],
-   [
-    "homework",
-    "📝"
-   ],
-   [
-    "dinner",
-    "🍽️"
-   ],
-   [
-    "bed",
-    "🛏️"
-   ],
-   [
-    "pray",
-    "🕌"
-   ],
-   [
-    "clock",
-    "🕐"
-   ],
-   [
-    "morning",
-    "🌅"
-   ]
-  ],
-  "t3": [
-   "brush my teeth",
-   "get dressed",
-   "every day",
-   "after school",
-   "o'clock"
-  ],
-  "clip": "Super Simple Songs: \"This Is The Way\" (morning routine)",
-  "speak": [
-   "Mime and say: I wash. I eat.",
-   "Tell 4 steps of your morning.",
-   "Tell your day from morning to night with times."
-  ],
-  "write": [
-   "Match pictures to words.",
-   "Write 4 sentences: My morning.",
-   "Write My day with 6 times."
-  ],
-  "model": "I wake up at six o'clock. I pray and have breakfast. I go to school at seven. After school I do my homework.",
-  "gap": [
-   [
-    "I ___ up at 6 o'clock.",
-    "wake",
-    [
-     "wake",
-     "wakes",
-     "waking"
-    ]
-   ],
-   [
-    "We ___ to school by bus.",
-    "go",
-    [
-     "go",
-     "goes",
-     "going"
-    ]
-   ],
-   [
-    "I ___ breakfast at 7.",
-    "have",
-    [
-     "have",
-     "has",
-     "am"
-    ]
-   ],
-   [
-    "You ___ your teeth.",
-    "brush",
-    [
-     "brush",
-     "brushes",
-     "brushing"
-    ]
-   ],
-   [
-    "I go to bed ___ 8 o'clock.",
-    "at",
-    [
-     "at",
-     "in",
-     "on"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "I am wake up at 6.",
-    "I wake up at 6."
-   ],
-   [
-    "I go to school in 7 o'clock.",
-    "I go to school at 7 o'clock."
-   ],
-   [
-    "We goes to school.",
-    "We go to school."
-   ],
-   [
-    "I wash me.",
-    "I wash myself."
-   ],
-   [
-    "She work in a school.",
-    "She works in a school."
-   ],
-   [
-    "Do he cook?",
-    "Does he cook?"
-   ]
-  ],
-  "sound": [
-   "word stress",
-   "Clap only the strong beat.",
-   "BREAK-fast, HOME-work, to-MOR-row, af-TER-noon is wrong: af-ter-NOON"
-  ],
-  "goal": "Tells 4 steps of a daily routine, with -s for he and she.",
-  "read": [
-   "I wake up. I wash. I eat eggs. I go to school. I play!",
-   "I wake up at six o'clock. I wash my face and eat breakfast. I go to school at seven. After school, I do my homework and play.",
-   "Every morning, I wake up at six o'clock, brush my teeth, and get dressed. I eat breakfast with my family and go to school at seven. After school, I finish my homework and play games. My sister works hard too, and we go to bed at eight."
-  ]
- },
- {
-  "n": 6,
-  "theme": "Jobs and helpers",
-  "gram": "he, she + -s; does, doesn't",
-  "rule": "He, she, it: add -s to the verb. Questions use Does.",
-  "trap": "\"She work in a school.\" \"Do he cook?\"",
-  "trick": "He, she, it: add the s, don't forget it.",
-  "words": [
-   [
-    "doctor",
-    "👩‍⚕️"
-   ],
-   [
-    "teacher",
-    "👩‍🏫"
-   ],
-   [
-    "farmer",
-    "👨‍🌾"
-   ],
-   [
-    "driver",
-    "🚌"
-   ],
-   [
-    "cook",
-    "👨‍🍳"
-   ],
-   [
-    "pilot",
-    "👨‍✈️"
-   ],
-   [
-    "police officer",
-    "👮"
-   ],
-   [
-    "firefighter",
-    "🧑‍🚒"
-   ],
-   [
-    "builder",
-    "👷"
-   ],
-   [
-    "hospital",
-    "🏥"
-   ],
-   [
-    "help",
-    "🤝"
-   ],
-   [
-    "work",
-    "💼"
-   ]
-  ],
-  "t3": [
-   "engineer",
-   "vet",
-   "scientist",
-   "uniform",
-   "helps people"
-  ],
-  "clip": "PBS KIDS Video: a jobs or community helpers episode",
-  "speak": [
-   "Point and say the job.",
-   "Guess the job: Does she work in a hospital?",
-   "Play 20 questions about a secret job."
-  ],
-  "write": [
-   "Copy 3 job words.",
-   "Write 3 sentences about a person you know.",
-   "Write 5 sentences: A person I know."
-  ],
-  "model": "My uncle is a pilot. He flies big planes. He works at the airport. He doesn't work on Friday.",
-  "gap": [
-   [
-    "She ___ in a hospital.",
-    "works",
-    [
-     "work",
-     "works",
-     "working"
-    ]
-   ],
-   [
-    "___ he drive a bus?",
-    "Does",
-    [
-     "Do",
-     "Does",
-     "Is"
-    ]
-   ],
-   [
-    "My dad ___ tea every morning.",
-    "drinks",
-    [
-     "drink",
-     "drinks",
-     "drinking"
-    ]
-   ],
-   [
-    "A pilot ___ planes.",
-    "flies",
-    [
-     "fly",
-     "flies",
-     "flys"
-    ]
-   ],
-   [
-    "He ___ not work on Friday.",
-    "does",
-    [
-     "do",
-     "does",
-     "is"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "She work in a school.",
-    "She works in a school."
-   ],
-   [
-    "Do he cook?",
-    "Does he cook?"
-   ],
-   [
-    "He don't like rain.",
-    "He doesn't like rain."
-   ],
-   [
-    "My uncle is drive a taxi.",
-    "My uncle drives a taxi."
-   ]
-  ],
-  "sound": [
-   "th (think)",
-   "Tongue between your teeth, then blow.",
-   "think / sink, three / tree, thank / tank"
-  ],
-  "goal": "Adds -s to he and she verbs in speech.",
-  "check": 1,
-  "read": [
-   "She is a doctor. He is a cook. He is a pilot. They help us!",
-   "My uncle is a pilot. He flies big planes. My aunt is a doctor. She works in a hospital and helps people every day.",
-   "Many helpers work in our city every day. My uncle is a pilot, and he flies big planes from the airport. My aunt is a doctor who works in a busy hospital. Does she work on Fridays? No, she rests with our family."
-  ]
- },
- {
-  "n": 7,
-  "theme": "Food",
-  "gram": "like, don't like, like + -ing; some, any",
-  "rule": "I like, I don't like. Questions: Do you like? Use some in yes-sentences, any in questions and no-sentences.",
-  "trap": "\"I am like apples.\" \"I no like fish.\"",
-  "trick": "Thumbs up: like. Thumbs down: don't like. No am.",
-  "words": [
-   [
-    "apple",
-    "🍎"
-   ],
-   [
-    "banana",
-    "🍌"
-   ],
-   [
-    "rice",
-    "🍚"
-   ],
-   [
-    "chicken",
-    "🍗"
-   ],
-   [
-    "fish",
-    "🐟"
-   ],
-   [
-    "bread",
-    "🍞"
-   ],
-   [
-    "milk",
-    "🥛"
-   ],
-   [
-    "water",
-    "💧"
-   ],
-   [
-    "juice",
-    "🧃"
-   ],
-   [
-    "egg",
-    "🥚"
-   ],
-   [
-    "cake",
-    "🍰"
-   ],
-   [
-    "carrot",
-    "🥕"
-   ]
-  ],
-  "t3": [
-   "delicious",
-   "vegetables",
-   "I'd like",
-   "a glass of",
-   "hungry"
-  ],
-  "clip": "Super Simple Songs: \"Do You Like Broccoli Ice Cream?\"",
-  "speak": [
-   "Café: Apple, please! Thank you!",
-   "Café role-play: order 2 things politely.",
-   "Run the café. A customer wants something you don't have."
-  ],
-  "write": [
-   "Draw food you like and don't like.",
-   "Write 4 sentences: I like... I don't like...",
-   "Write My favorite meal in 5 sentences."
-  ],
-  "model": "I like chicken and rice. I don't like carrots. I'd like a glass of orange juice, please.",
-  "gap": [
-   [
-    "I ___ like fish.",
-    "don't",
-    [
-     "don't",
-     "doesn't",
-     "not"
-    ]
-   ],
-   [
-    "Do you have ___ milk?",
-    "any",
-    [
-     "some",
-     "any",
-     "a"
-    ]
-   ],
-   [
-    "I'd like ___ water, please.",
-    "some",
-    [
-     "some",
-     "any",
-     "a"
-    ]
-   ],
-   [
-    "She ___ bananas.",
-    "likes",
-    [
-     "like",
-     "likes",
-     "liking"
-    ]
-   ],
-   [
-    "I like ___. (cook)",
-    "cooking",
-    [
-     "cook",
-     "cooking",
-     "cooks"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "I am like apples.",
-    "I like apples."
-   ],
-   [
-    "I no like fish.",
-    "I don't like fish."
-   ],
-   [
-    "Give me water.",
-    "Can I have some water, please?"
-   ],
-   [
-    "He like rice.",
-    "He likes rice."
-   ]
-  ],
-  "sound": [
-   "ch and sh",
-   "ch is a sneeze: choo! sh is a quiet library: shhh.",
-   "chip / ship, cheap / sheep, chop / shop"
-  ],
-  "goal": "Orders food politely.",
-  "read": [
-   "I like apples. I like rice. I do not like fish. Water, please!",
-   "I like chicken and rice for lunch. I do not like carrots or fish. Can I have some orange juice and a small cake, please?",
-   "Welcome to our family café! I am very hungry today. I like chicken and warm bread, and I love sweet apples, too. I do not like carrots at all. Could I have some rice and a glass of cold orange juice, please?"
-  ]
- },
- {
-  "n": 8,
-  "theme": "Animals",
-  "gram": "can, can't; Do you...? Does it...?",
-  "rule": "can + plain verb: A fish can swim. Questions: Can it fly?",
-  "trap": "\"A fish can swims.\" \"You like dogs?\"",
-  "trick": "Do is the doorbell: ring it before you go in.",
-  "words": [
-   [
-    "cat",
-    "🐱"
-   ],
-   [
-    "dog",
-    "🐶"
-   ],
-   [
-    "lion",
-    "🦁"
-   ],
-   [
-    "fish",
-    "🐠"
-   ],
-   [
-    "bird",
-    "🐦"
-   ],
-   [
-    "camel",
-    "🐫"
-   ],
-   [
-    "horse",
-    "🐴"
-   ],
-   [
-    "monkey",
-    "🐒"
-   ],
-   [
-    "snake",
-    "🐍"
-   ],
-   [
-    "elephant",
-    "🐘"
-   ],
-   [
-    "swim",
-    "🏊"
-   ],
-   [
-    "jump",
-    "🦘"
-   ]
-  ],
-  "t3": [
-   "wild",
-   "desert",
-   "dangerous",
-   "habitat",
-   "tail"
-  ],
-  "clip": "Super Simple Songs: \"Walking In The Jungle\"",
-  "speak": [
-   "Act an animal; others guess.",
-   "Animal riddles: It can swim. It can't fly.",
-   "Write and ask a 4-clue riddle."
-  ],
-  "write": [
-   "Copy: A fish can swim.",
-   "Write 4 can / can't sentences.",
-   "Make an animal fact card (5 facts)."
-  ],
-  "model": "Camels live in the desert. They can walk for a long time. They can't fly. They have long legs.",
-  "gap": [
-   [
-    "A fish ___ swim.",
-    "can",
-    [
-     "can",
-     "can't",
-     "is"
-    ]
-   ],
-   [
-    "A camel ___ fly.",
-    "can't",
-    [
-     "can",
-     "can't",
-     "is"
-    ]
-   ],
-   [
-    "___ a bird fly? Yes, it can.",
-    "Can",
-    [
-     "Can",
-     "Does",
-     "Is"
-    ]
-   ],
-   [
-    "Does a snake have legs? No, it ___.",
-    "doesn't",
-    [
-     "don't",
-     "doesn't",
-     "isn't"
-    ]
-   ],
-   [
-    "___ you like cats?",
-    "Do",
-    [
-     "Do",
-     "Does",
-     "Are"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "A fish can swims.",
-    "A fish can swim."
-   ],
-   [
-    "The camel he is big.",
-    "The camel is big."
-   ],
-   [
-    "You like dogs?",
-    "Do you like dogs?"
-   ],
-   [
-    "The lion is very danger.",
-    "The lion is very dangerous."
-   ]
-  ],
-  "sound": [
-   "plural endings",
-   "Three sounds: cats /s/, dogs /z/, horses /iz/.",
-   "cats, dogs, horses, birds, foxes"
-  ],
-  "goal": "Asks and answers can and do questions.",
-  "read": [
-   "A cat can run. A fish can swim. A bird can fly. A frog can jump!",
-   "Camels live in the desert. They have long legs and can walk very far. A camel can run fast, but it cannot fly or swim.",
-   "Wild animals can do amazing things! A lion is strong and can run fast, while a monkey can climb high in the trees. Camels live in the hot desert and can walk for a long time. Do snakes have legs? No, they do not!"
-  ]
- },
- {
-  "n": 9,
-  "theme": "At the park",
-  "gram": "present continuous: is + -ing",
-  "rule": "Right now uses two parts: am, is, are + -ing.",
-  "trap": "\"He running.\" \"She is ride.\"",
-  "trick": "Two parts, like two shoes: is + -ing.",
-  "words": [
-   [
-    "run",
-    "🏃"
-   ],
-   [
-    "walk",
-    "🚶"
-   ],
-   [
-    "jump",
-    "🤸"
-   ],
-   [
-    "climb",
-    "🧗"
-   ],
-   [
-    "ride",
-    "🚲"
-   ],
-   [
-    "kite",
-    "🪁"
-   ],
-   [
-    "tree",
-    "🌳"
-   ],
-   [
-    "slide",
-    "🛝"
-   ],
-   [
-    "picnic",
-    "🧺"
-   ],
-   [
-    "ball",
-    "⚽"
-   ],
-   [
-    "grass",
-    "🌿"
-   ],
-   [
-    "bench",
-    "🪑"
-   ]
-  ],
-  "t3": [
-   "fountain",
-   "laughing",
-   "waiting",
-   "together",
-   "sunny"
-  ],
-  "clip": "Storyline Online: a park or town story read aloud",
-  "speak": [
-   "Point: He is running!",
-   "Describe 4 people in a busy picture.",
-   "Describe a busy picture for 1 minute."
-  ],
-  "write": [
-   "Match actions to pictures.",
-   "Write 4 is + -ing sentences.",
-   "Write What is happening? (6 sentences)."
-  ],
-  "model": "It is sunny. A boy is flying a kite. Two girls are eating a picnic. A man is sitting on the bench.",
-  "gap": [
-   [
-    "The boy ___ running.",
-    "is",
-    [
-     "is",
-     "are",
-     "am"
-    ]
-   ],
-   [
-    "They are ___ soccer.",
-    "playing",
-    [
-     "play",
-     "playing",
-     "plays"
-    ]
-   ],
-   [
-    "I ___ eating a sandwich.",
-    "am",
-    [
-     "am",
-     "is",
-     "are"
-    ]
-   ],
-   [
-    "She is ___ a bike. (ride)",
-    "riding",
-    [
-     "ride",
-     "riding",
-     "rides"
-    ]
-   ],
-   [
-    "What ___ you doing?",
-    "are",
-    [
-     "is",
-     "are",
-     "am"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "He running.",
-    "He is running."
-   ],
-   [
-    "They is playing.",
-    "They are playing."
-   ],
-   [
-    "She is ride a bike.",
-    "She is riding a bike."
-   ],
-   [
-    "Is raining.",
-    "It is raining."
-   ]
-  ],
-  "sound": [
-   "-ing",
-   "Back of the tongue up, sound comes through the nose.",
-   "sing / sin, ring / rin, playing"
-  ],
-  "goal": "Uses is + -ing to describe a picture.",
-  "read": [
-   "The sun is up. A boy is running. A girl is jumping. The dog is playing!",
-   "It is sunny at the park today. A boy is flying a red kite. Two girls are eating a picnic on the grass. A man is sitting on the bench.",
-   "Today is a bright, sunny day at the park! Look over there: a boy is riding his blue bike near the fountain, and two girls are laughing on the slide. My friends are flying a kite together while our parents are sitting on the bench."
-  ]
- },
- {
-  "n": 10,
-  "theme": "Sports and hobbies",
-  "gram": "every day vs right now; always, often, never",
-  "rule": "Every day: I play. Right now: I am playing. Always, often, never go before the verb.",
-  "trap": "\"I am play every day.\" \"I go always.\"",
-  "trick": "Look! Now! = is + -ing. Every day = plain verb.",
-  "words": [
-   [
-    "soccer",
-    "⚽"
-   ],
-   [
-    "swimming",
-    "🏊"
-   ],
-   [
-    "drawing",
-    "🎨"
-   ],
-   [
-    "reading",
-    "📖"
-   ],
-   [
-    "singing",
-    "🎤"
-   ],
-   [
-    "dancing",
-    "💃"
-   ],
-   [
-    "games",
-    "🎮"
-   ],
-   [
-    "team",
-    "👥"
-   ],
-   [
-    "always",
-    "🔁"
-   ],
-   [
-    "never",
-    "🚫"
-   ],
-   [
-    "often",
-    "📆"
-   ],
-   [
-    "sometimes",
-    "🌗"
-   ]
-  ],
-  "t3": [
-   "practice",
-   "match",
-   "win",
-   "lose",
-   "be good at"
-  ],
-  "clip": "PBS KIDS Video: a hobbies or sports episode",
-  "speak": [
-   "Mime a hobby: I like swimming!",
-   "Interview a partner: What do you do on Fridays?",
-   "Interview a friend and report back in 1 minute."
-  ],
-  "write": [
-   "Draw your hobby and label it.",
-   "Write 4 sentences with always, never.",
-   "Write My hobby in 6 sentences."
-  ],
-  "model": "I often play soccer with my cousins. I am good at running. I never play on school days. Right now I am reading a book.",
-  "gap": [
-   [
-    "I usually ___ soccer on Mondays.",
-    "play",
-    [
-     "play",
-     "playing",
-     "am play"
-    ]
-   ],
-   [
-    "Look! She ___ now.",
-    "is dancing",
-    [
-     "dances",
-     "is dancing",
-     "dance"
-    ]
-   ],
-   [
-    "He ___ eats fish.",
-    "never",
-    [
-     "never",
-     "is never",
-     "not"
-    ]
-   ],
-   [
-    "Are you ___ TV now?",
-    "watching",
-    [
-     "watch",
-     "watching",
-     "watches"
-    ]
-   ],
-   [
-    "I am good at ___.",
-    "drawing",
-    [
-     "draw",
-     "drawing",
-     "draws"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "I am play soccer every day.",
-    "I play soccer every day."
-   ],
-   [
-    "Look! He plays now.",
-    "Look! He is playing now."
-   ],
-   [
-    "I go always to the park.",
-    "I always go to the park."
-   ],
-   [
-    "She good at swimming.",
-    "She is good at swimming."
-   ]
-  ],
-  "sound": [
-   "word stress",
-   "Clap the strong beat.",
-   "SOC-cer, BAS-ket-ball, VOL-ley-ball, SWIM-ming"
-  ],
-  "goal": "Picks the right present tense when talking.",
-  "read": [
-   "I like soccer. I like reading. I always play. Right now I am singing!",
-   "I often play soccer with my cousins on Fridays. I never play games on school nights. Right now, I am reading a good book.",
-   "My friends and I love sports and hobbies. I always practice soccer on weekends, and I am good at running fast. My sister sometimes paints pictures, and she never misses her swimming class. Look! Right now, she is drawing a horse."
-  ]
- },
- {
-  "n": 11,
-  "theme": "My town",
-  "gram": "imperatives; next to, between, opposite; weather: It is + adjective",
-  "rule": "Give orders with the plain verb: Turn left. Don't run. For weather, English always needs a subject: It is hot.",
-  "trap": "\"No run!\" \"next the shop\"",
-  "trick": "Next to always brings to with it, like a friend.",
-  "words": [
-   [
-    "shop",
-    "🏪"
-   ],
-   [
-    "park",
-    "🏞️"
-   ],
-   [
-    "school",
-    "🏫"
-   ],
-   [
-    "mosque",
-    "🕌"
-   ],
-   [
-    "hospital",
-    "🏥"
-   ],
-   [
-    "bank",
-    "🏦"
-   ],
-   [
-    "street",
-    "🛣️"
-   ],
-   [
-    "bus",
-    "🚌"
-   ],
-   [
-    "car",
-    "🚗"
-   ],
-   [
-    "left",
-    "⬅️"
-   ],
-   [
-    "right",
-    "➡️"
-   ],
-   [
-    "straight",
-    "⬆️"
-   ]
-  ],
-  "t3": [
-   "opposite",
-   "between",
-   "next to",
-   "corner",
-   "traffic lights"
-  ],
-  "clip": "Super Simple Songs: \"The Wheels On The Bus\"",
-  "speak": [
-   "Follow: Turn left! Stop!",
-   "Give 3-step directions on a map.",
-   "Direct your partner from school to your home on a map."
-  ],
-  "write": [
-   "Draw a map with 3 places.",
-   "Write 3 directions.",
-   "Write How to get to my school (6 sentences)."
-  ],
-  "model": "Go out of the school and turn right. Go straight. The park is next to the mosque, opposite the bank.",
-  "gap": [
-   [
-    "___ left at the bank.",
-    "Turn",
-    [
-     "Turn",
-     "Turns",
-     "Turning"
-    ]
-   ],
-   [
-    "The shop is ___ the park and the bank.",
-    "between",
-    [
-     "between",
-     "next",
-     "opposite"
-    ]
-   ],
-   [
-    "___ run in the street!",
-    "Don't",
-    [
-     "Don't",
-     "No",
-     "Not"
-    ]
-   ],
-   [
-    "Go ___ on.",
-    "straight",
-    [
-     "straight",
-     "right",
-     "next"
-    ]
-   ],
-   [
-    "The school is next ___ the mosque.",
-    "to",
-    [
-     "to",
-     "at",
-     "of"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "No run!",
-    "Don't run!"
-   ],
-   [
-    "The bank is next the shop.",
-    "The bank is next to the shop."
-   ],
-   [
-    "Turn in right.",
-    "Turn right."
-   ],
-   [
-    "The hospital is front of the school.",
-    "The hospital is in front of the school."
-   ],
-   [
-    "Is very hot.",
-    "It is very hot."
-   ],
-   [
-    "Today is sun.",
-    "Today is sunny."
-   ]
-  ],
-  "sound": [
-   "English r",
-   "Pull your tongue back and don't touch the top. Growl like a dog, no rolling.",
-   "red, rabbit, right, car, bird"
-  ],
-  "goal": "Follows and gives 3-step directions, and says what the weather is like.",
-  "read": [
-   "Go straight. Turn left. Stop at the park! It is hot today.",
-   "Go out of the school and turn right. Walk straight past the bank. The park is next to the mosque. Today it is sunny and hot.",
-   "Here is how to get to the park from our school. First, walk straight to the corner and stop at the traffic lights. Turn right at the bank and walk past the shop. The park is right next to the mosque, opposite the hospital. It is windy today, so bring a jacket!"
-  ]
- },
- {
-  "n": 12,
-  "theme": "Weather and seasons",
-  "gram": "It is + adjective; review weeks 1 to 11",
-  "rule": "English always needs a subject: It is hot.",
-  "trap": "\"Is very hot.\"",
-  "trick": "It is the empty chair that must be filled.",
-  "words": [
-   [
-    "sun",
-    "☀️"
-   ],
-   [
-    "rain",
-    "🌧️"
-   ],
-   [
-    "cloud",
-    "☁️"
-   ],
-   [
-    "wind",
-    "💨"
-   ],
-   [
-    "snow",
-    "❄️"
-   ],
-   [
-    "hot",
-    "🥵"
-   ],
-   [
-    "cold",
-    "🥶"
-   ],
-   [
-    "sandstorm",
-    "🌪️"
-   ],
-   [
-    "summer",
-    "🏖️"
-   ],
-   [
-    "winter",
-    "🧣"
-   ],
-   [
-    "spring",
-    "🌸"
-   ],
-   [
-    "fall",
-    "🍂"
-   ]
-  ],
-  "t3": [
-   "temperature",
-   "cloudy",
-   "windy",
-   "season",
-   "umbrella"
-  ],
-  "clip": "Super Simple Songs: \"How's The Weather?\"",
-  "speak": [
-   "Point at the window: It is sunny!",
-   "Give a 30-second weather report.",
-   "Film a 1-minute weather report for 3 cities."
-  ],
-  "write": [
-   "Draw today's weather and copy the word.",
-   "Write a postcard (4 sentences).",
-   "Write a postcard from a trip (6 sentences)."
-  ],
-  "model": "Dear Grandma, I am in Abha. It is cool and cloudy. There is a big park. I am having fun!",
-  "gap": [
-   [
-    "___ is hot today.",
-    "It",
-    [
-     "It",
-     "Is",
-     "He"
-    ]
-   ],
-   [
-    "It is ___ now. (rain)",
-    "raining",
-    [
-     "rain",
-     "raining",
-     "rains"
-    ]
-   ],
-   [
-    "In winter it ___ cold.",
-    "is",
-    [
-     "is",
-     "are",
-     "be"
-    ]
-   ],
-   [
-    "What's the weather ___?",
-    "like",
-    [
-     "like",
-     "is",
-     "how"
-    ]
-   ],
-   [
-    "It is very ___ today. (wind)",
-    "windy",
-    [
-     "wind",
-     "windy",
-     "winds"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "Is very hot.",
-    "It is very hot."
-   ],
-   [
-    "Today is sun.",
-    "Today is sunny."
-   ],
-   [
-    "The weather is very rain.",
-    "The weather is very rainy."
-   ],
-   [
-    "In summer is hot.",
-    "In summer it is hot."
-   ]
-  ],
-  "sound": [
-   "review: p/b, v/f",
-   "Run all four drills fast as a game.",
-   "pen, ben, van, fan, very, berry"
-  ],
-  "goal": "Half-way: repeat the placement test and compare.",
-  "check": 2,
-  "read": [
-   "It is hot. It is sunny. The sun is up. In winter, it is cold.",
-   "Dear Grandma, I am in Abha! It is cool and cloudy here. There is a big green park. We are having so much fun!",
-   "Dear Grandma, hello from Abha! The weather here is cool and cloudy, and sometimes it is windy in the afternoon. In Riyadh it is very hot in summer, so we love visiting the mountains. Right now we are drinking warm tea and looking at the clouds."
-  ]
- },
- {
-  "n": 13,
-  "theme": "Yesterday",
-  "gram": "was, were",
-  "rule": "Past of am and is = was. Past of are = were.",
-  "trap": "\"Yesterday I am sick.\" \"We was.\"",
-  "trick": "I, he, she, it: was. You, we, they: were.",
-  "words": [
-   [
-    "yesterday",
-    "📅"
-   ],
-   [
-    "last night",
-    "🌙"
-   ],
-   [
-    "happy",
-    "😀"
-   ],
-   [
-    "sad",
-    "😢"
-   ],
-   [
-    "tired",
-    "😴"
-   ],
-   [
-    "scared",
-    "😨"
-   ],
-   [
-    "excited",
-    "🤩"
-   ],
-   [
-    "bored",
-    "😐"
-   ],
-   [
-    "at home",
-    "🏠"
-   ],
-   [
-    "at school",
-    "🏫"
-   ],
-   [
-    "at the park",
-    "🏞️"
-   ],
-   [
-    "busy",
-    "🐝"
-   ]
-  ],
-  "t3": [
-   "last week",
-   "ago",
-   "angry",
-   "surprised",
-   "great"
-  ],
-  "clip": "Storyline Online: a short story told in the past",
-  "speak": [
-   "Show a feeling card: I was happy!",
-   "Say where you were and how you felt yesterday.",
-   "Ask 5 Were you...? questions to a partner."
-  ],
-  "write": [
-   "Draw yesterday and copy one sentence.",
-   "Write 4 sentences with was and were.",
-   "Write Yesterday in 6 sentences."
-  ],
-  "model": "Yesterday was Friday. I was at my grandma's house. My cousins were there too. We were very happy.",
-  "gap": [
-   [
-    "I ___ tired yesterday.",
-    "was",
-    [
-     "was",
-     "were",
-     "is"
-    ]
-   ],
-   [
-    "We ___ at the park.",
-    "were",
-    [
-     "was",
-     "were",
-     "are"
-    ]
-   ],
-   [
-    "___ you at home last night?",
-    "Were",
-    [
-     "Was",
-     "Were",
-     "Are"
-    ]
-   ],
-   [
-    "She ___ happy.",
-    "was",
-    [
-     "was",
-     "were",
-     "is"
-    ]
-   ],
-   [
-    "They ___ not at school.",
-    "were",
-    [
-     "was",
-     "were",
-     "is"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "Yesterday I am sick.",
-    "Yesterday I was sick."
-   ],
-   [
-    "We was happy.",
-    "We were happy."
-   ],
-   [
-    "Where you were?",
-    "Where were you?"
-   ],
-   [
-    "It were cold.",
-    "It was cold."
-   ]
-  ],
-  "sound": [
-   "weak was",
-   "In a sentence, was is soft: /wəz/.",
-   "I was there. It was cold. Was it fun?"
-  ],
-  "goal": "Uses was and were correctly.",
-  "idiom": "piece of cake",
-  "read": [
-   "Yesterday I was happy. I was at home. My cat was tired. We were glad!",
-   "Yesterday was Friday. I was at my grandma's house with my family. My cousins were there too. We were tired at night, but very happy.",
-   "Yesterday was a great day! In the morning, I was excited because we were at my grandma's house. All my cousins were there, and the garden was busy and loud. Were you tired last night? I was very tired, so I fell asleep right away."
-  ]
- },
- {
-  "n": 14,
-  "theme": "A trip",
-  "gram": "past simple: regular -ed",
-  "rule": "For the past, add -ed: play, played.",
-  "trap": "\"Yesterday I visit my grandma.\"",
-  "trick": "Three buckets: walked /t/, played /d/, wanted /id/.",
-  "words": [
-   [
-    "visited",
-    "🧳"
-   ],
-   [
-    "walked",
-    "🚶"
-   ],
-   [
-    "played",
-    "⚽"
-   ],
-   [
-    "watched",
-    "📺"
-   ],
-   [
-    "cooked",
-    "🍳"
-   ],
-   [
-    "stayed",
-    "🏨"
-   ],
-   [
-    "traveled",
-    "✈️"
-   ],
-   [
-    "jumped",
-    "🦘"
-   ],
-   [
-    "beach",
-    "🏖️"
-   ],
-   [
-    "desert",
-    "🏜️"
-   ],
-   [
-    "photo",
-    "📷"
-   ],
-   [
-    "hotel",
-    "🏨"
-   ]
-  ],
-  "t3": [
-   "holiday",
-   "journey",
-   "suitcase",
-   "airport",
-   "enjoyed"
-  ],
-  "clip": "Storyline Online: any trip story read aloud",
-  "speak": [
-   "Show a photo: I played!",
-   "Tell a trip with 3 photos.",
-   "Tell a trip story for 1 minute: where, who, what you did."
-  ],
-  "write": [
-   "Copy 3 -ed words.",
-   "Write 4 sentences: My trip.",
-   "Write a trip diary for 2 days."
-  ],
-  "model": "Last summer we traveled to Abha. We stayed in a hotel. We walked in the park and watched the clouds.",
-  "gap": [
-   [
-    "Last summer we ___ Abha. (visit)",
-    "visited",
-    [
-     "visit",
-     "visited",
-     "visiting"
-    ]
-   ],
-   [
-    "I ___ in the sand. (play)",
-    "played",
-    [
-     "play",
-     "played",
-     "plaied"
-    ]
-   ],
-   [
-    "We ___ in a hotel. (stay)",
-    "stayed",
-    [
-     "stay",
-     "stayed",
-     "staied"
-    ]
-   ],
-   [
-    "She ___ the sea. (watch)",
-    "watched",
-    [
-     "watch",
-     "watched",
-     "watches"
-    ]
-   ],
-   [
-    "We ___ to swim. (want)",
-    "wanted",
-    [
-     "want",
-     "wanted",
-     "wantd"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "Yesterday I visit my grandma.",
-    "Yesterday I visited my grandma."
-   ],
-   [
-    "We playd football.",
-    "We played football."
-   ],
-   [
-    "I travel to Jeddah last week.",
-    "I traveled to Jeddah last week."
-   ],
-   [
-    "She stoped the car.",
-    "She stopped the car."
-   ]
-  ],
-  "sound": [
-   "-ed endings",
-   "Sort words into three buckets.",
-   "walked /t/, played /d/, wanted /id/, jumped /t/, needed /id/"
-  ],
-  "goal": "Says -ed endings as /t/, /d/, /id/.",
-  "idiom": "time flies",
-  "read": [
-   "We walked. We played. We jumped in the sand. We stayed at the beach!",
-   "Last summer, we traveled to Abha. We stayed in a nice hotel. We walked in the green park, played soccer, and watched the clouds.",
-   "Last holiday, my family traveled to the beach for three days. We packed our suitcases and drove early in the morning. We walked on the warm sand, played games, and cooked dinner together. Everyone enjoyed the journey and took lots of photos."
-  ]
- },
- {
-  "n": 15,
-  "theme": "Stories",
-  "gram": "past simple: irregular verbs",
-  "rule": "Some verbs change shape in the past: go, went.",
-  "trap": "\"I goed.\" \"He eated.\"",
-  "trick": "Sing the verb chant: go-went, see-saw, eat-ate.",
-  "words": [
-   [
-    "go → went",
-    "🚶"
-   ],
-   [
-    "come → came",
-    "👋"
-   ],
-   [
-    "see → saw",
-    "👀"
-   ],
-   [
-    "eat → ate",
-    "🍽️"
-   ],
-   [
-    "drink → drank",
-    "🥤"
-   ],
-   [
-    "have → had",
-    "🎁"
-   ],
-   [
-    "make → made",
-    "🔨"
-   ],
-   [
-    "take → took",
-    "✋"
-   ],
-   [
-    "give → gave",
-    "🤲"
-   ],
-   [
-    "run → ran",
-    "🏃"
-   ],
-   [
-    "find → found",
-    "🔍"
-   ],
-   [
-    "say → said",
-    "💬"
-   ]
-  ],
-  "t3": [
-   "began",
-   "thought",
-   "caught",
-   "brought",
-   "felt"
-  ],
-  "clip": "Fable read-aloud: The Fox and the Crow",
-  "speak": [
-   "Point at 4 pictures and name them.",
-   "Tell 4 pictures with first, then, finally.",
-   "Retell the fable with a problem and an ending."
-  ],
-  "write": [
-   "Match present to past.",
-   "Write 4 sentences from the story.",
-   "Retell the fable in 8 sentences."
-  ],
-  "model": "First, the crow found some cheese. Then the fox saw her. He said, \"Sing for me!\" The crow sang and the cheese fell. Finally, the fox ate it.",
-  "gap": [
-   [
-    "Yesterday I ___ to the shop. (go)",
-    "went",
-    [
-     "goed",
-     "went",
-     "go"
-    ]
-   ],
-   [
-    "The fox ___ the cheese. (see)",
-    "saw",
-    [
-     "seed",
-     "saw",
-     "see"
-    ]
-   ],
-   [
-    "We ___ pizza. (eat)",
-    "ate",
-    [
-     "eated",
-     "ate",
-     "eat"
-    ]
-   ],
-   [
-    "He ___ fast. (run)",
-    "ran",
-    [
-     "runned",
-     "ran",
-     "run"
-    ]
-   ],
-   [
-    "She ___ a key. (find)",
-    "found",
-    [
-     "finded",
-     "found",
-     "find"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "I goed to school.",
-    "I went to school."
-   ],
-   [
-    "He eated the cake.",
-    "He ate the cake."
-   ],
-   [
-    "She runned away.",
-    "She ran away."
-   ],
-   [
-    "We have went home.",
-    "We went home."
-   ]
-  ],
-  "sound": [
-   "th (this)",
-   "Tongue between your teeth, then hum.",
-   "this / dis, they / day, then / den"
-  ],
-  "goal": "Uses 15 irregular verbs.",
-  "idiom": "let the cat out of the bag",
-  "read": [
-   "The cat ran. The dog saw it. I ate cake. I drank milk!",
-   "First, the crow found some cheese. Then the fox saw her in the tree. He said, 'Sing for me!' The cheese fell, and the fox ate it.",
-   "First, a hungry crow found a big piece of cheese and flew up into a tall tree. Then a clever fox came by and saw the cheese. He said, 'You have a lovely voice! Please sing for me.' The crow opened her beak, the cheese fell, and finally the fox ran away with it!"
-  ]
- },
- {
-  "n": 16,
-  "theme": "Mysteries",
-  "gram": "Did you...? What did...?; first, then, after that, finally",
-  "rule": "Past questions use did + plain verb: Did you see it?",
-  "trap": "\"Did you saw it?\" \"Where you went?\"",
-  "trick": "Did already says past, so the verb goes back to normal.",
-  "words": [
-   [
-    "detective",
-    "🕵️"
-   ],
-   [
-    "clue",
-    "🔍"
-   ],
-   [
-    "footprint",
-    "👣"
-   ],
-   [
-    "key",
-    "🔑"
-   ],
-   [
-    "lost",
-    "❓"
-   ],
-   [
-    "found",
-    "💡"
-   ],
-   [
-    "first",
-    "1️⃣"
-   ],
-   [
-    "then",
-    "2️⃣"
-   ],
-   [
-    "after that",
-    "3️⃣"
-   ],
-   [
-    "finally",
-    "🏁"
-   ],
-   [
-    "who",
-    "🧑"
-   ],
-   [
-    "why",
-    "🤔"
-   ]
-  ],
-  "t3": [
-   "suspect",
-   "mystery",
-   "solve",
-   "witness",
-   "because"
-  ],
-  "clip": "Circle Round podcast: a short mystery or trickster tale",
-  "speak": [
-   "Answer: Did the cat take it? Yes / No.",
-   "Detective game: ask 5 Did...? questions.",
-   "Solve the class mystery with questions, then explain who did it and why."
-  ],
-  "write": [
-   "Draw the clues and label them.",
-   "Write 5 sentences with first, then, finally.",
-   "Write a short mystery (8 sentences)."
-  ],
-  "model": "First, the detective found a footprint. Then he asked the cat, \"Did you take the cake?\" After that he saw crumbs. Finally, he found the dog!",
-  "gap": [
-   [
-    "___ you see the cat? Yes, I did.",
-    "Did",
-    [
-     "Did",
-     "Do",
-     "Was"
-    ]
-   ],
-   [
-    "What ___ she find?",
-    "did",
-    [
-     "did",
-     "does",
-     "was"
-    ]
-   ],
-   [
-    "Did he ___ the key?",
-    "take",
-    [
-     "took",
-     "take",
-     "taken"
-    ]
-   ],
-   [
-    "___, the detective looked at the door.",
-    "First",
-    [
-     "First",
-     "Then",
-     "Finally"
-    ]
-   ],
-   [
-    "I didn't ___ the cake!",
-    "eat",
-    [
-     "ate",
-     "eat",
-     "eaten"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "Did you saw it?",
-    "Did you see it?"
-   ],
-   [
-    "Where you went?",
-    "Where did you go?"
-   ],
-   [
-    "He didn't took it.",
-    "He didn't take it."
-   ],
-   [
-    "After, he went home.",
-    "After that, he went home."
-   ]
-  ],
-  "sound": [
-   "question tune",
-   "Yes/no questions go up at the end. Wh- questions go down.",
-   "Did you see it? ↗ Where did you go? ↘"
-  ],
-  "goal": "Asks and answers past questions.",
-  "idiom": "in hot water",
-  "read": [
-   "Who took the cake? Did the cat eat it? Look! A clue! I found it!",
-   "First, the detective found a footprint by the door. Then he asked, 'Did you take the cake?' After that, he saw crumbs. Finally, he found the dog!",
-   "Yesterday, our chocolate cake disappeared! First, the detective looked carefully and found a muddy footprint on the floor. Then he asked the cat, 'Did you see who took it?' After that, he followed the crumbs under the table. Finally, he solved the mystery because the dog had frosting on his nose!"
-  ]
- },
- {
-  "n": 17,
-  "theme": "Animals of the world",
-  "gram": "comparatives and superlatives: -er, more, than; the -est, the most",
-  "rule": "Short word: add -er + than. Long word: more + than. Number one of all: the biggest, the most beautiful.",
-  "trap": "\"more big\", \"bigger from\" (Arabic min)",
-  "trick": "Than, not from: say it with a thumbs-up.",
-  "words": [
-   [
-    "big",
-    "🐘"
-   ],
-   [
-    "small",
-    "🐭"
-   ],
-   [
-    "fast",
-    "🐆"
-   ],
-   [
-    "slow",
-    "🐢"
-   ],
-   [
-    "tall",
-    "🦒"
-   ],
-   [
-    "short",
-    "🐧"
-   ],
-   [
-    "heavy",
-    "🦛"
-   ],
-   [
-    "light",
-    "🪶"
-   ],
-   [
-    "strong",
-    "🦍"
-   ],
-   [
-    "long",
-    "🐍"
-   ],
-   [
-    "better",
-    "👍"
-   ],
-   [
-    "worse",
-    "👎"
-   ]
-  ],
-  "t3": [
-   "more dangerous",
-   "more beautiful",
-   "as big as",
-   "than",
-   "the same as"
-  ],
-  "clip": "National Geographic Kids: an animal video",
-  "speak": [
-   "Point: The elephant is bigger!",
-   "Compare 2 animals in 3 sentences.",
-   "Mini-debate: Cats or dogs? 1 minute each side."
-  ],
-  "write": [
-   "Draw big and small animals.",
-   "Write 4 comparing sentences.",
-   "Compare two animals in 2 short paragraphs."
-  ],
-  "model": "A cheetah is faster than a lion. But a lion is stronger. I think lions are more beautiful because of their hair.",
-  "gap": [
-   [
-    "A cheetah is ___ than a turtle.",
-    "faster",
-    [
-     "more fast",
-     "faster",
-     "fastest"
-    ]
-   ],
-   [
-    "A giraffe is ___ than a horse.",
-    "taller",
-    [
-     "taller",
-     "more tall",
-     "tallest"
-    ]
-   ],
-   [
-    "An elephant is heavier ___ a cat.",
-    "than",
-    [
-     "than",
-     "from",
-     "that"
-    ]
-   ],
-   [
-    "A lion is ___ dangerous than a cat.",
-    "more",
-    [
-     "more",
-     "most",
-     "-er"
-    ]
-   ],
-   [
-    "My drawing is ___ than yours.",
-    "better",
-    [
-     "gooder",
-     "better",
-     "more good"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "An elephant is more big.",
-    "An elephant is bigger."
-   ],
-   [
-    "A lion is bigger from a cat.",
-    "A lion is bigger than a cat."
-   ],
-   [
-    "more faster",
-    "faster"
-   ],
-   [
-    "My cake is gooder.",
-    "My cake is better."
-   ],
-   [
-    "the most big",
-    "the biggest"
-   ],
-   [
-    "He is tallest boy.",
-    "He is the tallest boy."
-   ]
-  ],
-  "sound": [
-   "str and spr",
-   "Hiss first, then add: sss-trong.",
-   "strong, stronger, street, spring, spray"
-  ],
-  "goal": "Compares with than and picks the biggest with the -est.",
-  "idiom": "over the moon",
-  "read": [
-   "The lion is big. The cat is small. A cheetah is fast. A turtle is slow.",
-   "A cheetah is faster than a lion. A giraffe is taller than a horse. An elephant is heavier than a cat, and it is stronger too.",
-   "Wild animals are full of surprises! A cheetah is much faster than a lion, but a lion is stronger. Giraffes are taller than horses, and elephants are heavier than hippos. In my view, tigers are more beautiful than lions, though both are very dangerous!"
-  ]
- },
- {
-  "n": 18,
-  "theme": "Records and space",
-  "gram": "superlatives: the -est, the most; is made of",
-  "rule": "The biggest = number one of all. Long words: the most.",
-  "trap": "\"the most big\", \"tallest boy\" (missing the)",
-  "trick": "The -est wears a crown: always put the in front.",
-  "words": [
-   [
-    "planet",
-    "🪐"
-   ],
-   [
-    "moon",
-    "🌙"
-   ],
-   [
-    "star",
-    "⭐"
-   ],
-   [
-    "sun",
-    "☀️"
-   ],
-   [
-    "rocket",
-    "🚀"
-   ],
-   [
-    "astronaut",
-    "👩‍🚀"
-   ],
-   [
-    "Earth",
-    "🌍"
-   ],
-   [
-    "biggest",
-    "🔝"
-   ],
-   [
-    "smallest",
-    "🔬"
-   ],
-   [
-    "hottest",
-    "🔥"
-   ],
-   [
-    "fastest",
-    "⚡"
-   ],
-   [
-    "highest",
-    "⛰️"
-   ]
-  ],
-  "t3": [
-   "the most beautiful",
-   "in the world",
-   "is made of",
-   "gravity",
-   "orbit"
-  ],
-  "clip": "NASA Space Place: a planets video",
-  "speak": [
-   "Point: The sun is the biggest!",
-   "Quiz show: ask 3 What is the biggest...? questions.",
-   "Host a 2-minute quiz show with 6 record questions."
-  ],
-  "write": [
-   "Draw the planets and label 3.",
-   "Write a fact file with 4 -est facts.",
-   "Write a 6-fact file: The biggest..."
-  ],
-  "model": "Jupiter is the biggest planet. Mercury is the closest to the sun. The Moon is made of rock.",
-  "gap": [
-   [
-    "Jupiter is the ___ planet.",
-    "biggest",
-    [
-     "bigger",
-     "biggest",
-     "most big"
-    ]
-   ],
-   [
-    "Mercury is the ___ planet to the sun.",
-    "closest",
-    [
-     "closer",
-     "closest",
-     "most close"
-    ]
-   ],
-   [
-    "The cheetah is the ___ animal on land.",
-    "fastest",
-    [
-     "faster",
-     "fastest",
-     "most fast"
-    ]
-   ],
-   [
-    "This is the ___ beautiful star.",
-    "most",
-    [
-     "more",
-     "most",
-     "-est"
-    ]
-   ],
-   [
-    "The Moon is made ___ rock.",
-    "of",
-    [
-     "of",
-     "from",
-     "by"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "the most big",
-    "the biggest"
-   ],
-   [
-    "the more fast",
-    "the fastest"
-   ],
-   [
-    "the best of the world",
-    "the best in the world"
-   ],
-   [
-    "He is tallest boy.",
-    "He is the tallest boy."
-   ]
-  ],
-  "sound": [
-   "word stress",
-   "Clap the strong beat.",
-   "AS-tro-naut, PLA-net, ROCK-et, GRA-vi-ty"
-  ],
-  "goal": "Uses superlatives correctly.",
-  "check": 3,
-  "idiom": "once in a blue moon",
-  "read": [
-   "The sun is hot. The moon is bright. Look at the stars! Up goes the rocket!",
-   "Jupiter is the biggest planet in space. Mercury is the closest planet to the sun. The Moon is made of rock, and astronauts fly there in rockets.",
-   "Space is the most exciting place to learn about! Jupiter is the biggest planet in our solar system, while Mercury is the smallest and closest to the sun. Earth is the most beautiful planet because it has water and life. One day, astronauts will travel even farther into space."
-  ]
- },
- {
-  "n": 19,
-  "theme": "Plans and the future",
-  "gram": "going to (plans); will (guesses)",
-  "rule": "A plan you made: going to. A guess or quick choice: will.",
-  "trap": "\"I going to play.\" \"I will to go.\"",
-  "trick": "Going to has three parts: am + going + to.",
-  "words": [
-   [
-    "party",
-    "🎉"
-   ],
-   [
-    "cake",
-    "🎂"
-   ],
-   [
-    "balloon",
-    "🎈"
-   ],
-   [
-    "present",
-    "🎁"
-   ],
-   [
-    "invite",
-    "💌"
-   ],
-   [
-    "plan",
-    "🗒️"
-   ],
-   [
-    "tomorrow",
-    "➡️"
-   ],
-   [
-    "next week",
-    "📆"
-   ],
-   [
-    "weekend",
-    "🛋️"
-   ],
-   [
-    "picnic",
-    "🧺"
-   ],
-   [
-    "visit",
-    "🚗"
-   ],
-   [
-    "maybe",
-    "🤷"
-   ]
-  ],
-  "t3": [
-   "probably",
-   "I think it will",
-   "decide",
-   "guest",
-   "surprise"
-  ],
-  "clip": "Storyline Online: a party or birthday story read aloud",
-  "speak": [
-   "Say: I am going to eat cake!",
-   "Plan a party together: 4 going to sentences.",
-   "Plan a party for 10 guests on a 100-riyal budget."
-  ],
-  "write": [
-   "Draw your weekend plan.",
-   "Write 4 sentences: My weekend plans.",
-   "Write a party plan (6 sentences)."
-  ],
-  "model": "This weekend I am going to visit my cousins. We are going to have a picnic. I think it will be sunny.",
-  "gap": [
-   [
-    "I am ___ to visit my cousin.",
-    "going",
-    [
-     "go",
-     "going",
-     "will"
-    ]
-   ],
-   [
-    "I think it ___ rain tomorrow.",
-    "will",
-    [
-     "will",
-     "is",
-     "going"
-    ]
-   ],
-   [
-    "We are going to ___ a cake.",
-    "make",
-    [
-     "make",
-     "making",
-     "made"
-    ]
-   ],
-   [
-    "I think she ___ like the present.",
-    "will",
-    [
-     "will",
-     "is",
-     "are"
-    ]
-   ],
-   [
-    "___ you going to come?",
-    "Are",
-    [
-     "Are",
-     "Do",
-     "Will"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "I going to play.",
-    "I am going to play."
-   ],
-   [
-    "Tomorrow I will to go.",
-    "Tomorrow I will go."
-   ],
-   [
-    "I will going to swim.",
-    "I am going to swim."
-   ],
-   [
-    "She are going to come.",
-    "She is going to come."
-   ]
-  ],
-  "sound": [
-   "short forms",
-   "Join the words: I will → I'll, it will → it'll.",
-   "I'll, you'll, it'll, we'll"
-  ],
-  "goal": "Uses going to for plans.",
-  "idiom": "break a leg",
-  "read": [
-   "I am going to eat cake! We are going to play. It will be fun!",
-   "This weekend, I am going to visit my cousins. We are going to have a big picnic and eat cake. I think it will be sunny and warm.",
-   "Next weekend is going to be a huge surprise! We are going to invite ten guests to a family party in the garden. My mom is going to bake a chocolate cake, and I am going to blow up colorful balloons. I think everyone will love it!"
-  ]
- },
- {
-  "n": 20,
-  "theme": "Health and rules",
-  "gram": "must, mustn't, have to, should",
-  "rule": "must / have to = a rule. mustn't = not allowed. should = good advice. All take the plain verb.",
-  "trap": "\"You must to sleep.\" \"I have headache.\"",
-  "trick": "Must never has a to-friend: must sleep, not must to sleep.",
-  "words": [
-   [
-    "sick",
-    "🤒"
-   ],
-   [
-    "headache",
-    "🤕"
-   ],
-   [
-    "cough",
-    "😷"
-   ],
-   [
-    "fever",
-    "🌡️"
-   ],
-   [
-    "tired",
-    "😴"
-   ],
-   [
-    "medicine",
-    "💊"
-   ],
-   [
-    "doctor",
-    "🩺"
-   ],
-   [
-    "water",
-    "💧"
-   ],
-   [
-    "exercise",
-    "🏋️"
-   ],
-   [
-    "healthy",
-    "🥗"
-   ],
-   [
-    "sleep",
-    "🛌"
-   ],
-   [
-    "wash hands",
-    "🧼"
-   ]
-  ],
-  "t3": [
-   "rest",
-   "rule",
-   "safe",
-   "should",
-   "shouldn't"
-  ],
-  "clip": "PBS KIDS Video: a healthy habits episode",
-  "speak": [
-   "Doctor game: I have a headache!",
-   "Doctor role-play: say the problem and get 2 tips.",
-   "Doctor role-play: give 4 pieces of advice and 2 rules."
-  ],
-  "write": [
-   "Draw a healthy plate.",
-   "Write 4 class rules.",
-   "Make a class rules poster with must, mustn't, should."
-  ],
-  "model": "You must wash your hands before lunch. You mustn't run in class. You should drink lots of water.",
-  "gap": [
-   [
-    "You ___ wash your hands.",
-    "must",
-    [
-     "must",
-     "must to",
-     "musts"
-    ]
-   ],
-   [
-    "You ___ run by the pool.",
-    "mustn't",
-    [
-     "mustn't",
-     "don't must",
-     "not must"
-    ]
-   ],
-   [
-    "He ___ see a doctor.",
-    "should",
-    [
-     "should",
-     "shoulds",
-     "should to"
-    ]
-   ],
-   [
-    "He ___ wear a uniform.",
-    "has to",
-    [
-     "have to",
-     "has to",
-     "must to"
-    ]
-   ],
-   [
-    "You shouldn't ___ too much candy.",
-    "eat",
-    [
-     "eat",
-     "to eat",
-     "eating"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "You must to sleep.",
-    "You must sleep."
-   ],
-   [
-    "He have to go.",
-    "He has to go."
-   ],
-   [
-    "You should eating fruit.",
-    "You should eat fruit."
-   ],
-   [
-    "I have headache.",
-    "I have a headache."
-   ]
-  ],
-  "sound": [
-   "short and long vowels",
-   "Short is quick; long is stretched.",
-   "sick / seek, fill / feel, ship / sheep"
-  ],
-  "goal": "Gives rules and advice.",
-  "idiom": "under the weather",
-  "read": [
-   "Wash your hands. Drink water. Go to sleep. You should rest!",
-   "You must wash your hands before you eat. You must not run in class. If you have a headache, you should drink water and rest.",
-   "Staying healthy is very important for kids. You must wash your hands before every meal, and you must not run near the pool. If you feel tired or have a cough, you should drink plenty of water and get enough sleep. Good habits keep us safe and strong!"
-  ]
- },
- {
-  "n": 21,
-  "theme": "Experiences",
-  "gram": "present perfect: ever, never, just",
-  "rule": "For things in your life, with no time word: I have seen. Ask: Have you ever...?",
-  "trap": "\"I have went.\" \"I have seen it yesterday.\"",
-  "trick": "Ever and never go with have. Yesterday goes with the past.",
-  "words": [
-   [
-    "ever",
-    "❓"
-   ],
-   [
-    "never",
-    "🚫"
-   ],
-   [
-    "been",
-    "📍"
-   ],
-   [
-    "seen",
-    "👀"
-   ],
-   [
-    "eaten",
-    "🍣"
-   ],
-   [
-    "ridden",
-    "🐫"
-   ],
-   [
-    "visited",
-    "🧳"
-   ],
-   [
-    "tried",
-    "🧪"
-   ],
-   [
-    "flown",
-    "✈️"
-   ],
-   [
-    "met",
-    "🤝"
-   ],
-   [
-    "done",
-    "✅"
-   ],
-   [
-    "made",
-    "🔨"
-   ]
-  ],
-  "t3": [
-   "already",
-   "just",
-   "yet",
-   "once",
-   "twice"
-  ],
-  "clip": "Wow in the World podcast (10-year-old) or a picture book about adventures",
-  "speak": [
-   "Yes or no: Have you ever ridden a camel?",
-   "Have you ever...? survey with 5 questions.",
-   "Survey 3 people, then report the results in 1 minute."
-  ],
-  "write": [
-   "Draw something you have done.",
-   "Write 4 sentences: I have... I have never...",
-   "Write Things I have done (2 paragraphs)."
-  ],
-  "model": "I have ridden a camel. I have never seen snow. My brother has been to Dubai twice.",
-  "gap": [
-   [
-    "Have you ___ been to the sea?",
-    "ever",
-    [
-     "ever",
-     "never",
-     "yet"
-    ]
-   ],
-   [
-    "I have ___ a camel.",
-    "ridden",
-    [
-     "rode",
-     "ridden",
-     "ride"
-    ]
-   ],
-   [
-    "She ___ eaten sushi.",
-    "has",
-    [
-     "has",
-     "have",
-     "is"
-    ]
-   ],
-   [
-    "I have ___ seen snow.",
-    "never",
-    [
-     "never",
-     "ever",
-     "yet"
-    ]
-   ],
-   [
-    "We have ___ finished!",
-    "just",
-    [
-     "just",
-     "ever",
-     "yet"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "I have went to Jeddah.",
-    "I have been to Jeddah."
-   ],
-   [
-    "Have you ever saw a lion?",
-    "Have you ever seen a lion?"
-   ],
-   [
-    "I have visited London last year.",
-    "I visited London last year."
-   ],
-   [
-    "She have seen it.",
-    "She has seen it."
-   ]
-  ],
-  "sound": [
-   "short forms",
-   "I have → I've, she has → she's.",
-   "I've, you've, she's, we've"
-  ],
-  "goal": "Asks and answers Have you ever...?",
-  "idiom": "hit the books",
-  "read": [
-   "I have seen a cat. I have ridden a horse. I have never seen snow!",
-   "I have ridden a camel in the desert. I have never seen real snow. My brother has been to Dubai twice, and he loved it.",
-   "Have you ever tried something exciting? I have ridden a camel in the desert and visited the sea, but I have never flown in a helicopter. My sister has already read ten English books this year. We have just started a new adventure list!"
-  ]
- },
- {
-  "n": 22,
-  "theme": "Choices",
-  "gram": "if + present, will; because, so, but",
-  "rule": "If + present, will + verb. because gives a reason; so gives a result; but shows a change.",
-  "trap": "\"If it will rain...\"",
-  "trick": "No will after if: if it rains, not if it will rain.",
-  "words": [
-   [
-    "if",
-    "🔀"
-   ],
-   [
-    "because",
-    "➡️"
-   ],
-   [
-    "so",
-    "✅"
-   ],
-   [
-    "but",
-    "↔️"
-   ],
-   [
-    "dragon",
-    "🐉"
-   ],
-   [
-    "choose",
-    "👆"
-   ],
-   [
-    "wish",
-    "🌠"
-   ],
-   [
-    "money",
-    "💰"
-   ],
-   [
-    "win",
-    "🏆"
-   ],
-   [
-    "lose",
-    "😞"
-   ],
-   [
-    "idea",
-    "💡"
-   ],
-   [
-    "happen",
-    "🎲"
-   ]
-  ],
-  "t3": [
-   "unless",
-   "if I had",
-   "I would",
-   "maybe",
-   "decision"
-  ],
-  "clip": "Brains On! podcast (10-year-old) or a picture book about choices",
-  "speak": [
-   "Finish: If it rains, I will...",
-   "Chain game: If I eat cake, I will... If I...",
-   "What would happen if...? Explain with because and so."
-  ],
-  "write": [
-   "Draw: If it rains...",
-   "Write 4 if sentences.",
-   "Write If I had a dragon... (2 paragraphs)."
-  ],
-  "model": "If it rains tomorrow, we will stay home. I like rain because it is cool, but I don't like mud. If I had a dragon, I would fly to school.",
-  "gap": [
-   [
-    "If it rains, we ___ stay home.",
-    "will",
-    [
-     "will",
-     "are",
-     "would"
-    ]
-   ],
-   [
-    "If you ___ hard, you will win.",
-    "work",
-    [
-     "work",
-     "will work",
-     "worked"
-    ]
-   ],
-   [
-    "I'm happy ___ it's Friday.",
-    "because",
-    [
-     "because",
-     "so",
-     "but"
-    ]
-   ],
-   [
-    "It was hot, ___ we went swimming.",
-    "so",
-    [
-     "because",
-     "so",
-     "but"
-    ]
-   ],
-   [
-    "I like tea, ___ I don't like coffee.",
-    "but",
-    [
-     "because",
-     "so",
-     "but"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "If it will rain, we stay home.",
-    "If it rains, we will stay home."
-   ],
-   [
-    "Because I was tired.",
-    "I went to bed because I was tired."
-   ],
-   [
-    "If I have a dragon, I would fly.",
-    "If I had a dragon, I would fly."
-   ],
-   [
-    "I like it because so it is fun.",
-    "I like it because it is fun."
-   ]
-  ],
-  "sound": [
-   "linking",
-   "Join a word ending in a consonant to a vowel.",
-   "an_apple, turn_it_off, pick_it_up"
-  ],
-  "goal": "Joins ideas with because and so.",
-  "idiom": "cool as a cucumber",
-  "read": [
-   "If it rains, I will stay home. I like cake because it is sweet!",
-   "If it rains tomorrow, we will stay home and play games. I like rain because it is cool, but I do not like mud.",
-   "Life is full of fun choices! If it rains tomorrow, we will stay inside and build a fort, so we will not be bored. I love rainy days because the air feels cool, but my sister prefers sunny days. If I had a friendly dragon, I would fly straight to school!"
-  ]
- },
- {
-  "n": 23,
-  "theme": "Tell me about it",
-  "gram": "who, which, where; was + -ing; I think... because...",
-  "rule": "who for people, which for things, where for places. Don't add him or it again.",
-  "trap": "\"The boy who I saw him\" (Arabic repeats the pronoun)",
-  "trick": "Who already means him. Don't say it twice.",
-  "words": [
-   [
-    "who",
-    "🧑"
-   ],
-   [
-    "which",
-    "📦"
-   ],
-   [
-    "where",
-    "📍"
-   ],
-   [
-    "opinion",
-    "💭"
-   ],
-   [
-    "think",
-    "🤔"
-   ],
-   [
-    "agree",
-    "👍"
-   ],
-   [
-    "disagree",
-    "👎"
-   ],
-   [
-    "fair",
-    "⚖️"
-   ],
-   [
-    "unfair",
-    "🙅"
-   ],
-   [
-    "favorite",
-    "⭐"
-   ],
-   [
-    "best",
-    "🏅"
-   ],
-   [
-    "reason",
-    "❗"
-   ]
-  ],
-  "t3": [
-   "in my opinion",
-   "I see your point",
-   "however",
-   "while",
-   "was playing"
-  ],
-  "clip": "DOGOnews article read aloud (10-year-old) or a picture book",
-  "speak": [
-   "I like... because...",
-   "Opinion circle: give an opinion and one reason.",
-   "Opinion circle: agree or disagree politely and give 2 reasons."
-  ],
-  "write": [
-   "Draw your favorite thing and say why.",
-   "Write 4 sentences: I think... because...",
-   "Write My opinion in 2 paragraphs."
-  ],
-  "model": "In my opinion, children should play outside every day because it is healthy. I see your point about homework. However, play helps us learn too.",
-  "gap": [
-   [
-    "The boy ___ helped me is my cousin.",
-    "who",
-    [
-     "who",
-     "which",
-     "where"
-    ]
-   ],
-   [
-    "This is the book ___ I like.",
-    "which",
-    [
-     "which",
-     "who",
-     "where"
-    ]
-   ],
-   [
-    "That is the park ___ we play.",
-    "where",
-    [
-     "where",
-     "who",
-     "which"
-    ]
-   ],
-   [
-    "I ___ playing when it started to rain.",
-    "was",
-    [
-     "was",
-     "were",
-     "am"
-    ]
-   ],
-   [
-    "Kids should play outside ___ it's healthy.",
-    "because",
-    [
-     "because",
-     "so",
-     "but"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "The boy who I saw him is tall.",
-    "The boy who I saw is tall."
-   ],
-   [
-    "The car who is red.",
-    "The car which is red."
-   ],
-   [
-    "I am agree.",
-    "I agree."
-   ],
-   [
-    "In my opinion, I think it's good.",
-    "In my opinion, it's good."
-   ]
-  ],
-  "sound": [
-   "sentence stress",
-   "Say the important words louder.",
-   "I THINK kids should PLAY OUTSIDE."
-  ],
-  "goal": "Gives an opinion with a reason.",
-  "idiom": "a big fish",
-  "read": [
-   "I like cats because they are soft. This is the park where we play.",
-   "In my opinion, kids should play outside every day because it is healthy. That is the park where we play soccer with our friends.",
-   "In my opinion, every child should play outside after school because fresh air makes us stronger. While I was playing at the park yesterday, I met a boy who loves reading too. I see your point about homework; however, play helps our brains rest and grow."
-  ]
- },
- {
-  "n": 24,
-  "theme": "Showcase",
-  "gram": "review of all tenses",
-  "rule": "Every day: I play. Now: I am playing. Yesterday: I played. Plan: I am going to play. Life: I have played.",
-  "trap": "Mixing tenses in one story.",
-  "trick": "Time word first, then pick the tense.",
-  "words": [
-   [
-    "present",
-    "🎤"
-   ],
-   [
-    "audience",
-    "👥"
-   ],
-   [
-    "practice",
-    "🔁"
-   ],
-   [
-    "proud",
-    "😊"
-   ],
-   [
-    "speak",
-    "🗣️"
-   ],
-   [
-    "listen",
-    "👂"
-   ],
-   [
-    "question",
-    "❓"
-   ],
-   [
-    "answer",
-    "💬"
-   ],
-   [
-    "thank you",
-    "🙏"
-   ],
-   [
-    "start",
-    "▶️"
-   ],
-   [
-    "end",
-    "⏹️"
-   ],
-   [
-    "clap",
-    "👏"
-   ]
-  ],
-  "t3": [
-   "confident",
-   "introduce",
-   "first of all",
-   "to sum up",
-   "conclusion"
-  ],
-  "clip": "Watch last week's recording and pick one thing to improve",
-  "speak": [
-   "Say 3 sentences about you to the parents.",
-   "Give a 2-minute talk about your favorite week.",
-   "Give a 5-minute presentation and answer 2 questions."
-  ],
-  "write": [
-   "Copy and decorate your best sentence.",
-   "Rewrite your best piece with fixes.",
-   "Rewrite your best piece and add a third paragraph."
-  ],
-  "model": "First of all, I want to say thank you. This year I have learned many words. My favorite week was the space week because I like planets.",
-  "gap": [
-   [
-    "Yesterday I ___ to the park.",
-    "went",
-    [
-     "go",
-     "went",
-     "gone"
-    ]
-   ],
-   [
-    "Look! He ___ dancing.",
-    "is",
-    [
-     "is",
-     "does",
-     "has"
-    ]
-   ],
-   [
-    "Tomorrow I ___ going to visit Abha.",
-    "am",
-    [
-     "am",
-     "will",
-     "do"
-    ]
-   ],
-   [
-    "She has ___ been to Paris.",
-    "never",
-    [
-     "never",
-     "ever",
-     "yet"
-    ]
-   ],
-   [
-    "A lion is ___ than a cat.",
-    "stronger",
-    [
-     "strong",
-     "stronger",
-     "strongest"
-    ]
-   ]
-  ],
-  "fix": [
-   [
-    "He go to school.",
-    "He goes to school."
-   ],
-   [
-    "I goed home.",
-    "I went home."
-   ],
-   [
-    "more big",
-    "bigger"
-   ],
-   [
-    "Is hot.",
-    "It is hot."
-   ]
-  ],
-  "sound": [
-   "review",
-   "Pick the two sounds each child still finds hardest.",
-   "the child's own word list"
-  ],
-  "goal": "Final check: repeat the placement test.",
-  "check": 4,
-  "idiom": "time flies",
-  "read": [
-   "Hello! I am proud! I can speak English. I can read. Thank you!",
-   "First of all, thank you for coming! This year I learned many new words. My favorite week was space week because I love planets.",
-   "First of all, I want to say thank you to everyone in the audience today. This year I have learned so many new words, stories, and grammar patterns. My favorite unit was the mystery week because we solved clues together. To sum up, I feel proud and confident speaking English!"
-  ]
- }
-];
+window.DEFAULT_BOOKS = { k6: "ffs", k8: "ff3", k10: "ff3" };
 
-window.BLOCKS = [
- {
-  "name": "Me and my world",
-  "weeks": [
-   1,
-   4
-  ],
-  "img": "img/b1.jpg"
- },
- {
-  "name": "My day",
-  "weeks": [
-   5,
-   8
-  ],
-  "img": "img/b2.jpg"
- },
- {
-  "name": "Here and now",
-  "weeks": [
-   9,
-   12
-  ],
-  "img": "img/b3.jpg"
- },
- {
-  "name": "Yesterday",
-  "weeks": [
-   13,
-   16
-  ],
-  "img": "img/b4.jpg"
- },
- {
-  "name": "Compare and plan",
-  "weeks": [
-   17,
-   20
-  ],
-  "img": "img/b5.jpg"
- },
- {
-  "name": "Tell and explain",
-  "weeks": [
-   21,
-   24
-  ],
-  "img": "img/b6.jpg"
- }
-];
-
-window.CANDO = [
- [
-  "Pre-A1 → A1",
-  [
-   "Says name, age, likes",
-   "Follows 1-step instructions",
-   "Reads 20 sight words",
-   "Writes own name, copies a sentence"
-  ]
- ],
- [
-  "A1 → A1+",
-  [
-   "Answers in short full sentences; asks 3 questions",
-   "Follows a picture story read aloud",
-   "Reads 5 sentences, answers who, what, where",
-   "Writes 3 sentences with capitals and periods"
-  ]
- ],
- [
-  "A1+ → A2",
-  [
-   "Describes a picture or routine for 1 minute",
-   "Gets the main idea of a 3-minute cartoon",
-   "Reads a half-page story alone",
-   "Writes 5 to 6 linked sentences"
-  ]
- ],
- [
-  "A2 → A2+",
-  [
-   "Tells a past event in order; compares",
-   "Answers detail questions on a 5-minute clip",
-   "Reads a 600-word graded reader",
-   "Writes a past story with first, then, finally"
-  ]
- ],
- [
-  "A2+ → B1",
-  [
-   "Gives an opinion with a reason; talks 2 minutes",
-   "Follows a kids' podcast, retells 3 points",
-   "Reads and explains a kids' news article",
-   "Writes 2 paragraphs with because, so, if"
-  ]
- ],
- [
-  "B1 → B1+",
-  [
-   "Keeps a 10-minute conversation going",
-   "Understands natural speed on familiar topics",
-   "Reads a chapter book with few lookups",
-   "Writes 3 paragraphs with varied tenses"
-  ]
- ]
-];
-
-window.PLACEMENT = [
- [
-  "Warm-up talk",
-  "3 min",
-  "Ask: What's your name? How old are you? Favorite color? Who is in your family?",
-  "Full sentences and confidence, 0 to 10"
- ],
- [
-  "Vocabulary",
-  "5 min",
-  "Point at 20 things in a busy picture: 5 easy, 10 middle, 5 hard. The child names them.",
-  "1 point per 2 correct words"
- ],
- [
-  "Listening",
-  "5 min",
-  "Give 10 instructions: Point to the red ball. Touch the boy who is running.",
-  "1 point each"
- ],
- [
-  "Grammar in talk",
-  "5 min",
-  "Ask: What is the girl doing? What did you do yesterday? Is the dog bigger than the cat? Can you swim? What will you do tomorrow?",
-  "2 points for each form that appears"
- ],
- [
-  "Reading",
-  "4 min",
-  "Age 6: read 10 short words (cat, sun, pig). Ages 8 and 10: read a 5-sentence story aloud and answer 5 questions.",
-  "1 point per word, or per answer and clean sentence"
- ],
- [
-  "Writing",
-  "5 min",
-  "Age 6: write own name and 3 words. Ages 8 and 10: write 3 to 5 sentences about the picture.",
-  "Spelling, capitals, word order, 0 to 10"
- ]
-];
-
-window.CHECKS = {
- "1": {
-  "read": {
-   "task": "Match 5 words to their pictures: sister, shoes, desk, teeth, grandpa. One mark each."
+window.BOOKS = {
+  ffs: {
+    id: "ffs",
+    short: "FF Starter",
+    title: "Family and Friends Starter",
+    tierLabel: "Age 6 · Starter",
+    units: ["ffs-0", "ffs-1", "ffs-2", "ffs-3"]
   },
-  "listen": {
-   "task": "Say each one twice. The children color and draw. One mark each.",
-   "say": [
-    "Color the bed blue.",
-    "Color the ball red.",
-    "Draw a cat on the bed.",
-    "Draw a book under the table.",
-    "Draw an apple in the box.",
-    "Color the box green.",
-    "Draw two pencils on the table.",
-    "Draw a sun in the window.",
-    "Color the door brown.",
-    "Draw a hat on the chair."
-   ]
-  },
-  "write": "Age 8: 3 sentences about your room. Age 10: 5 sentences with there is, there are and in, on or under.",
-  "speak": "Show a family picture. Ask: Who is this? How old is she? What color is his shirt? How many people are there? What does the boy have?"
- },
- "2": {
-  "read": {
-   "task": "Read the text. True or false? Fix the false ones. 1 mark each.",
-   "text": "Huda is nine. She wakes up at six o'clock. She has eggs and bread for breakfast. Her mom is a doctor. She works in a hospital. Her dad is a teacher. Huda goes to school by bus. After school she plays with her cat. Her cat can jump very high, but it can't swim. Huda doesn't like fish, but her cat loves it!",
-   "qs": [
-    [
-     "Huda wakes up at seven o'clock.",
-     "False: she wakes up at six."
-    ],
-    [
-     "Her mom works in a hospital.",
-     "True"
-    ],
-    [
-     "Huda goes to school by car.",
-     "False: she goes by bus."
-    ],
-    [
-     "The cat can swim.",
-     "False: it can't swim."
-    ],
-    [
-     "Huda doesn't like fish.",
-     "True"
-    ]
-   ]
-  },
-  "listen": {
-   "task": "Read the café dialogue twice (or tap Play). Then ask the questions. 2 marks each.",
-   "text": "Waiter: Hello! What would you like?\nBoy: I'd like a chicken sandwich, please.\nWaiter: Would you like a drink?\nBoy: Yes, an orange juice, please.\nWaiter: Any cake?\nBoy: No, thank you. I don't like cake.\nWaiter: That's twelve riyals, please.\nBoy: Here you are. Thank you!",
-   "qs": [
-    [
-     "What food does the boy want?",
-     "A chicken sandwich"
-    ],
-    [
-     "What drink does he want?",
-     "Orange juice"
-    ],
-    [
-     "Does he want cake?",
-     "No"
-    ],
-    [
-     "Why not?",
-     "He doesn't like cake."
-    ],
-    [
-     "How much is it?",
-     "Twelve riyals"
-    ]
-   ]
-  },
-  "kid": [
-   "Point to the apple.",
-   "Point to the cat.",
-   "Point to the doctor.",
-   "Show me: wake up.",
-   "Point to the bread."
-  ],
-  "write": "My day. Age 8: 5 sentences with times. Age 10: 6 to 8 sentences with times, plus one sentence about a family member's job (he or she + -s).",
-  "speak": "Café role-play: you are the waiter. Each child orders food and a drink politely, asks one Do you have...? question and says thank you. Age 10 also handles: Sorry, we don't have any juice."
- },
- "3": {
-  "read": {
-   "task": "Read the directions. Answer the questions. 1 mark each.",
-   "text": "Welcome to Green Town! The bus stop is on Palm Street. From the bus stop, go straight and turn left at the mosque. The park is next to the mosque. There is a big slide and a fountain in the park. The library is opposite the park, between the bank and the shop. Don't run in the library! On Fridays, children are playing soccer in the park.",
-   "qs": [
-    [
-     "Where is the bus stop?",
-     "On Palm Street"
-    ],
-    [
-     "Where do you turn left?",
-     "At the mosque"
-    ],
-    [
-     "What is next to the mosque?",
-     "The park"
-    ],
-    [
-     "What is opposite the park?",
-     "The library"
-    ],
-    [
-     "What are children doing on Fridays?",
-     "Playing soccer in the park"
-    ]
-   ]
-  },
-  "listen": {
-   "task": "Read the weather report twice (or tap Play). Then ask the questions. 2 marks each.",
-   "text": "Good morning! Here is the weather for today. In Riyadh it is hot and sunny. It is thirty-eight degrees. In Abha it is cool and cloudy. Take a jacket! In Jeddah it is windy, and there is a little rain this afternoon. Tomorrow there is a sandstorm in Riyadh, so stay inside. Have a nice day!",
-   "qs": [
-    [
-     "What is the weather like in Riyadh today?",
-     "Hot and sunny"
-    ],
-    [
-     "How hot is it in Riyadh?",
-     "Thirty-eight degrees"
-    ],
-    [
-     "What should you take in Abha?",
-     "A jacket"
-    ],
-    [
-     "When does it rain in Jeddah?",
-     "This afternoon"
-    ],
-    [
-     "What is the weather in Riyadh tomorrow?",
-     "A sandstorm"
-    ]
-   ]
-  },
-  "kid": [
-   "Point to the sun.",
-   "Point to the kite.",
-   "Show me: run.",
-   "Point to the bus.",
-   "Point to the tree."
-  ],
-  "write": "A postcard from my town. Age 8: 4 to 5 sentences: where you are, what people are doing, what you like there. Age 10: 6 to 8 sentences with two things people are doing right now, one thing you always or often do there, and how to get to one place (go straight, turn left).",
-  "speak": "Busy picture talk: show a park or market picture. Each child says what people are doing and where things are. Age 6 names and points. Age 10 talks for 1 minute. Then repeat placement parts 2 to 6 in the Placement tab."
- },
- "4": {
-  "read": {
-   "task": "Read the story. Put the five events in order (1 to 5). 1 mark each.",
-   "text": "Last Friday, Sami and his family went to the park. They had a picnic under a big tree. Sami's hat was on the grass. Suddenly, a little dog ran past and took the hat! Sami ran after the dog. He looked behind the trees and under the benches. Finally, he found the dog next to the fountain. The dog was asleep on the hat. Everyone laughed.",
-   "qs": [
-    [
-     "Sami found the dog next to the fountain.",
-     "4"
-    ],
-    [
-     "The family had a picnic.",
-     "1"
-    ],
-    [
-     "Everyone laughed.",
-     "5"
-    ],
-    [
-     "A dog took Sami's hat.",
-     "2"
-    ],
-    [
-     "Sami looked under the benches.",
-     "3"
-    ]
-   ]
-  },
-  "listen": {
-   "task": "Read the story twice (or tap Play). Then ask the questions. 2 marks each.",
-   "text": "Yesterday was Layla's birthday. In the morning, she was very excited. Her grandma came to her house at four o'clock. She brought a big chocolate cake. Layla's friends played games in the garden. Then they ate the cake. Layla got a book about space from her brother. In the evening she was tired but very happy.",
-   "qs": [
-    [
-     "Whose birthday was it?",
-     "Layla's"
-    ],
-    [
-     "When did grandma come?",
-     "At four o'clock"
-    ],
-    [
-     "What did grandma bring?",
-     "A big chocolate cake"
-    ],
-    [
-     "Where did the friends play?",
-     "In the garden"
-    ],
-    [
-     "How did Layla feel in the evening?",
-     "Tired but very happy"
-    ]
-   ]
-  },
-  "kid": [
-   "Show me happy.",
-   "Show me sad.",
-   "Point to the key.",
-   "Point to the beach.",
-   "Point to the footprint."
-  ],
-  "write": "A story from 4 pictures. Draw 4 quick pictures (a boy, a ball, a tree, a cat stuck in the tree) or use the week 15 fable. Age 8: one past sentence for each picture. Age 10: 8 sentences with first, then, after that, finally and 3 irregular verbs.",
-  "speak": "Retell your weekend: Where did you go? Who was there? What did you do? Age 6 answers in a word or short sentence. Age 8 talks for 1 minute. Age 10 talks for 2 minutes and answers 2 Did you...? questions."
- },
- "5": {
-  "read": {
-   "task": "Read the fact file. Answer the questions. 1 mark each.",
-   "text": "The blue whale is the biggest animal in the world. It is longer than three buses! The cheetah is the fastest animal on land. It can run faster than a car in the city. The giraffe is the tallest animal. It is taller than a house. The tortoise is one of the slowest animals, but it lives the longest: more than 100 years. The elephant is the heaviest animal on land.",
-   "qs": [
-    [
-     "Which animal is the biggest in the world?",
-     "The blue whale"
-    ],
-    [
-     "Which animal is the fastest on land?",
-     "The cheetah"
-    ],
-    [
-     "Is the giraffe taller or shorter than a house?",
-     "Taller"
-    ],
-    [
-     "Which animal lives the longest?",
-     "The tortoise"
-    ],
-    [
-     "Which animal is the heaviest on land?",
-     "The elephant"
-    ]
-   ]
-  },
-  "listen": {
-   "task": "Read the dialogue twice (or tap Play). Then ask the questions. 2 marks each.",
-   "text": "Mom: Your cousins are going to come on Thursday. Let's plan a party!\nGirl: Great! I'm going to make a big card.\nMom: Good idea. Dad is going to buy balloons.\nGirl: Can we have pizza?\nMom: Yes. And we are going to make a fruit cake.\nGirl: I think it will be the best party! But we mustn't forget Grandpa's tea.\nMom: You're right. He has to have his tea at five o'clock.",
-   "qs": [
-    [
-     "When are the cousins going to come?",
-     "On Thursday"
-    ],
-    [
-     "What is the girl going to make?",
-     "A big card"
-    ],
-    [
-     "Who is going to buy balloons?",
-     "Dad"
-    ],
-    [
-     "What cake are they going to make?",
-     "A fruit cake"
-    ],
-    [
-     "What time does Grandpa have his tea?",
-     "At five o'clock"
-    ]
-   ]
-  },
-  "kid": [
-   "Point to the rocket.",
-   "Point to the balloon.",
-   "Show me big.",
-   "Point to the moon.",
-   "Point to the medicine."
-  ],
-  "write": "My weekend plans. Age 8: 5 sentences with going to. Age 10: 6 to 8 sentences with going to, one guess with will and one sentence with must or should.",
-  "speak": "Doctor role-play: you are the patient (I have a headache. I'm tired.). Age 6 shows and names the problem. Age 8 gives 2 pieces of advice with should. Age 10 gives 4 pieces of advice and 2 rules with must and mustn't."
- },
- "6": {
-  "read": {
-   "task": "Read the news article. Answer the questions. 1 mark each.",
-   "text": "KIDS' NEWS: School garden wins a prize\nChildren at a school in Riyadh have won a prize for the best school garden in the city. The students have grown tomatoes, mint and sunflowers. \"We water the plants every morning before class,\" says a girl in Grade 5. Last year the garden was just sand. Now there are 200 plants! The children are going to sell the tomatoes and give the money to a hospital. \"If more schools have gardens, the city will be greener,\" says their teacher.",
-   "qs": [
-    [
-     "What did the children win?",
-     "A prize for the best school garden"
-    ],
-    [
-     "Name two things they have grown.",
-     "Any two: tomatoes, mint, sunflowers"
-    ],
-    [
-     "When do they water the plants?",
-     "Every morning before class"
-    ],
-    [
-     "What was the garden like last year?",
-     "Just sand"
-    ],
-    [
-     "What are they going to do with the money?",
-     "Give it to a hospital"
-    ]
-   ]
-  },
-  "listen": {
-   "task": "Play it twice: a kids' podcast for age 10, a story to listen to for age 8. Then ask the questions. 2 marks each.",
-   "text": "Hi, and welcome to Kids Ask! Today's question: why do camels have humps? Many people think the hump is full of water, but that isn't true. It's full of fat. When there is no food, the camel uses the fat for energy. Camels can walk for a week without water! They have long eyelashes, which keep the sand out of their eyes. In my opinion, camels are the coolest animals in the desert. See you next week!",
-   "qs": [
-    [
-     "What is the podcast called?",
-     "Kids Ask"
-    ],
-    [
-     "What is in a camel's hump?",
-     "Fat"
-    ],
-    [
-     "What does the camel use the fat for?",
-     "Energy, when there is no food"
-    ],
-    [
-     "How long can camels walk without water?",
-     "A week"
-    ],
-    [
-     "Why do camels have long eyelashes?",
-     "To keep the sand out of their eyes"
-    ]
-   ]
-  },
-  "kid": [
-   "Point to the dragon.",
-   "Point to the money.",
-   "Show me: clap.",
-   "Show me: listen.",
-   "Point to the camel."
-  ],
-  "write": "My opinion: should every school have a garden? (Or a topic the child picks.) Age 8: 5 sentences with I think... because... Age 10: 2 paragraphs with because, so, but and if.",
-  "speak": "Showcase for the parents. Age 6: 3 sentences about themselves. Age 8: a 2-minute talk about their favorite week. Age 10: a 5-minute presentation, then 2 questions from the audience."
- }
+  ff3: {
+    id: "ff3",
+    short: "FF 3",
+    title: "Family and Friends 3",
+    tierLabel: "Ages 8 & 10 · Core / Challenge",
+    units: ["ff3-0", "ff3-1", "ff3-2", "ff3-3"]
+  }
 };
+
+window.UNITS = {
+  /* ==================== FAMILY AND FRIENDS STARTER ==================== */
+  "ffs-0": {
+    id: "ffs-0", book: "ffs", num: 0, label: "Starter",
+    title: "Hello!",
+    topic: "Greetings & names",
+    gram: "What's your name? I'm Rosy.",
+    wbA: "WB pp. 4–6", wbB: "WB pp. 7–9",
+    img: "img/units/ffs-0.jpg", cols: 3, rows: 2,
+    rule: "Say 'Hello!' when you meet someone, 'What's your name? I'm…' to share names, and 'Goodbye!' when you leave.",
+    trap: "Forgetting 'I'm' (saying only 'Rosy' instead of 'I'm Rosy').",
+    trick: "Point to yourself and say: I'm + your name!",
+    words: [
+      ["Rosy", "👧"], ["Tim", "👦"], ["Billy", "👶"],
+      ["hello", "👋"], ["goodbye", "🎒"], ["Miss Jones", "👩‍🏫"]
+    ],
+    letters: ["a", "b"],
+    numbers: ["1", "2"],
+    trace: ["a", "b", "1", "2"],
+    sound: ["Aa and Bb · Numbers 1–2", "Tap each letter to hear its sound, then tap the words.", "apple, Annie / boy, bat"],
+    wbA_ex: [
+      { q: "You meet a new friend. What do you say?", say: "Hello!", ans: "Hello!", opts: ["Hello!", "Goodbye!"] },
+      { q: "Listen: \"What's your name?\" Tap the right answer.", say: "What's your name?", ans: "I'm Rosy.", opts: ["I'm Rosy.", "Goodbye!", "Two."] },
+      { q: "Time to go home! What do you say?", say: "Goodbye!", ans: "Goodbye!", opts: ["Goodbye!", "Hello!"] },
+      { q: "Who is the teacher?", say: "Miss Jones", ans: "Miss Jones", opts: ["Miss Jones", "Billy", "Tim"] },
+      { q: "Complete: \"___ your name?\"", say: "What's your name?", ans: "What's", opts: ["What's", "I'm", "Hello"] }
+    ],
+    phon_ex: [
+      { q: "Which letter starts the word 'apple'?", say: "apple", ans: "Aa", opts: ["Aa", "Bb"] },
+      { q: "Which letter starts the word 'boy'?", say: "boy", ans: "Bb", opts: ["Aa", "Bb"] },
+      { q: "Which letter starts the word 'Annie'?", say: "Annie", ans: "Aa", opts: ["Aa", "Bb"] },
+      { q: "Which letter starts the word 'bat'?", say: "bat", ans: "Bb", opts: ["Aa", "Bb"] },
+      { q: "Count the apples: 🍎 🍎", say: "two", ans: "2", opts: ["1", "2"] },
+      { q: "Count the boy: 👦", say: "one", ans: "1", opts: ["1", "2"] }
+    ],
+    gap: [
+      ["___! I'm Tim.", "Hello", ["Hello", "Goodbye", "Two"]],
+      ["What's your ___?", "name", ["name", "hello", "one"]],
+      ["___ Rosy.", "I'm", ["I'm", "What's", "Goodbye"]],
+      ["___, Miss Jones!", "Goodbye", ["Goodbye", "I'm", "Name"]]
+    ],
+    fix: [
+      ["What your name?", "What's your name?"],
+      ["I Rosy.", "I'm Rosy."]
+    ],
+    model: "Hello! What's your name? I'm Rosy. Hello, Tim! Hello, Billy! Goodbye, Miss Jones!",
+    build: ["Hello! I'm Rosy.", "What's your name?", "Goodbye, Miss Jones!"],
+    read_q: [
+      { q: "What is the girl's name?", ans: "Rosy", opts: ["Rosy", "Billy", "Tim"] },
+      { q: "Who is the teacher?", ans: "Miss Jones", opts: ["Miss Jones", "Rosy", "Billy"] },
+      { q: "What do we say when we leave?", ans: "Goodbye!", opts: ["Goodbye!", "Hello!", "I'm Tim."] }
+    ],
+    listen_q: [
+      ["Hello! What's your name?", "I'm Rosy.", ["Goodbye!", "Two."]],
+      ["Goodbye, Tim!", "Goodbye!", ["I'm Billy.", "One."]],
+      ["Count: one, ___", "two", ["hello", "Rosy"]]
+    ],
+    dialogue: [
+      "Meeting Rosy and Tim",
+      [["A", "Hello! What's your name?"], ["B", "I'm Rosy. What's your name?"], ["A", "I'm Tim."], ["B", "Goodbye, Tim!"], ["A", "Goodbye, Rosy!"]]
+    ],
+    speakA: "Wave and say: \"Hello! What's your name? I'm… Goodbye!\"",
+    speakB: "Point to Rosy, Tim, Billy and Miss Jones. Say their names and count 1, 2!",
+    write: "Trace Aa, Bb and numbers 1 and 2 on your tablet.",
+    write_checks: ["Trace capital A and small a", "Trace capital B and small b", "Trace numbers 1 and 2"],
+    goal: "Greets people, asks and answers 'What's your name?', and recognises Aa, Bb and 1–2."
+  },
+
+  "ffs-1": {
+    id: "ffs-1", book: "ffs", num: 1, label: "Unit 1",
+    title: "What colour is it?",
+    topic: "Colours",
+    gram: "What colour is it? It's green.",
+    wbA: "WB pp. 10–12", wbB: "WB pp. 13–15",
+    img: "img/units/ffs-1.jpg", cols: 3, rows: 2,
+    rule: "Ask 'What colour is it?' and answer 'It's + colour' (It's red, It's green, It's blue).",
+    trap: "Saying 'Is green' instead of 'It's green'.",
+    trick: "Always start the answer with IT'S: It's red! It's blue!",
+    words: [
+      ["red", "🔴"], ["green", "🟢"], ["blue", "🔵"],
+      ["black", "⚫"], ["white", "⚪"]
+    ],
+    letters: ["c", "d"],
+    numbers: ["3", "4"],
+    trace: ["c", "d", "3", "4"],
+    sound: ["Cc and Dd · Numbers 3–4", "Tap each letter to hear its sound, then tap the words.", "cat, car / dog, duck"],
+    wbA_ex: [
+      { q: "What colour is 🟢?", say: "It's green.", ans: "It's green.", opts: ["It's green.", "It's red.", "It's blue."] },
+      { q: "What colour is 🔴?", say: "It's red.", ans: "It's red.", opts: ["It's red.", "It's black.", "It's white."] },
+      { q: "What colour is 🔵?", say: "It's blue.", ans: "It's blue.", opts: ["It's blue.", "It's green.", "It's black."] },
+      { q: "What colour is ⚫?", say: "It's black.", ans: "It's black.", opts: ["It's black.", "It's white.", "It's red."] },
+      { q: "Odd one out! Which word is NOT a colour?", say: "red, blue, cat, green", ans: "cat", opts: ["red", "blue", "cat", "green"] }
+    ],
+    phon_ex: [
+      { q: "Which letter starts the word 'cat'?", say: "cat", ans: "Cc", opts: ["Cc", "Dd"] },
+      { q: "Which letter starts the word 'dog'?", say: "dog", ans: "Dd", opts: ["Cc", "Dd"] },
+      { q: "Which letter starts the word 'car'?", say: "car", ans: "Cc", opts: ["Cc", "Dd"] },
+      { q: "Which letter starts the word 'duck'?", say: "duck", ans: "Dd", opts: ["Cc", "Dd"] },
+      { q: "Count the red dots: 🔴 🔴 🔴", say: "three", ans: "3", opts: ["2", "3", "4"] },
+      { q: "Count the blue dots: 🔵 🔵 🔵 🔵", say: "four", ans: "4", opts: ["2", "3", "4"] }
+    ],
+    gap: [
+      ["What ___ is it?", "colour", ["colour", "name", "cat"]],
+      ["___ red.", "It's", ["It's", "I'm", "What's"]],
+      ["It's ___. 🟢", "green", ["green", "blue", "black"]],
+      ["It's ___. ⚪", "white", ["white", "red", "green"]]
+    ],
+    fix: [
+      ["Is blue.", "It's blue."],
+      ["What colour it is?", "What colour is it?"]
+    ],
+    model: "What colour is it? It's red! What colour is it? It's green! Look: a black cat and a white duck!",
+    build: ["What colour is it?", "It's green.", "It's red and blue."],
+    read_q: [
+      { q: "What colour is the cat?", ans: "black", opts: ["black", "green", "blue"] },
+      { q: "What colour is the duck?", ans: "white", opts: ["white", "red", "black"] },
+      { q: "How do we answer 'What colour is it?'", ans: "It's green.", opts: ["It's green.", "I'm green.", "Hello green."] }
+    ],
+    listen_q: [
+      ["What colour is it?", "It's blue.", ["I'm Rosy.", "Goodbye!"]],
+      ["Which word starts with c?", "cat", ["dog", "duck"]],
+      ["Count: one, two, three, ___", "four", ["red", "black"]]
+    ],
+    dialogue: [
+      "Guess the colour",
+      [["A", "What colour is it?"], ["B", "It's red!"], ["A", "What colour is this?"], ["B", "It's green!"], ["A", "Great job!"]]
+    ],
+    speakA: "Point at 3 things in the room and say: \"What colour is it? It's red / green / blue!\"",
+    speakB: "Say the colours of 4 things in your bag and count 1, 2, 3, 4!",
+    write: "Trace Cc, Dd and numbers 3 and 4 on your tablet.",
+    write_checks: ["Trace capital C and small c", "Trace capital D and small d", "Trace numbers 3 and 4"],
+    goal: "Names 5 colours, answers 'What colour is it?' with 'It's…', and recognises Cc, Dd and 3–4."
+  },
+
+  "ffs-2": {
+    id: "ffs-2", book: "ffs", num: 2, label: "Unit 2",
+    title: "What's this?",
+    topic: "School things",
+    gram: "What's this? It's a notebook.",
+    wbA: "WB pp. 16–18", wbB: "WB pp. 19–21",
+    img: "img/units/ffs-2.jpg", cols: 3, rows: 2,
+    rule: "Ask 'What's this?' and answer 'It's a + school thing' (It's a pencil, It's a notebook).",
+    trap: "Forgetting 'a' (saying 'It's pencil' instead of 'It's a pencil').",
+    trick: "Don't drop the little word A: It's A desk. It's A chair.",
+    words: [
+      ["desk", "🪑"], ["chair", "💺"], ["crayon", "🖍️"],
+      ["pencil", "✏️"], ["notebook", "📓"]
+    ],
+    letters: ["e", "f"],
+    numbers: ["5", "6"],
+    trace: ["e", "f", "5", "6"],
+    sound: ["Ee and Ff · Numbers 5–6", "Tap each letter to hear its sound, then tap the words.", "egg, elephant / fish, farm"],
+    wbA_ex: [
+      { q: "What's this? ✏️", say: "It's a pencil.", ans: "It's a pencil.", opts: ["It's a pencil.", "It's a desk.", "It's a chair."] },
+      { q: "What's this? 📓", say: "It's a notebook.", ans: "It's a notebook.", opts: ["It's a notebook.", "It's a crayon.", "It's a pencil."] },
+      { q: "What's this? 🖍️", say: "It's a crayon.", ans: "It's a crayon.", opts: ["It's a crayon.", "It's a desk.", "It's a notebook."] },
+      { q: "You sit on a ___.", say: "chair", ans: "chair", opts: ["chair", "crayon", "pencil"] },
+      { q: "Odd one out! Which is NOT a school thing?", say: "desk, chair, fish, pencil", ans: "fish", opts: ["desk", "chair", "fish", "pencil"] }
+    ],
+    phon_ex: [
+      { q: "Which letter starts the word 'egg'?", say: "egg", ans: "Ee", opts: ["Ee", "Ff"] },
+      { q: "Which letter starts the word 'fish'?", say: "fish", ans: "Ff", opts: ["Ee", "Ff"] },
+      { q: "Which letter starts the word 'elephant'?", say: "elephant", ans: "Ee", opts: ["Ee", "Ff"] },
+      { q: "Which letter starts the word 'farm'?", say: "farm", ans: "Ff", opts: ["Ee", "Ff"] },
+      { q: "Count the pencils: ✏️ ✏️ ✏️ ✏️ ✏️", say: "five", ans: "5", opts: ["4", "5", "6"] },
+      { q: "Count the notebooks: 📓 📓 📓 📓 📓 📓", say: "six", ans: "6", opts: ["4", "5", "6"] }
+    ],
+    gap: [
+      ["What's ___?", "this", ["this", "colour", "name"]],
+      ["It's ___ notebook.", "a", ["a", "I'm", "is"]],
+      ["It's a ___. 🖍️", "crayon", ["crayon", "desk", "chair"]],
+      ["It's a ___. ✏️", "pencil", ["pencil", "notebook", "chair"]]
+    ],
+    fix: [
+      ["It's pencil.", "It's a pencil."],
+      ["What this?", "What's this?"]
+    ],
+    model: "What's this? It's a desk. What's this? It's a blue crayon. Look! Five pencils and six notebooks!",
+    build: ["What's this?", "It's a notebook.", "It's a red crayon."],
+    read_q: [
+      { q: "What colour is the crayon?", ans: "blue", opts: ["blue", "red", "black"] },
+      { q: "How many pencils are there?", ans: "5", opts: ["5", "6", "3"] },
+      { q: "How many notebooks are there?", ans: "6", opts: ["6", "5", "4"] }
+    ],
+    listen_q: [
+      ["What's this?", "It's a notebook.", ["I'm Tim.", "Goodbye!"]],
+      ["Which word starts with f?", "fish", ["egg", "elephant"]],
+      ["Count: four, five, ___", "six", ["two", "desk"]]
+    ],
+    dialogue: [
+      "In my school bag",
+      [["A", "What's this?"], ["B", "It's a pencil."], ["A", "What's this?"], ["B", "It's a blue crayon."], ["A", "And this?"], ["B", "It's a notebook!"]]
+    ],
+    speakA: "Hold up 3 school things and ask: \"What's this? It's a pencil / crayon / notebook.\"",
+    speakB: "Point to things on your desk and say \"It's a…\" with a colour (e.g. \"It's a blue crayon\").",
+    write: "Trace Ee, Ff and numbers 5 and 6 on your tablet.",
+    write_checks: ["Trace capital E and small e", "Trace capital F and small f", "Trace numbers 5 and 6"],
+    goal: "Names 5 classroom objects, asks 'What's this?', and recognises Ee, Ff and 5–6."
+  },
+
+  "ffs-3": {
+    id: "ffs-3", book: "ffs", num: 3, label: "Unit 3",
+    title: "Is it a plane?",
+    topic: "Toys",
+    gram: "Is it a plane? Yes, it is. / No, it isn't.",
+    wbA: "WB pp. 22–24", wbB: "WB pp. 25–27",
+    img: "img/units/ffs-3.jpg", cols: 3, rows: 2,
+    rule: "Ask 'Is it a + toy?' Answer 'Yes, it is.' or 'No, it isn't.'",
+    trap: "Saying 'Yes, is' or 'No, not' instead of 'Yes, it is / No, it isn't'.",
+    trick: "Always keep IT in the answer: Yes, IT is! No, IT isn't!",
+    words: [
+      ["plane", "✈️"], ["puppet", "🧸"], ["robot", "🤖"],
+      ["balloon", "🎈"], ["teddy", "🐻"]
+    ],
+    letters: ["g", "h", "i"],
+    numbers: ["7", "8"],
+    trace: ["g", "h", "i", "7", "8"],
+    sound: ["Gg, Hh and Ii · Numbers 7–8", "Tap each letter to hear its sound, then tap the words.", "girl, guitar / hat, horse / insect, ill"],
+    wbA_ex: [
+      { q: "Is it a plane? ✈️", say: "Is it a plane?", ans: "Yes, it is.", opts: ["Yes, it is.", "No, it isn't."] },
+      { q: "Is it a robot? 🎈", say: "Is it a robot?", ans: "No, it isn't.", opts: ["Yes, it is.", "No, it isn't."] },
+      { q: "What toy is this? 🤖", say: "robot", ans: "It's a robot.", opts: ["It's a robot.", "It's a teddy.", "It's a plane."] },
+      { q: "What toy is this? 🐻", say: "teddy", ans: "It's a teddy.", opts: ["It's a teddy.", "It's a balloon.", "It's a puppet."] },
+      { q: "Odd one out! Which is NOT a toy?", say: "plane, robot, horse, teddy", ans: "horse", opts: ["plane", "robot", "horse", "teddy"] }
+    ],
+    phon_ex: [
+      { q: "Which letter starts the word 'girl'?", say: "girl", ans: "Gg", opts: ["Gg", "Hh", "Ii"] },
+      { q: "Which letter starts the word 'hat'?", say: "hat", ans: "Hh", opts: ["Gg", "Hh", "Ii"] },
+      { q: "Which letter starts the word 'insect'?", say: "insect", ans: "Ii", opts: ["Gg", "Hh", "Ii"] },
+      { q: "Which letter starts the word 'horse'?", say: "horse", ans: "Hh", opts: ["Gg", "Hh", "Ii"] },
+      { q: "Count the balloons: 🎈 🎈 🎈 🎈 🎈 🎈 🎈", say: "seven", ans: "7", opts: ["6", "7", "8"] },
+      { q: "Count the planes: ✈️ ✈️ ✈️ ✈️ ✈️ ✈️ ✈️ ✈️", say: "eight", ans: "8", opts: ["6", "7", "8"] }
+    ],
+    gap: [
+      ["___ it a plane?", "Is", ["Is", "It's", "I'm"]],
+      ["Yes, it ___.", "is", ["is", "isn't", "am"]],
+      ["No, it ___.", "isn't", ["isn't", "is", "are"]],
+      ["It's a ___. 🎈", "balloon", ["balloon", "robot", "teddy"]]
+    ],
+    fix: [
+      ["Yes, is.", "Yes, it is."],
+      ["No, it not.", "No, it isn't."]
+    ],
+    model: "Is it a plane? No, it isn't. Is it a robot? Yes, it is! Look! Seven balloons and eight teddies!",
+    build: ["Is it a plane?", "Yes, it is.", "No, it isn't."],
+    read_q: [
+      { q: "Is the toy a plane?", ans: "No, it isn't.", opts: ["No, it isn't.", "Yes, it is."] },
+      { q: "Is the toy a robot?", ans: "Yes, it is.", opts: ["Yes, it is.", "No, it isn't."] },
+      { q: "How many balloons are there?", ans: "7", opts: ["7", "8", "5"] }
+    ],
+    listen_q: [
+      ["Is it a plane?", "Yes, it is.", ["I'm Billy.", "It's red."]],
+      ["Which word starts with g?", "guitar", ["hat", "insect"]],
+      ["Count: six, seven, ___", "eight", ["four", "robot"]]
+    ],
+    dialogue: [
+      "Guess my toy",
+      [["A", "Is it a plane?"], ["B", "No, it isn't."], ["A", "Is it a teddy?"], ["B", "No, it isn't."], ["A", "Is it a robot?"], ["B", "Yes, it is!"]]
+    ],
+    speakA: "Hide a toy picture and play: \"Is it a robot?\" \"Yes, it is!\" / \"No, it isn't.\"",
+    speakB: "Name all 5 toys, count from 1 to 8, and say one word for g, h, and i.",
+    write: "Trace Gg, Hh, Ii and numbers 7 and 8 on your tablet.",
+    write_checks: ["Trace Gg, Hh and Ii", "Trace numbers 7 and 8", "Say each letter sound aloud"],
+    goal: "Names 5 toys, answers 'Is it a…?' with 'Yes, it is / No, it isn't', and recognises Gg, Hh, Ii and 7–8."
+  },
+
+  /* ==================== FAMILY AND FRIENDS 3 ==================== */
+  "ff3-0": {
+    id: "ff3-0", book: "ff3", num: 0, label: "Starter",
+    title: "My family",
+    topic: "Family, months & numbers 10–100",
+    gram: "I'm… / I've got… / The red car is bigger than the blue car.",
+    wbA: "WB pp. 4–5", wbB: "WB pp. 6–7",
+    img: "img/units/ff3-0.jpg", cols: 4, rows: 2,
+    rule: "Use 'I'm + age' (not 'I have'), 'I've got' for family/things, and '-er + than' to compare two things.",
+    trap: "\"I have eight years\" or \"more big than\".",
+    trick: "Age uses AM/IS/ARE (I'm eight). Short adjectives take -er (bigger than).",
+    words: [
+      ["mum", "👩"], ["dad", "👨"], ["brother", "👦"], ["sister", "👧"],
+      ["grandma", "👵"], ["grandpa", "👴"], ["aunt", "👩"], ["uncle", "👨"]
+    ],
+    stretch: ["January", "February", "March", "April", "September", "December"],
+    sound: ["Numbers 10–100 & Months", "Tap each word and say it clearly. Watch the stress in thirty, forty, fifty.", "twenty, thirty, forty, fifty, sixty, seventy, eighty, ninety, one hundred"],
+    wbA_ex: [
+      { q: "My mum's sister is my ___.", say: "My mum's sister is my aunt.", ans: "aunt", opts: ["aunt", "uncle", "grandma"] },
+      { q: "My dad's brother is my ___.", say: "My dad's brother is my uncle.", ans: "uncle", opts: ["uncle", "brother", "grandpa"] },
+      { q: "How old ___ you? — I'm eight.", say: "How old are you?", ans: "are", opts: ["am", "is", "are"] },
+      { q: "I ___ got a sister and a brother.", say: "I've got a sister and a brother.", ans: "'ve", opts: ["'ve", "'s", "am"] },
+      { q: "The red car is ___ than the blue car.", say: "The red car is bigger than the blue car.", ans: "bigger", opts: ["big", "bigger", "more big"] }
+    ],
+    phon_ex: [
+      { q: "Which month comes after January?", say: "January", ans: "February", opts: ["February", "March", "December"] },
+      { q: "Which month comes after March?", say: "March", ans: "April", opts: ["February", "April", "June"] },
+      { q: "Which number is 40?", say: "forty", ans: "forty", opts: ["fourteen", "forty", "fifty"] },
+      { q: "Which number is 80?", say: "eighty", ans: "eighty", opts: ["eighteen", "eighty", "ninety"] },
+      { q: "Which month is the last month of the year?", say: "December", ans: "December", opts: ["September", "November", "December"] }
+    ],
+    gap: [
+      ["How old ___ you?", "are", ["am", "is", "are"]],
+      ["I ___ got a sister and a brother.", "'ve", ["'ve", "'s", "am"]],
+      ["When ___ your birthday?", "is", ["am", "is", "are"]],
+      ["The red car is ___ than the blue car.", "bigger", ["big", "bigger", "more big"]],
+      ["My birthday is ___ March.", "in", ["in", "on", "at"]]
+    ],
+    fix: [
+      ["I have nine years old.", "I am nine years old."],
+      ["She have got two brothers.", "She has got two brothers."],
+      ["The blue bike is more fast than the red bike.", "The blue bike is faster than the red bike."],
+      ["When your birthday?", "When is your birthday?"],
+      ["My mum she is kind.", "My mum is kind."]
+    ],
+    model: "Hello! My name is Leo. I'm eight years old and my birthday is in May. I've got a mum, a dad and one sister. My dad is taller than my mum.",
+    build: [
+      "I'm eight years old.",
+      "When is your birthday?",
+      "I've got a sister.",
+      "The red car is bigger than the blue car."
+    ],
+    read_q: [
+      { q: "How old is Leo?", ans: "eight", opts: ["seven", "eight", "nine"] },
+      { q: "When is Leo's birthday?", ans: "in May", opts: ["in March", "in May", "in April"] },
+      { q: "Who is taller?", ans: "Leo's dad", opts: ["Leo's dad", "Leo's mum", "Leo's sister"] },
+      { q: "How many sisters has Leo got?", ans: "one", opts: ["one", "two", "three"] }
+    ],
+    write_ex: [
+      { q: "Pick the right sentence:", ans: "I'm nine years old.", opts: ["I'm nine years old.", "I have nine years old.", "im nine years old."] },
+      { q: "Pick the right month spelling:", ans: "February", opts: ["Febuary", "February", "february"] },
+      { q: "Pick the right comparison:", ans: "My brother is older than me.", opts: ["My brother is more old than me.", "My brother is older than me.", "My brother older than me."] }
+    ],
+    listen_q: [
+      ["How old are you?", "I'm eight years old.", ["My birthday is in May.", "I've got a bike."]],
+      ["When is your birthday?", "It's in March.", ["I'm nine.", "She's my aunt."]],
+      ["Who is taller, your mum or your dad?", "My dad is taller than my mum.", ["I've got a sister.", "It's forty."]]
+    ],
+    dialogue: [
+      "Talking about family",
+      [["A", "Hello! How old are you?"], ["B", "I'm eight. When is your birthday?"], ["A", "It's in May. Have you got any brothers or sisters?"], ["B", "Yes! I've got one sister. She's younger than me."]]
+    ],
+    speakA: {
+      core: "Introduce yourself and 3 people in your family: name, age, and birthday month.",
+      challenge: "Introduce your family, give everyone's birthday month, and make 2 comparisons (taller, older, faster)."
+    },
+    speakB: {
+      core: "Count in tens from 10 to 100 and say all 12 months in order.",
+      challenge: "Ask and answer 4 questions about family, ages, birthdays, and comparing two toys or cars."
+    },
+    write: {
+      core: "Write 4 sentences about your family: names, ages, birthday month, and one comparison with -er than.",
+      challenge: "Write 6 sentences about your family, everyone's birthday month, and 2 comparisons with -er than."
+    },
+    write_checks: ["Use I'm + age (not I have)", "Capital letters for months", "At least one -er than comparison"],
+    goal: "Introduces family members, says ages, months and numbers 10–100, and compares two things."
+  },
+
+  "ff3-1": {
+    id: "ff3-1", book: "ff3", num: 1, label: "Unit 1",
+    title: "They're from Australia!",
+    topic: "Countries & seasons",
+    gram: "Present simple: be (Where are you from? I'm from Egypt.)",
+    wbA: "WB pp. 8–10 (+ p. 124)", wbB: "WB pp. 11–13",
+    img: "img/units/ff3-1.jpg", cols: 4, rows: 2,
+    rule: "Use am, is, are + from + country. Names of people and countries always start with a capital letter.",
+    trap: "\"He from Egypt.\" (missing is) or \"I from Brazil.\"",
+    trick: "No am/is/are, no sentence: He IS from Egypt. They ARE from Australia.",
+    words: [
+      ["Egypt", "🇪🇬"], ["the UK", "🇬🇧"], ["Russia", "🇷🇺"], ["Spain", "🇪🇸"],
+      ["Thailand", "🇹🇭"], ["Australia", "🇦🇺"], ["the USA", "🇺🇸"], ["Brazil", "🇧🇷"]
+    ],
+    stretch: ["spring", "summer", "autumn", "winter", "garden", "season"],
+    sound: ["Blends: cr, dr, sp, sn, pl", "Say both start sounds together smoothly without adding an 'i' before sp or sn.", "crayon, draw, drink, spoon, snake, play"],
+    wbA_ex: [
+      { q: "Where ___ you from?", say: "Where are you from?", ans: "are", opts: ["am", "is", "are"] },
+      { q: "I ___ from Egypt.", say: "I am from Egypt.", ans: "am", opts: ["am", "is", "are"] },
+      { q: "Where ___ she from? — She's from Spain.", say: "Where is she from?", ans: "is", opts: ["am", "is", "are"] },
+      { q: "They ___ from Australia.", say: "They are from Australia.", ans: "are", opts: ["am", "is", "are"] },
+      { q: "Which season is usually hot and sunny?", say: "summer", ans: "summer", opts: ["summer", "winter", "autumn"] }
+    ],
+    phon_ex: [
+      { q: "Pick the starting blend: ___ayon 🖍️", say: "crayon", ans: "cr", opts: ["cr", "dr", "pl"] },
+      { q: "Pick the starting blend: ___ink 🥤", say: "drink", ans: "dr", opts: ["cr", "dr", "sp"] },
+      { q: "Pick the starting blend: ___oon 🥄", say: "spoon", ans: "sp", opts: ["sp", "sn", "pl"] },
+      { q: "Pick the starting blend: ___ake 🐍", say: "snake", ans: "sn", opts: ["sp", "sn", "dr"] },
+      { q: "Pick the starting blend: ___ay ⚽", say: "play", ans: "pl", opts: ["cr", "pl", "sn"] }
+    ],
+    gap: [
+      ["Where ___ you from?", "are", ["am", "is", "are"]],
+      ["I ___ from Egypt.", "am", ["am", "is", "are"]],
+      ["Where ___ she from?", "is", ["am", "is", "are"]],
+      ["They ___ from Australia.", "are", ["am", "is", "are"]],
+      ["He ___ from the UK.", "is", ["am", "is", "are"]]
+    ],
+    fix: [
+      ["He from Brazil.", "He is from Brazil."],
+      ["Where you are from?", "Where are you from?"],
+      ["She am from Spain.", "She is from Spain."],
+      ["They is from Thailand.", "They are from Thailand."],
+      ["my friend is from australia.", "My friend is from Australia."]
+    ],
+    model: "Hello! My name is Sam. I'm eight years old and my birthday is in October. I'm from the UK. My favourite season is autumn because the leaves are orange and red.",
+    build: [
+      "Where are you from?",
+      "I'm from Egypt.",
+      "They are from Australia.",
+      "My favourite season is autumn."
+    ],
+    read_q: [
+      { q: "Where is Sam from?", ans: "the UK", opts: ["the UK", "the USA", "Australia"] },
+      { q: "When is Sam's birthday?", ans: "in October", opts: ["in May", "in October", "in August"] },
+      { q: "What is Sam's favourite season?", ans: "autumn", opts: ["spring", "summer", "autumn"] },
+      { q: "Why does Sam like autumn?", ans: "The leaves are orange and red.", opts: ["It is hot.", "The leaves are orange and red.", "It snows."] }
+    ],
+    write_ex: [
+      { q: "Which sentence uses capital letters correctly?", ans: "My friend Leo is from Spain.", opts: ["my friend leo is from spain.", "My friend Leo is from Spain.", "My friend leo is from Spain."] },
+      { q: "Which country name is written correctly?", ans: "the UK", opts: ["the uk", "The uk", "the UK"] },
+      { q: "Fix the start and country: 'i am from brazil.'", ans: "I am from Brazil.", opts: ["i am from Brazil.", "I am from brazil.", "I am from Brazil."] }
+    ],
+    listen_q: [
+      ["Where are you from?", "I'm from Egypt.", ["I'm eight.", "It's autumn."]],
+      ["Where is she from?", "She's from Thailand.", ["They're from Spain.", "I like summer."]],
+      ["What is your favourite season?", "My favourite season is spring.", ["I'm from Brazil.", "He is nine."]]
+    ],
+    dialogue: [
+      "Meeting a penfriend",
+      [["A", "Hello! Where are you from?"], ["B", "I'm from Australia. Where are you from?"], ["A", "I'm from the UK. What's your favourite season?"], ["B", "I like summer because it's warm and sunny!"]]
+    ],
+    speakA: {
+      core: "Point to 4 countries and ask and answer: \"Where are you from? I'm from…\" / \"Where is he from? He's from…\"",
+      challenge: "Ask and answer about 4 characters: where they are from, how old they are, and their favourite season."
+    },
+    speakB: {
+      core: "Say 4 sentences about yourself: your name, age, birthday month, country, and favourite season.",
+      challenge: "Give a 1-minute talk introducing yourself and two penfriends from different countries and seasons."
+    },
+    write: {
+      core: "Write 4 sentences about yourself: name, age, country, and favourite season. Check capital letters!",
+      challenge: "Write 6 sentences about yourself and a penfriend: age, birthday month, country, favourite season, and why."
+    },
+    write_checks: ["Capital letter at the start of every sentence", "Capital letters for names and countries", "Use am / is / are + from"],
+    goal: "Asks and answers where people are from using am/is/are, blends cr/dr/sp/sn/pl, and capitalises names and countries."
+  },
+
+  "ff3-2": {
+    id: "ff3-2", book: "ff3", num: 2, label: "Unit 2",
+    title: "My weekend",
+    topic: "Hobbies & free time",
+    gram: "like + verb + -ing (I like reading. Does he like playing chess?)",
+    wbA: "WB pp. 14–16 (+ p. 125)", wbB: "WB pp. 17–19",
+    img: "img/units/ff3-2.jpg", cols: 4, rows: 2,
+    rule: "Use like + verb-ing. With he/she, add -s (likes) or use doesn't like / Does he like…?",
+    trap: "\"I like play chess\" (missing -ing) or \"He like swimming\" (missing -s).",
+    trick: "After LIKE, put -ING on the action. He/She LOVES the letter S: likes / doesn't / Does.",
+    words: [
+      ["read comics", "📖"], ["skateboard", "🛹"], ["do gymnastics", "🤸"], ["play chess", "♟️"],
+      ["fish", "🎣"], ["play basketball", "🏀"], ["take photos", "📷"], ["play volleyball", "🏐"]
+    ],
+    stretch: ["play the guitar", "shop", "cook", "play the piano", "visit family", "email"],
+    sound: ["Magic e (a_e, i_e, o_e, u_e)", "The silent e at the end makes the vowel say its name.", "face, space / kite, bike / rope, stone / June, cube"],
+    wbA_ex: [
+      { q: "I like ___ comics.", say: "I like reading comics.", ans: "reading", opts: ["read", "reading", "reads"] },
+      { q: "She doesn't ___ fishing.", say: "She doesn't like fishing.", ans: "like", opts: ["like", "likes", "liking"] },
+      { q: "___ he like playing chess?", say: "Does he like playing chess?", ans: "Does", opts: ["Do", "Does", "Is"] },
+      { q: "We like ___ photos.", say: "We like taking photos.", ans: "taking", opts: ["take", "taking", "takeing"] },
+      { q: "Does she like skateboarding? — Yes, she ___.", say: "Yes, she does.", ans: "does", opts: ["do", "does", "is"] }
+    ],
+    phon_ex: [
+      { q: "Which word has a magic e (long a)?", say: "space", ans: "space", opts: ["space", "cat", "map"] },
+      { q: "Which word has a magic e (long i)?", say: "kite", ans: "kite", opts: ["kit", "kite", "fish"] },
+      { q: "Which word has a magic e (long o)?", say: "stone", ans: "stone", opts: ["stop", "stone", "dog"] },
+      { q: "Which word has a magic e (long u)?", say: "cube", ans: "cube", opts: ["cub", "cube", "cup"] },
+      { q: "Add magic e to 'bik' → ___ 🚲", say: "bike", ans: "bike", opts: ["bike", "bick", "bek"] }
+    ],
+    gap: [
+      ["I like ___ comics.", "reading", ["read", "reading", "reads"]],
+      ["She doesn't ___ fishing.", "like", ["like", "likes", "liking"]],
+      ["___ he like playing chess?", "Does", ["Do", "Does", "Is"]],
+      ["We like ___ photos.", "taking", ["take", "taking", "takeing"]],
+      ["He ___ playing basketball.", "likes", ["like", "likes", "liking"]]
+    ],
+    fix: [
+      ["I like play volleyball.", "I like playing volleyball."],
+      ["He like skateboarding.", "He likes skateboarding."],
+      ["Do she like reading comics?", "Does she like reading comics?"],
+      ["She doesn't likes fishing.", "She doesn't like fishing."],
+      ["They likes taking photos.", "They like taking photos."]
+    ],
+    model: "Dear Penfriend, My name is Maya and I'm nine. At the weekend, I like playing basketball and taking photos. I don't like fishing. My brother likes reading comics and playing chess. What do you like doing?",
+    build: [
+      "I like reading comics.",
+      "I don't like fishing.",
+      "Does he like playing chess?",
+      "She likes taking photos."
+    ],
+    read_q: [
+      { q: "What does Maya like doing at the weekend?", ans: "playing basketball and taking photos", opts: ["fishing and chess", "playing basketball and taking photos", "skateboarding"] },
+      { q: "What does Maya NOT like doing?", ans: "fishing", opts: ["fishing", "taking photos", "playing basketball"] },
+      { q: "What does Maya's brother like doing?", ans: "reading comics and playing chess", opts: ["playing volleyball", "reading comics and playing chess", "doing gymnastics"] },
+      { q: "How old is Maya?", ans: "nine", opts: ["eight", "nine", "ten"] }
+    ],
+    write_ex: [
+      { q: "What is the short form of 'I do not like fishing'?", ans: "I don't like fishing.", opts: ["I dont like fishing.", "I don't like fishing.", "I not like fishing."] },
+      { q: "What is the short form of 'He does not like chess'?", ans: "He doesn't like chess.", opts: ["He doesn't like chess.", "He don't like chess.", "He does'nt like chess."] },
+      { q: "Drop the 'e' before -ing: take → ___", ans: "taking", opts: ["takeing", "taking", "takking"] }
+    ],
+    listen_q: [
+      ["What do you like doing at the weekend?", "I like playing basketball.", ["I'm from Spain.", "It's a plane."]],
+      ["Does he like playing chess?", "Yes, he does.", ["Yes, I am.", "No, it isn't."]],
+      ["Do you like fishing?", "No, I don't.", ["No, she doesn't.", "Yes, he is."]]
+    ],
+    dialogue: [
+      "Weekend hobbies",
+      [["A", "What do you like doing at the weekend?"], ["B", "I like skateboarding and taking photos."], ["A", "Do you like playing chess?"], ["B", "No, I don't. My brother likes playing chess!"]]
+    ],
+    speakA: {
+      core: "Say 2 things you like doing and 2 things you don't like doing at the weekend.",
+      challenge: "Ask a partner 3 'Do you like…?' questions, then report back using 'He/She likes…' and 'doesn't like…'."
+    },
+    speakB: {
+      core: "Talk about your weekend hobbies in 4 sentences (use like + -ing and don't like + -ing).",
+      challenge: "Give a 1-minute talk comparing what you and a family member like doing at the weekend."
+    },
+    write: {
+      core: "Write a short email (4–5 sentences) about your hobbies. Use like + -ing and short forms (I'm, I don't).",
+      challenge: "Write an email to a penfriend (6–7 sentences) about your hobbies, your family's hobbies, and 2 questions."
+    },
+    write_checks: ["Use like + verb-ing (reading, playing, taking)", "Use short forms correctly (I'm, don't, doesn't)", "End with a question for your penfriend"],
+    goal: "Talks and writes about hobbies with like + -ing, asks Do/Does questions, and reads magic-e words."
+  },
+
+  "ff3-3": {
+    id: "ff3-3", book: "ff3", num: 3, label: "Unit 3",
+    title: "My things",
+    topic: "Technology & collections",
+    gram: "your / our / their · Can I / you…? (Yes, you can. / No, you can't.)",
+    wbA: "WB pp. 20–22 (+ p. 126)", wbB: "WB pp. 23–25",
+    img: "img/units/ff3-3.jpg", cols: 4, rows: 2,
+    rule: "Use your, our, their before a noun (our camera, their CD player). Use Can I…? to ask permission and Can you…? to make a request.",
+    trap: "\"Can I to use your computer?\" or mixing up our / their.",
+    trick: "After CAN, use the plain verb (no 'to'): Can I use…? Can you turn on…?",
+    words: [
+      ["computer", "💻"], ["TV", "📺"], ["DVD player", "📀"], ["CD player", "💿"],
+      ["MP3 player", "🎧"], ["camera", "📷"], ["turn on", "🟢"], ["turn off", "🔴"]
+    ],
+    stretch: ["stickers", "posters", "comics", "postcards", "badges", "shells"],
+    sound: ["Words with ar", "Stretch the long 'ar' sound smoothly (in British English the r is silent).", "car, park, shark, star, scarf"],
+    wbA_ex: [
+      { q: "That is ___ CD player. (they)", say: "That is their CD player.", ans: "their", opts: ["our", "their", "your"] },
+      { q: "___ I use your computer, please?", say: "Can I use your computer, please?", ans: "Can", opts: ["Can", "Am", "Do"] },
+      { q: "Can you ___ on the TV, please?", say: "Can you turn on the TV, please?", ans: "turn", opts: ["turn", "turns", "turning"] },
+      { q: "We love ___ new camera.", say: "We love our new camera.", ans: "our", opts: ["our", "their", "his"] },
+      { q: "Can I borrow your MP3 player? — Yes, you ___.", say: "Yes, you can.", ans: "can", opts: ["can", "can't", "do"] }
+    ],
+    phon_ex: [
+      { q: "Complete the 'ar' word: c___ 🚗", say: "car", ans: "ar", opts: ["ar", "or", "er"] },
+      { q: "Which word has the 'ar' sound?", say: "shark", ans: "shark", opts: ["shark", "ship", "shop"] },
+      { q: "Which word has the 'ar' sound?", say: "scarf", ans: "scarf", opts: ["scarf", "skirt", "skate"] },
+      { q: "Pick the word you hear:", say: "park", ans: "park", opts: ["park", "pack", "pick"] },
+      { q: "Pick the word you hear:", say: "star", ans: "star", opts: ["star", "stay", "step"] }
+    ],
+    gap: [
+      ["That is ___ CD player. (they)", "their", ["our", "their", "your"]],
+      ["___ I use your computer, please?", "Can", ["Can", "Am", "Do"]],
+      ["Can you ___ on the TV, please?", "turn", ["turn", "turns", "turning"]],
+      ["We love ___ new camera.", "our", ["our", "their", "his"]],
+      ["Can I borrow your MP3 player? Yes, you ___.", "can", ["can", "can't", "do"]]
+    ],
+    fix: [
+      ["Can I to use your camera?", "Can I use your camera?"],
+      ["Can you turning off the TV?", "Can you turn off the TV?"],
+      ["That is they computer.", "That is their computer."],
+      ["We have got a dog. Their name is Max.", "We have got a dog. Our dog's name is Max."],
+      ["Can I open the window.", "Can I open the window?"]
+    ],
+    model: "I've got a big sticker collection. I've got forty stickers! My favourites are stickers of stars, cars and sharks. I keep them in a blue album in my bedroom. My sister has got a shell collection.",
+    build: [
+      "Can I use your computer?",
+      "Yes, you can.",
+      "Can you turn off the TV?",
+      "That is their CD player."
+    ],
+    read_q: [
+      { q: "What does the writer collect?", ans: "stickers", opts: ["stickers", "posters", "badges"] },
+      { q: "How many stickers has the writer got?", ans: "forty", opts: ["fourteen", "forty", "fifty"] },
+      { q: "Where does the writer keep the stickers?", ans: "in a blue album", opts: ["in a red box", "in a blue album", "on the desk"] },
+      { q: "What does the writer's sister collect?", ans: "shells", opts: ["comics", "shells", "postcards"] }
+    ],
+    write_ex: [
+      { q: "Which sentence has the right punctuation?", ans: "Can I use your camera?", opts: ["Can I use your camera.", "Can I use your camera?", "Can I use your camera,"] },
+      { q: "Pick the list with the right comma:", ans: "I collect stickers, badges and shells.", opts: ["I collect stickers, badges and shells.", "I collect stickers badges and shells.", "I collect, stickers, badges, and shells?"] },
+      { q: "Which word ends a question?", ans: "?", opts: [".", ",", "?"] }
+    ],
+    listen_q: [
+      ["Can I use your computer, please?", "Yes, you can.", ["Yes, I do.", "I'm from Egypt."]],
+      ["Can you turn off the TV, please?", "Yes, of course!", ["No, it isn't.", "It's green."]],
+      ["Whose CD player is that?", "That's their CD player.", ["I like reading.", "My birthday is in May."]]
+    ],
+    dialogue: [
+      "Asking politely",
+      [["A", "Can I use your camera, please?"], ["B", "Yes, you can. Here it is."], ["A", "Thank you! Can you turn on the CD player?"], ["B", "Sure! That's our favourite song."]]
+    ],
+    speakA: {
+      core: "Make 3 polite requests with 'Can I…?' or 'Can you…?' and answer 'Yes, you can / No, you can't.'",
+      challenge: "Act out a 4-line dialogue asking to use 2 things, turning one on/off, and using your, our, and their."
+    },
+    speakB: {
+      core: "Talk about a collection you have (or would like) in 4 sentences: what it is, how many, and your favourite.",
+      challenge: "Give a 1-minute talk about your collection and a friend's collection, using your/our/their and stretch words."
+    },
+    write: {
+      core: "Write 4 sentences about a collection you have or would like. Check full stops (.), commas (,) and question marks (?).",
+      challenge: "Write a 6-sentence paragraph about your collection, including a list with commas and a question for the reader."
+    },
+    write_checks: ["Use full stops (.) at the end of statements", "Use commas (,) in a list", "Use a question mark (?) for questions"],
+    goal: "Uses your/our/their and Can I/you…? politely, reads 'ar' words, and writes about collections with accurate punctuation."
+  }
+};
+
+/* Can-do milestones for the Progress tab (4 items per band, aligned to FF Starter & FF 3) */
+window.CANDO = [
+  ["FF Starter · Pre-A1", [
+    "Greets people, says their name, and answers 'What's this?' / 'What colour is it?'",
+    "Names classroom, colour, and toy words from picture cards",
+    "Recognises and says the sounds for letters Aa–Ii and counts 1–8",
+    "Traces letters and numbers neatly from left to right"
+  ]],
+  ["FF 3 · A1 Core (Units 0–3)", [
+    "Introduces family, ages, countries, and seasons using am / is / are",
+    "Talks about hobbies with like + -ing and asks Do / Does questions",
+    "Uses your / our / their and asks politely with Can I / Can you…?",
+    "Writes 4–5 connected sentences with capital letters, full stops, commas, and question marks"
+  ]],
+  ["FF 3 · A1+ Challenge", [
+    "Reads short texts (emails, stories, projects) and finds specific details",
+    "Spots and fixes common grammar mistakes (missing is/are, -s, -ing, 'can to')",
+    "Speaks for 1 minute about hobbies, penfriends, or collections with follow-up questions",
+    "Reads consonant blends (cr/dr/sp/sn/pl), magic e, and 'ar' words accurately"
+  ]]
+];
