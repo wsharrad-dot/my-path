@@ -643,9 +643,10 @@
   }
 
   function compactStrokes(strokes) {
-    return (strokes || []).slice(-12).map(s => {
+    const keep = (strokes || []).slice(-12), per = Math.floor(144 / Math.max(1, keep.length)) - 1; // 144 points a character, shared by its strokes: smooth curves, and all 17 characters stay well under the Sheet's 40 KB limit
+    return keep.map(s => {
       if (!Array.isArray(s) || !s.length) return [];
-      const step = Math.max(1, Math.ceil((s.length - 1) / 11)); // 12 strokes x 12 points: all 17 characters stay well under the Sheet's 40 KB limit
+      const step = Math.max(1, Math.ceil((s.length - 1) / per));
       const out = [];
       for (let k = 0; k < s.length; k += step) out.push([Math.round(s[k][0]), Math.round(s[k][1])]);
       const last = s[s.length - 1];
