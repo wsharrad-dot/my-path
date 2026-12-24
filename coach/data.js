@@ -47,24 +47,24 @@ window.UNITS = {
     trace: ["a", "b", "1", "2"],
     sound: ["Aa and Bb · Numbers 1–2", "Tap each letter to hear its sound, then tap the words.", "apple, Annie / boy, bat"],
     wbA_ex: [
-      { q: "You meet a new friend. What do you say?", say: "Hello!", ans: "Hello!", opts: ["Hello!", "Goodbye!"] },
+      { q: "You meet a new friend. What do you say?", say: "You meet a new friend. What do you say?", ans: "Hello!", opts: ["Hello!", "Goodbye!"] },
       { q: "Listen: \"What's your name?\" Tap the right answer.", say: "What's your name?", ans: "I'm Rosy.", opts: ["I'm Rosy.", "Goodbye!", "Two."] },
-      { q: "Time to go home! What do you say?", say: "Goodbye!", ans: "Goodbye!", opts: ["Goodbye!", "Hello!"] },
-      { q: "Who is the teacher?", say: "Miss Jones", ans: "Miss Jones", opts: ["Miss Jones", "Billy", "Tim"] },
-      { q: "Complete: \"___ your name?\"", say: "What's your name?", ans: "What's", opts: ["What's", "I'm", "Hello"] }
+      { q: "Time to go home! What do you say?", say: "Time to go home! What do you say?", ans: "Goodbye!", opts: ["Goodbye!", "Hello!"] },
+      { q: "Who is the teacher?", say: "Who is the teacher?", ans: "Miss Jones", opts: ["Miss Jones", "Billy", "Tim"] },
+      { q: "Complete: \"___ your name?\"", ans: "What's", opts: ["What's", "I'm", "Hello"] }
     ],
     phon_ex: [
       { q: "Which letter starts the word 'apple'?", say: "apple", ans: "Aa", opts: ["Aa", "Bb"] },
       { q: "Which letter starts the word 'boy'?", say: "boy", ans: "Bb", opts: ["Aa", "Bb"] },
       { q: "Which letter starts the word 'Annie'?", say: "Annie", ans: "Aa", opts: ["Aa", "Bb"] },
       { q: "Which letter starts the word 'bat'?", say: "bat", ans: "Bb", opts: ["Aa", "Bb"] },
-      { q: "Count the apples: 🍎 🍎", say: "two", ans: "2", opts: ["1", "2"] },
-      { q: "Count the boy: 👦", say: "one", ans: "1", opts: ["1", "2"] }
+      { q: "Count the apples: 🍎 🍎", say: "How many apples?", ans: "2", opts: ["1", "2"] },
+      { q: "Count the boy: 👦", say: "How many boys?", ans: "1", opts: ["1", "2"] }
     ],
     gap: [
       ["___! I'm Tim.", "Hello", ["Hello", "Goodbye", "Two"]],
       ["What's your ___?", "name", ["name", "hello", "one"]],
-      ["___ Rosy.", "I'm", ["I'm", "What's", "Goodbye"]],
+      ["___ Rosy.", "I'm", ["I'm", "What's", "Two"]],
       ["___, Miss Jones!", "Goodbye", ["Goodbye", "I'm", "Name"]]
     ],
     fix: [
@@ -113,10 +113,10 @@ window.UNITS = {
     trace: ["c", "d", "3", "4"],
     sound: ["Cc and Dd · Numbers 3–4", "Tap each letter to hear its sound, then tap the words.", "cat, car / dog, duck"],
     wbA_ex: [
-      { q: "What colour is 🟢?", say: "It's green.", ans: "It's green.", opts: ["It's green.", "It's red.", "It's blue."] },
-      { q: "What colour is 🔴?", say: "It's red.", ans: "It's red.", opts: ["It's red.", "It's black.", "It's white."] },
-      { q: "What colour is 🔵?", say: "It's blue.", ans: "It's blue.", opts: ["It's blue.", "It's green.", "It's black."] },
-      { q: "What colour is ⚫?", say: "It's black.", ans: "It's black.", opts: ["It's black.", "It's white.", "It's red."] },
+      { q: "What colour is 🟢?", say: "What colour is it?", ans: "It's green.", opts: ["It's green.", "It's red.", "It's blue."] },
+      { q: "What colour is 🔴?", say: "What colour is it?", ans: "It's red.", opts: ["It's red.", "It's black.", "It's white."] },
+      { q: "What colour is 🔵?", say: "What colour is it?", ans: "It's blue.", opts: ["It's blue.", "It's green.", "It's black."] },
+      { q: "What colour is ⚫?", say: "What colour is it?", ans: "It's black.", opts: ["It's black.", "It's white.", "It's red."] },
       { q: "Odd one out! Which word is NOT a colour?", say: "red, blue, cat, green", ans: "cat", opts: ["red", "blue", "cat", "green"] }
     ],
     phon_ex: [
@@ -124,8 +124,8 @@ window.UNITS = {
       { q: "Which letter starts the word 'dog'?", say: "dog", ans: "Dd", opts: ["Cc", "Dd"] },
       { q: "Which letter starts the word 'car'?", say: "car", ans: "Cc", opts: ["Cc", "Dd"] },
       { q: "Which letter starts the word 'duck'?", say: "duck", ans: "Dd", opts: ["Cc", "Dd"] },
-      { q: "Count the red dots: 🔴 🔴 🔴", say: "three", ans: "3", opts: ["2", "3", "4"] },
-      { q: "Count the blue dots: 🔵 🔵 🔵 🔵", say: "four", ans: "4", opts: ["2", "3", "4"] }
+      { q: "Count the red dots: 🔴 🔴 🔴", say: "How many red dots?", ans: "3", opts: ["2", "3", "4"] },
+      { q: "Count the blue dots: 🔵 🔵 🔵 🔵", say: "How many blue dots?", ans: "4", opts: ["2", "3", "4"] }
     ],
     gap: [
       ["What ___ is it?", "colour", ["colour", "name", "cat"]],
@@ -179,10 +179,10 @@ window.UNITS = {
     trace: ["e", "f", "5", "6"],
     sound: ["Ee and Ff · Numbers 5–6", "Tap each letter to hear its sound, then tap the words.", "egg, elephant / fish, farm"],
     wbA_ex: [
-      { q: "What's this? ✏️", say: "It's a pencil.", ans: "It's a pencil.", opts: ["It's a pencil.", "It's a desk.", "It's a chair."] },
-      { q: "What's this? 📓", say: "It's a notebook.", ans: "It's a notebook.", opts: ["It's a notebook.", "It's a crayon.", "It's a pencil."] },
-      { q: "What's this? 🖍️", say: "It's a crayon.", ans: "It's a crayon.", opts: ["It's a crayon.", "It's a desk.", "It's a notebook."] },
-      { q: "You sit on a ___.", say: "chair", ans: "chair", opts: ["chair", "crayon", "pencil"] },
+      { q: "What's this? ✏️", say: "What's this?", ans: "It's a pencil.", opts: ["It's a pencil.", "It's a desk.", "It's a chair."] },
+      { q: "What's this? 📓", say: "What's this?", ans: "It's a notebook.", opts: ["It's a notebook.", "It's a crayon.", "It's a pencil."] },
+      { q: "What's this? 🖍️", say: "What's this?", ans: "It's a crayon.", opts: ["It's a crayon.", "It's a desk.", "It's a notebook."] },
+      { q: "You sit on a ___.", say: "You sit on a… what?", ans: "chair", opts: ["chair", "crayon", "pencil"] },
       { q: "Odd one out! Which is NOT a school thing?", say: "desk, chair, fish, pencil", ans: "fish", opts: ["desk", "chair", "fish", "pencil"] }
     ],
     phon_ex: [
@@ -190,8 +190,8 @@ window.UNITS = {
       { q: "Which letter starts the word 'fish'?", say: "fish", ans: "Ff", opts: ["Ee", "Ff"] },
       { q: "Which letter starts the word 'elephant'?", say: "elephant", ans: "Ee", opts: ["Ee", "Ff"] },
       { q: "Which letter starts the word 'farm'?", say: "farm", ans: "Ff", opts: ["Ee", "Ff"] },
-      { q: "Count the pencils: ✏️ ✏️ ✏️ ✏️ ✏️", say: "five", ans: "5", opts: ["4", "5", "6"] },
-      { q: "Count the notebooks: 📓 📓 📓 📓 📓 📓", say: "six", ans: "6", opts: ["4", "5", "6"] }
+      { q: "Count the pencils: ✏️ ✏️ ✏️ ✏️ ✏️", say: "How many pencils?", ans: "5", opts: ["4", "5", "6"] },
+      { q: "Count the notebooks: 📓 📓 📓 📓 📓 📓", say: "How many notebooks?", ans: "6", opts: ["4", "5", "6"] }
     ],
     gap: [
       ["What's ___?", "this", ["this", "colour", "name"]],
@@ -247,8 +247,8 @@ window.UNITS = {
     wbA_ex: [
       { q: "Is it a plane? ✈️", say: "Is it a plane?", ans: "Yes, it is.", opts: ["Yes, it is.", "No, it isn't."] },
       { q: "Is it a robot? 🎈", say: "Is it a robot?", ans: "No, it isn't.", opts: ["Yes, it is.", "No, it isn't."] },
-      { q: "What toy is this? 🤖", say: "robot", ans: "It's a robot.", opts: ["It's a robot.", "It's a teddy.", "It's a plane."] },
-      { q: "What toy is this? 🐻", say: "teddy", ans: "It's a teddy.", opts: ["It's a teddy.", "It's a balloon.", "It's a puppet."] },
+      { q: "What toy is this? 🤖", say: "What toy is this?", ans: "It's a robot.", opts: ["It's a robot.", "It's a teddy.", "It's a plane."] },
+      { q: "What toy is this? 🐻", say: "What toy is this?", ans: "It's a teddy.", opts: ["It's a teddy.", "It's a balloon.", "It's a puppet."] },
       { q: "Odd one out! Which is NOT a toy?", say: "plane, robot, horse, teddy", ans: "horse", opts: ["plane", "robot", "horse", "teddy"] }
     ],
     phon_ex: [
@@ -256,8 +256,8 @@ window.UNITS = {
       { q: "Which letter starts the word 'hat'?", say: "hat", ans: "Hh", opts: ["Gg", "Hh", "Ii"] },
       { q: "Which letter starts the word 'insect'?", say: "insect", ans: "Ii", opts: ["Gg", "Hh", "Ii"] },
       { q: "Which letter starts the word 'horse'?", say: "horse", ans: "Hh", opts: ["Gg", "Hh", "Ii"] },
-      { q: "Count the balloons: 🎈 🎈 🎈 🎈 🎈 🎈 🎈", say: "seven", ans: "7", opts: ["6", "7", "8"] },
-      { q: "Count the planes: ✈️ ✈️ ✈️ ✈️ ✈️ ✈️ ✈️ ✈️", say: "eight", ans: "8", opts: ["6", "7", "8"] }
+      { q: "Count the balloons: 🎈 🎈 🎈 🎈 🎈 🎈 🎈", say: "How many balloons?", ans: "7", opts: ["6", "7", "8"] },
+      { q: "Count the planes: ✈️ ✈️ ✈️ ✈️ ✈️ ✈️ ✈️ ✈️", say: "How many planes?", ans: "8", opts: ["6", "7", "8"] }
     ],
     gap: [
       ["___ it a plane?", "Is", ["Is", "It's", "I'm"]],
@@ -310,22 +310,22 @@ window.UNITS = {
     stretch: ["January", "February", "March", "April", "September", "December"],
     sound: ["Numbers 10–100 & Months", "Tap each word and say it clearly. Watch the stress in thirty, forty, fifty.", "twenty, thirty, forty, fifty, sixty, seventy, eighty, ninety, one hundred"],
     wbA_ex: [
-      { q: "My mum's sister is my ___.", say: "My mum's sister is my aunt.", ans: "aunt", opts: ["aunt", "uncle", "grandma"] },
-      { q: "My dad's brother is my ___.", say: "My dad's brother is my uncle.", ans: "uncle", opts: ["uncle", "brother", "grandpa"] },
-      { q: "How old ___ you? — I'm eight.", say: "How old are you?", ans: "are", opts: ["am", "is", "are"] },
-      { q: "I ___ got a sister and a brother.", say: "I've got a sister and a brother.", ans: "'ve", opts: ["'ve", "'s", "am"] },
-      { q: "The red car is ___ than the blue car.", say: "The red car is bigger than the blue car.", ans: "bigger", opts: ["big", "bigger", "more big"] }
+      { q: "My mum's sister is my ___.", ans: "aunt", opts: ["aunt", "uncle", "grandma"] },
+      { q: "My dad's brother is my ___.", ans: "uncle", opts: ["uncle", "brother", "grandpa"] },
+      { q: "How old ___ you? — I'm eight.", ans: "are", opts: ["am", "is", "are"] },
+      { q: "I___ got a sister and a brother.", ans: "'ve", opts: ["'ve", "'s", "am"] },
+      { q: "The red car is ___ than the blue car.", ans: "bigger", opts: ["big", "bigger", "more big"] }
     ],
     phon_ex: [
       { q: "Which month comes after January?", say: "January", ans: "February", opts: ["February", "March", "December"] },
       { q: "Which month comes after March?", say: "March", ans: "April", opts: ["February", "April", "June"] },
-      { q: "Which number is 40?", say: "forty", ans: "forty", opts: ["fourteen", "forty", "fifty"] },
-      { q: "Which number is 80?", say: "eighty", ans: "eighty", opts: ["eighteen", "eighty", "ninety"] },
-      { q: "Which month is the last month of the year?", say: "December", ans: "December", opts: ["September", "November", "December"] }
+      { q: "Which number is 40?", ans: "forty", opts: ["fourteen", "forty", "fifty"] },
+      { q: "Which number is 80?", ans: "eighty", opts: ["eighteen", "eighty", "ninety"] },
+      { q: "Which month is the last month of the year?", ans: "December", opts: ["September", "November", "December"] }
     ],
     gap: [
       ["How old ___ you?", "are", ["am", "is", "are"]],
-      ["I ___ got a sister and a brother.", "'ve", ["'ve", "'s", "am"]],
+      ["I___ got a sister and a brother.", "'ve", ["'ve", "'s", "am"]],
       ["When ___ your birthday?", "is", ["am", "is", "are"]],
       ["The red car is ___ than the blue car.", "bigger", ["big", "bigger", "more big"]],
       ["My birthday is ___ March.", "in", ["in", "on", "at"]]
@@ -397,11 +397,11 @@ window.UNITS = {
     stretch: ["spring", "summer", "autumn", "winter", "garden", "season"],
     sound: ["Blends: cr, dr, sp, sn, pl", "Say both start sounds together smoothly without adding an 'i' before sp or sn.", "crayon, draw, drink, spoon, snake, play"],
     wbA_ex: [
-      { q: "Where ___ you from?", say: "Where are you from?", ans: "are", opts: ["am", "is", "are"] },
-      { q: "I ___ from Egypt.", say: "I am from Egypt.", ans: "am", opts: ["am", "is", "are"] },
-      { q: "Where ___ she from? — She's from Spain.", say: "Where is she from?", ans: "is", opts: ["am", "is", "are"] },
-      { q: "They ___ from Australia.", say: "They are from Australia.", ans: "are", opts: ["am", "is", "are"] },
-      { q: "Which season is usually hot and sunny?", say: "summer", ans: "summer", opts: ["summer", "winter", "autumn"] }
+      { q: "Where ___ you from?", ans: "are", opts: ["am", "is", "are"] },
+      { q: "I ___ from Egypt.", ans: "am", opts: ["am", "is", "are"] },
+      { q: "Where ___ she from? — She's from Spain.", ans: "is", opts: ["am", "is", "are"] },
+      { q: "They ___ from Australia.", ans: "are", opts: ["am", "is", "are"] },
+      { q: "Which season is usually hot and sunny?", ans: "summer", opts: ["summer", "winter", "autumn"] }
     ],
     phon_ex: [
       { q: "Pick the starting blend: ___ayon 🖍️", say: "crayon", ans: "cr", opts: ["cr", "dr", "pl"] },
@@ -484,18 +484,18 @@ window.UNITS = {
     stretch: ["play the guitar", "shop", "cook", "play the piano", "visit family", "email"],
     sound: ["Magic e (a_e, i_e, o_e, u_e)", "The silent e at the end makes the vowel say its name.", "face, space / kite, bike / rope, stone / June, cube"],
     wbA_ex: [
-      { q: "I like ___ comics.", say: "I like reading comics.", ans: "reading", opts: ["read", "reading", "reads"] },
-      { q: "She doesn't ___ fishing.", say: "She doesn't like fishing.", ans: "like", opts: ["like", "likes", "liking"] },
-      { q: "___ he like playing chess?", say: "Does he like playing chess?", ans: "Does", opts: ["Do", "Does", "Is"] },
-      { q: "We like ___ photos.", say: "We like taking photos.", ans: "taking", opts: ["take", "taking", "takeing"] },
-      { q: "Does she like skateboarding? — Yes, she ___.", say: "Yes, she does.", ans: "does", opts: ["do", "does", "is"] }
+      { q: "I like ___ comics.", ans: "reading", opts: ["read", "reading", "reads"] },
+      { q: "She doesn't ___ fishing.", ans: "like", opts: ["like", "likes", "liking"] },
+      { q: "___ he like playing chess?", ans: "Does", opts: ["Do", "Does", "Is"] },
+      { q: "We like ___ photos.", ans: "taking", opts: ["take", "taking", "takeing"] },
+      { q: "Does she like skateboarding? — Yes, she ___.", ans: "does", opts: ["do", "does", "is"] }
     ],
     phon_ex: [
-      { q: "Which word has a magic e (long a)?", say: "space", ans: "space", opts: ["space", "cat", "map"] },
-      { q: "Which word has a magic e (long i)?", say: "kite", ans: "kite", opts: ["kit", "kite", "fish"] },
-      { q: "Which word has a magic e (long o)?", say: "stone", ans: "stone", opts: ["stop", "stone", "dog"] },
-      { q: "Which word has a magic e (long u)?", say: "cube", ans: "cube", opts: ["cub", "cube", "cup"] },
-      { q: "Add magic e to 'bik' → ___ 🚲", say: "bike", ans: "bike", opts: ["bike", "bick", "bek"] }
+      { q: "Which word has a magic e (long a)?", ans: "space", opts: ["space", "cat", "map"] },
+      { q: "Which word has a magic e (long i)?", ans: "kite", opts: ["kit", "kite", "fish"] },
+      { q: "Which word has a magic e (long o)?", ans: "stone", opts: ["stop", "stone", "dog"] },
+      { q: "Which word has a magic e (long u)?", ans: "cube", opts: ["cub", "cube", "cup"] },
+      { q: "Add magic e to 'bik' → ___ 🚲", ans: "bike", opts: ["bike", "bick", "bek"] }
     ],
     gap: [
       ["I like ___ comics.", "reading", ["read", "reading", "reads"]],
@@ -571,16 +571,16 @@ window.UNITS = {
     stretch: ["stickers", "posters", "comics", "postcards", "badges", "shells"],
     sound: ["Words with ar", "Stretch the long 'ar' sound smoothly (in British English the r is silent).", "car, park, shark, star, scarf"],
     wbA_ex: [
-      { q: "That is ___ CD player. (they)", say: "That is their CD player.", ans: "their", opts: ["our", "their", "your"] },
-      { q: "___ I use your computer, please?", say: "Can I use your computer, please?", ans: "Can", opts: ["Can", "Am", "Do"] },
-      { q: "Can you ___ on the TV, please?", say: "Can you turn on the TV, please?", ans: "turn", opts: ["turn", "turns", "turning"] },
-      { q: "We love ___ new camera.", say: "We love our new camera.", ans: "our", opts: ["our", "their", "his"] },
-      { q: "Can I borrow your MP3 player? — Yes, you ___.", say: "Yes, you can.", ans: "can", opts: ["can", "can't", "do"] }
+      { q: "That is ___ CD player. (they)", ans: "their", opts: ["our", "their", "your"] },
+      { q: "___ I use your computer, please?", ans: "Can", opts: ["Can", "Am", "Do"] },
+      { q: "Can you ___ on the TV, please?", ans: "turn", opts: ["turn", "turns", "turning"] },
+      { q: "We love ___ new camera. (we)", ans: "our", opts: ["our", "their", "his"] },
+      { q: "Can I borrow your MP3 player? — Yes, you ___.", ans: "can", opts: ["can", "can't", "do"] }
     ],
     phon_ex: [
       { q: "Complete the 'ar' word: c___ 🚗", say: "car", ans: "ar", opts: ["ar", "or", "er"] },
-      { q: "Which word has the 'ar' sound?", say: "shark", ans: "shark", opts: ["shark", "ship", "shop"] },
-      { q: "Which word has the 'ar' sound?", say: "scarf", ans: "scarf", opts: ["scarf", "skirt", "skate"] },
+      { q: "Which word has the 'ar' sound?", ans: "shark", opts: ["shark", "ship", "shop"] },
+      { q: "Which word has the 'ar' sound?", ans: "scarf", opts: ["scarf", "skirt", "skate"] },
       { q: "Pick the word you hear:", say: "park", ans: "park", opts: ["park", "pack", "pick"] },
       { q: "Pick the word you hear:", say: "star", ans: "star", opts: ["star", "stay", "step"] }
     ],
@@ -588,7 +588,7 @@ window.UNITS = {
       ["That is ___ CD player. (they)", "their", ["our", "their", "your"]],
       ["___ I use your computer, please?", "Can", ["Can", "Am", "Do"]],
       ["Can you ___ on the TV, please?", "turn", ["turn", "turns", "turning"]],
-      ["We love ___ new camera.", "our", ["our", "their", "his"]],
+      ["We love ___ new camera. (we)", "our", ["our", "their", "his"]],
       ["Can I borrow your MP3 player? Yes, you ___.", "can", ["can", "can't", "do"]]
     ],
     fix: [
@@ -614,7 +614,7 @@ window.UNITS = {
     write_ex: [
       { q: "Which sentence has the right punctuation?", ans: "Can I use your camera?", opts: ["Can I use your camera.", "Can I use your camera?", "Can I use your camera,"] },
       { q: "Pick the list with the right comma:", ans: "I collect stickers, badges and shells.", opts: ["I collect stickers, badges and shells.", "I collect stickers badges and shells.", "I collect, stickers, badges, and shells?"] },
-      { q: "Which word ends a question?", ans: "?", opts: [".", ",", "?"] }
+      { q: "Which mark ends a question?", ans: "?", opts: [".", ",", "?"] }
     ],
     listen_q: [
       ["Can I use your computer, please?", "Yes, you can.", ["Yes, I do.", "I'm from Egypt."]],

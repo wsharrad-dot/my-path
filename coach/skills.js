@@ -84,7 +84,7 @@
   /* Build a picture-match question using the unit's own generated flashcard artwork */
   function picMatchQ(u, idx, readMode, extra) {
     const [word, em] = u.words[idx];
-    const allIdx = u.words.map((_, j) => j).filter(j => j !== idx);
+    const allIdx = u.words.map((_, j) => j).filter(j => j !== idx && u.words[j][1] !== em); // same emoji = look-alike picture (mum/aunt)
     const wrongIdx = pickN(allIdx, Math.min(3, allIdx.length));
     const opts = [idx, ...wrongIdx].map(j => ({ v: u.words[j][0], pic: j, em: u.words[j][1] }));
     return Object.assign({
@@ -147,7 +147,8 @@
     ],
     speak: u => [
       ...(u.listen_q || []).map(([q, c, w]) => Qa(`Someone says: <b>"${esc(q)}"</b><br>What do you say?`, c, w, { say: q, m: "speak" })),
-      ...(u.fix || []).map(([no, ok]) => Qa("Which one sounds right? Say it aloud.", ok, [no], { m: "speak" }))
+      ...(u.fix || []).filter(([no, ok]) => no.toLowerCase().slice(0, -1) !== ok.toLowerCase().slice(0, -1)) // only a capital or ? differs: they sound the same
+        .map(([no, ok]) => Qa("Which one sounds right? Say it aloud.", ok, [no], { m: "speak" }))
     ],
     gram: u => [
       ...(u.gap || []).map(([q, c, o]) => Qa(`<span class="sk-gap">${esc(q)}</span>`, c, o.filter(x => x !== c), { m: "gram" })),

@@ -559,7 +559,7 @@
     }
     const qs = order.map(idx => {
       const w = u.words[idx];
-      const others = shuffle(u.words.map((_, j) => j).filter(j => j !== idx)).slice(0, Math.min(3, u.words.length - 1));
+      const others = shuffle(u.words.map((_, j) => j).filter(j => j !== idx && u.words[j][1] !== w[1])).slice(0, 3); // same emoji = look-alike picture (mum/aunt)
       return {
         q: `Tap the picture for: "${w[0]}"`,
         say: w[0],
@@ -643,9 +643,9 @@
   }
 
   function compactStrokes(strokes) {
-    return (strokes || []).slice(-20).map(s => {
+    return (strokes || []).slice(-12).map(s => {
       if (!Array.isArray(s) || !s.length) return [];
-      const step = Math.max(1, Math.ceil(s.length / 28));
+      const step = Math.max(1, Math.ceil((s.length - 1) / 11)); // 12 strokes x 12 points: all 17 characters stay well under the Sheet's 40 KB limit
       const out = [];
       for (let k = 0; k < s.length; k += step) out.push([Math.round(s[k][0]), Math.round(s[k][1])]);
       const last = s[s.length - 1];
